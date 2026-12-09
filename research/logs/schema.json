@@ -1,0 +1,331 @@
+[
+  {
+    "ok": true,
+    "input": {
+      "kind": "file",
+      "bytes": 208574,
+      "records": 542,
+      "bom": false,
+      "crlf": false,
+      "path": "/private/tmp/rc-p0-resume.E0OVfC/reopened/RC-P0/sch/Schematic1/P1.esch2"
+    },
+    "docs": [
+      {
+        "index": 0,
+        "uuid": "027665683aa78041",
+        "docType": "SYMBOL",
+        "records": 51,
+        "atoms": 45,
+        "deleted": false,
+        "startLine": 1
+      },
+      {
+        "index": 1,
+        "uuid": "652e10b8e18188f2",
+        "docType": "SYMBOL",
+        "records": 18,
+        "atoms": 17,
+        "deleted": false,
+        "startLine": 52
+      },
+      {
+        "index": 2,
+        "uuid": "cf1b2061f76674ee",
+        "docType": "SYMBOL",
+        "records": 18,
+        "atoms": 17,
+        "deleted": false,
+        "startLine": 70
+      },
+      {
+        "index": 3,
+        "uuid": "1f65e2ecb3e3a35f",
+        "docType": "SYMBOL",
+        "records": 23,
+        "atoms": 22,
+        "deleted": false,
+        "startLine": 88
+      },
+      {
+        "index": 4,
+        "uuid": "db74983ea42714b2",
+        "docType": "SYMBOL",
+        "records": 23,
+        "atoms": 22,
+        "deleted": false,
+        "startLine": 111
+      },
+      {
+        "index": 5,
+        "uuid": "2364e3374d5b4f50",
+        "docType": "FOOTPRINT",
+        "records": 45,
+        "atoms": 44,
+        "deleted": false,
+        "startLine": 134
+      },
+      {
+        "index": 6,
+        "uuid": "2e324f8c62d9281e",
+        "docType": "FOOTPRINT",
+        "records": 48,
+        "atoms": 47,
+        "deleted": false,
+        "startLine": 179
+      },
+      {
+        "index": 7,
+        "uuid": "b5c6b2cb9acf2428",
+        "docType": "FOOTPRINT",
+        "records": 120,
+        "atoms": 119,
+        "deleted": false,
+        "startLine": 227
+      },
+      {
+        "index": 8,
+        "uuid": "fcc00813da5203e1",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 347
+      },
+      {
+        "index": 9,
+        "uuid": "71c4cac5768e0a04",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 349
+      },
+      {
+        "index": 10,
+        "uuid": "339e18e5a4d4bf61",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 351
+      },
+      {
+        "index": 11,
+        "uuid": "95227d90e6f5500a",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 353
+      },
+      {
+        "index": 12,
+        "uuid": "aa8aeb3700ee30ed",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 355
+      },
+      {
+        "index": 13,
+        "uuid": "BLOB",
+        "docType": "BLOB",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 357
+      },
+      {
+        "index": 14,
+        "uuid": "93da2df516f40355",
+        "docType": "SCH_PAGE",
+        "records": 184,
+        "atoms": 183,
+        "deleted": false,
+        "startLine": 359
+      }
+    ],
+    "summary": {
+      "error": 0,
+      "warning": 1,
+      "info": 1,
+      "byCode": {
+        "COMPANION_MISSING": 1,
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "problems": [
+      {
+        "severity": "warning",
+        "code": "COMPANION_MISSING",
+        "message": "SCH_PAGE 文档段缺少 CANVAS",
+        "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+        "docIndex": 14,
+        "docUuid": "93da2df516f40355",
+        "docType": "SCH_PAGE"
+      },
+      {
+        "severity": "info",
+        "code": "REF_UNVERIFIABLE",
+        "message": "META.schematic=\"42114dde3e45e471\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+        "field": "schematic",
+        "value": "42114dde3e45e471",
+        "docIndex": 14,
+        "docUuid": "93da2df516f40355",
+        "docType": "SCH_PAGE",
+        "recordIndex": 359,
+        "fileLine": 360,
+        "offset": 146360,
+        "type": "META",
+        "id": "META"
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "input": {
+      "kind": "file",
+      "bytes": 126594,
+      "records": 493,
+      "bom": false,
+      "crlf": false,
+      "path": "/private/tmp/rc-p0-resume.E0OVfC/reopened/RC-P0/pcb/PCB1.epcb2"
+    },
+    "docs": [
+      {
+        "index": 0,
+        "uuid": "652e10b8e18188f2",
+        "docType": "SYMBOL",
+        "records": 18,
+        "atoms": 17,
+        "deleted": false,
+        "startLine": 1
+      },
+      {
+        "index": 1,
+        "uuid": "cf1b2061f76674ee",
+        "docType": "SYMBOL",
+        "records": 18,
+        "atoms": 17,
+        "deleted": false,
+        "startLine": 19
+      },
+      {
+        "index": 2,
+        "uuid": "1f65e2ecb3e3a35f",
+        "docType": "SYMBOL",
+        "records": 23,
+        "atoms": 22,
+        "deleted": false,
+        "startLine": 37
+      },
+      {
+        "index": 3,
+        "uuid": "db74983ea42714b2",
+        "docType": "SYMBOL",
+        "records": 23,
+        "atoms": 22,
+        "deleted": false,
+        "startLine": 60
+      },
+      {
+        "index": 4,
+        "uuid": "2364e3374d5b4f50",
+        "docType": "FOOTPRINT",
+        "records": 45,
+        "atoms": 44,
+        "deleted": false,
+        "startLine": 83
+      },
+      {
+        "index": 5,
+        "uuid": "2e324f8c62d9281e",
+        "docType": "FOOTPRINT",
+        "records": 48,
+        "atoms": 47,
+        "deleted": false,
+        "startLine": 128
+      },
+      {
+        "index": 6,
+        "uuid": "b5c6b2cb9acf2428",
+        "docType": "FOOTPRINT",
+        "records": 120,
+        "atoms": 119,
+        "deleted": false,
+        "startLine": 176
+      },
+      {
+        "index": 7,
+        "uuid": "71c4cac5768e0a04",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 296
+      },
+      {
+        "index": 8,
+        "uuid": "339e18e5a4d4bf61",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 298
+      },
+      {
+        "index": 9,
+        "uuid": "95227d90e6f5500a",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 300
+      },
+      {
+        "index": 10,
+        "uuid": "aa8aeb3700ee30ed",
+        "docType": "DEVICE",
+        "records": 2,
+        "atoms": 1,
+        "deleted": false,
+        "startLine": 302
+      },
+      {
+        "index": 11,
+        "uuid": "69c3b42b74fa7c52",
+        "docType": "PCB",
+        "records": 190,
+        "atoms": 189,
+        "deleted": false,
+        "startLine": 304
+      }
+    ],
+    "summary": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "problems": [
+      {
+        "severity": "info",
+        "code": "REF_UNVERIFIABLE",
+        "message": "META.board=\"d3cfe0b26eb357bd\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+        "field": "board",
+        "value": "d3cfe0b26eb357bd",
+        "docIndex": 11,
+        "docUuid": "69c3b42b74fa7c52",
+        "docType": "PCB",
+        "recordIndex": 304,
+        "fileLine": 305,
+        "offset": 81813,
+        "type": "META",
+        "id": "META"
+      }
+    ]
+  }
+]

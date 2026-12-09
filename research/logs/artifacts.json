@@ -1,0 +1,11 @@
+{
+  "revision": "2cf33c956c188d8bc0687eb50c425f4b88bce7b90ebb019f7e3d31846ccbc9bf",
+  "savedVia": "Android ACTION_CREATE_DOCUMENT",
+  "sha256": {
+    "RC-P0.eprj3.zip": "35921192c97edf86b4ef4beaffca851bb43fa7c64c6950932f5cb774f4181f94",
+    "RC-P0-gerber.zip": "2a888d1d62bf8f54a5d3b6a26b724fc16211c54dfec990825e905f7ec862770c"
+  },
+  "equalToEvidenceArchive": true,
+  "apkBytes": 15073796,
+  "apkSha256": "ddcce127d0fbfe25ce27568ccf43f8448954d3c2c9fe2739cf7e1995ea730844"
+}

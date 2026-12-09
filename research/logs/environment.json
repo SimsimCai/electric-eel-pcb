@@ -1,0 +1,16 @@
+{
+  "android": "17",
+  "api": "37",
+  "model": "sdk_gphone64_arm64",
+  "build": "CE2A.260420.051.A3",
+  "abi": "arm64-v8a",
+  "avd": "PDA_Demo_Phone",
+  "airplaneMode": "1",
+  "wifi": "0",
+  "webview": "Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)",
+  "apkPermissions": [
+    "package: lab.rcprobe"
+  ],
+  "macOS": "27.2.1",
+  "hardware": "arm64"
+}

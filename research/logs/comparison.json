@@ -1,0 +1,59 @@
+{
+  "revision": "2cf33c956c188d8bc0687eb50c425f4b88bce7b90ebb019f7e3d31846ccbc9bf",
+  "expected": [
+    [
+      "C1.1",
+      "J1.3",
+      "R1.2",
+      "R2.1"
+    ],
+    [
+      "C1.2",
+      "J1.2",
+      "R2.2"
+    ],
+    [
+      "J1.1",
+      "R1.1"
+    ]
+  ],
+  "schematic": [
+    [
+      "C1.1",
+      "J1.3",
+      "R1.2",
+      "R2.1"
+    ],
+    [
+      "C1.2",
+      "J1.2",
+      "R2.2"
+    ],
+    [
+      "J1.1",
+      "R1.1"
+    ]
+  ],
+  "pcb": [
+    [
+      "C1.1",
+      "J1.3",
+      "R1.2",
+      "R2.1"
+    ],
+    [
+      "C1.2",
+      "J1.2",
+      "R2.2"
+    ],
+    [
+      "J1.1",
+      "R1.1"
+    ]
+  ],
+  "netlistsMatch": true,
+  "schemaPass": true,
+  "drcPass": true,
+  "schematicEditPersisted": true,
+  "cutDetected": true
+}

@@ -1,0 +1,31 @@
+{
+  "injection": "repair.failed.revision = 64 zeroes, other material unchanged",
+  "report": {
+    "revision": "a2ca17165d21c4877e46485b6dd69dcff26a4fe3503202ac9cc8f78c4263f1a9",
+    "delivery": "UNVERIFIED",
+    "userAgent": "Mozilla/5.0 (Linux; Android 17; sdk_gphone64_arm64 Build/CE2A.260420.051.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.7632.218 Mobile Safari/537.36",
+    "spice": {
+      "zero": 0,
+      "full": 2.9761019017291157,
+      "cutoff": 98.52989613595648,
+      "pass": true
+    },
+    "capChange": {
+      "revision": "a2ca17165d21c4877e46485b6dd69dcff26a4fe3503202ac9cc8f78c4263f1a9",
+      "zero": 0,
+      "full": 2.9761019017291157,
+      "cutoff": 80.61540952856505,
+      "pass": false
+    },
+    "modelRepair": {
+      "error": "Error: Replay design, simulator or measurements differ from the recorded failure"
+    },
+    "missingModelBlocked": true
+  },
+  "exportedPackages": [],
+  "buttonsEnabled": {
+    "保存工程 ZIP": false,
+    "保存打样 ZIP": false,
+    "保存实验记录 ZIP": true
+  }
+}
