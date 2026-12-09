@@ -172,7 +172,8 @@ async function live() {
   status.textContent = ""
   const engines = await (await fetch("engines.json")).json()
   json("engines.json", engines)
-  const fresh = () => ({mode: "koog-live", delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []})
+  const fresh = () => ({mode: location.search === "?replay" ? "offline-replay" : "koog-live",
+    delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []})
   let report = fresh(), design, plan
   const discovered = new Set()
   window.runEdaTool = async (id, name, args) => {
@@ -260,5 +261,5 @@ async function live() {
   log("等待 Koog 调度")
   KoogBridge.ready()
 }
-const task = ["?live", "?chat"].includes(location.search) ? live : run
+const task = ["?live", "?chat", "?replay"].includes(location.search) ? live : run
 task().catch(e => log("ERROR " + e))
