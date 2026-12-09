@@ -60,6 +60,7 @@ export async function instantiateLibrary(bytes, design) {
         const a = {...r.body,parentId:id}
         if (a.key==="Designator") a.value=p.ref
         if (a.key==="Unique ID") a.value="gge"+number
+        if (a.key==="Channel ID") a.value="$1I"+(number+1)
         if (a.x!=null) a.x+=dx
         if (a.y!=null) a.y+=dy
         doc.append(r.header.type,a,type==="PCB" ? r.header.id.replace(sample,id) : undefined)

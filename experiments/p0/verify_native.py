@@ -78,6 +78,16 @@ try:
     checks = {"revision": revision, "expected": wanted, "schematic": sch_groups, "pcb": pcb_groups,
               "netlistsMatch": sch_groups == pcb_groups == wanted, "schemaPass": all(r["ok"] for r in schema),
               "drcPass": drc == [] or drc is True}
+    if design.get("catalog"):
+        def identities(data):
+            return {p["props"]["Designator"]: [p["props"].get(k) for k in ("Supplier Part","Manufacturer Part","Unique ID","Channel ID")]
+                    for p in json.loads(data)["components"].values()}
+        schematic_parts, pcb_parts = identities(sch), identities(pcb)
+        bom = {p["ref"]:[p["code"],p["mpn"]] for p in design["parts"]}
+        checks["parts"] = pcb_parts
+        checks["partsMatch"] = (schematic_parts == pcb_parts and
+                                {k:v[:2] for k,v in pcb_parts.items()} == bom and
+                                all(len({v[i] for v in pcb_parts.values() if v[i]}) == len(bom) for i in (2,3)))
     # Prove editing on the extracted copy, after all checks of the untouched archive.
     show(board["schematic"]["page"][0]["uuid"])
     invoke("await eda.sch_PrimitiveText.create(50,50,'P0_EDIT_CHECK');return await eda.sch_Document.save()")
@@ -104,5 +114,5 @@ try:
     print(json.dumps(checks))
 finally:
     cli("session", "close", "--session", session, "--destroy", "true")
-if not all(checks[k] for k in ("netlistsMatch", "schemaPass", "drcPass", "schematicEditPersisted", "cutDetected")):
+if not checks.get("partsMatch",True) or not all(checks[k] for k in ("netlistsMatch", "schemaPass", "drcPass", "schematicEditPersisted", "cutDetected")):
     sys.exit(1)
