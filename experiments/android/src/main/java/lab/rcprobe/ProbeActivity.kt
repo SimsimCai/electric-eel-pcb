@@ -15,8 +15,10 @@ import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 import java.io.File
 
-class ProbeActivity : Activity() {
+open class ProbeActivity : Activity() {
     private val names = listOf("rc-probe.zip", "RC-P0.eprj3.zip", "RC-P0-gerber.zip")
+    protected open val pageQuery = ""
+    protected open fun attachAgent(page: WebView) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,8 +61,9 @@ class ProbeActivity : Activity() {
                 }, kind + 1)
             }
         }, "Probe")
+        attachAgent(page)
         setContentView(page)
-        page.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        page.loadUrl("https://appassets.androidplatform.net/assets/index.html" + pageQuery)
     }
 
     @Deprecated("Platform activity result used by the probe")
