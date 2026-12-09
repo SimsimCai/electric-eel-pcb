@@ -15,6 +15,7 @@ from zipfile import ZipFile
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--serial", default="emulator-5554")
+parser.add_argument("--catalog", action="store_true", help="Design and verify two independent outputs from the component library")
 args = parser.parse_args()
 out = args.output
 out.mkdir(parents=True, exist_ok=False)
@@ -102,13 +103,33 @@ try:
     launch()
     find("鳗！What can I do！")
     screenshot("home")
+    if args.catalog:
+        send("Scale a common 0-5 V signal to two separate 0-3 V low-pass outputs with cutoff frequencies of 100 Hz and 80 Hz respectively")
+        _, t = wait_turn(1)
+        summary = evidence(t,1)
+        (out/"results.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
+        assert t["status"]=="EXPORTED", t.get("message")
+        with ZipFile(out/"turn-1.zip") as z:
+            report=json.loads(z.read("report.json"))
+            design=json.loads(z.read(t["revision"]+"/design.json"))
+            assert design["catalog"] and len(design["parts"])<=8
+            assert any(p["code"] not in ("C49257","C25804","C22809","C3872443") for p in design["parts"])
+            assert sorted(o["hz"] for o in design["testbench"]["outputs"])==[80,100]
+            assert all(o["volts"]==3 for o in design["testbench"]["outputs"])
+            assert len(report["spice"]["outputs"])==2 and all(o["pass"] for o in report["spice"]["outputs"])
+            assert report["searches"] and "search_parts" in summary["tools"]
+            for name in ["RC-P0.eprj3.zip","RC-P0-gerber.zip"]:
+                (out/name).write_bytes(z.read(t["revision"]+"/"+name))
+        screenshot("board")
+        raise SystemExit(0)
     tap("试试 100 Hz 低通  ↗")
     tap("发送需求")
     send("Keep the same target and lock C1 to 330 nF")
     _, first = wait_turn(1)
     assert first["status"] == "EXPORTED" and first["preview"]["segments"]
     _, second = wait_turn(2)
-    assert second["status"] == "HELD" and second["simulations"][-1]["arguments"]["capNf"] == 330
+    parts = second["simulations"][-1]["arguments"]["parts"]
+    assert second["status"] == "HELD" and any(p["ref"]=="C1" and p["code"]=="C597414" for p in parts)
     assert not second["simulations"][-1]["pass"] and second["preview"]["segments"]
     send("Change C1 back to 270 nF and move R1 right by 2 mm")
     chat, third = wait_turn(3)
