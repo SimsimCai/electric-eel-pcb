@@ -16,8 +16,6 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -98,10 +96,13 @@ internal class ChatScreen(
         host.window.statusBarColor = Color.TRANSPARENT
         host.window.navigationBarColor = paper
         host.window.decorView.systemUiVisibility = if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime() or WindowInsetsCompat.Type.displayCutout())
-            root.setPadding(b.left,b.top,b.right,b.bottom)
-            insets
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            host.window.setDecorFitsSystemWindows(false)
+            root.setOnApplyWindowInsetsListener { _, insets ->
+                val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
+                root.setPadding(b.left,b.top,b.right,b.bottom)
+                insets
+            }
         }
         engine.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         engine.visibility = View.INVISIBLE

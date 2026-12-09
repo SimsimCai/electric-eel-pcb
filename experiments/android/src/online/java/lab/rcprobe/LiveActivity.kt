@@ -1,113 +1,196 @@
 package lab.rcprobe
 
-import android.app.AlertDialog
-import android.text.InputType
-import android.util.Log
+import android.content.Intent
+import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import android.widget.EditText
-import android.widget.LinearLayout
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
+import android.widget.Toast
+import kotlinx.coroutines.*
 import org.json.JSONObject
 import java.io.File
+import java.util.ArrayDeque
 
 class LiveActivity : ProbeActivity() {
-    override val pageQuery = "?live"
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    override val pageQuery = "?chat"
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val history by lazy { ChatHistory(filesDir) }
+    private val models by lazy { ModelSettings(this) }
+    private val screen: ChatScreen by lazy { ChatScreen(this, history, ::send, ::settings, ::saveArtifact) { models.model } }
     private lateinit var page: WebView
     private var nextId = 0
     @Volatile private var pending: Pair<Int, CompletableDeferred<JSONObject>>? = null
+    private val queue = ArrayDeque<Pair<JSONObject,JSONObject>>()
+    private var running = false
+    private var ready = false
+    private var saving: File? = null
+    private val packages = listOf("RC-P0.eprj3.zip","RC-P0-gerber.zip")
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        saving = savedInstanceState?.getString("exportFile")?.let { File(filesDir,it) }
+        savedInstanceState?.getString("chat")?.let { id ->
+            screen.select(history.chats.objects().find { it.getString("id")==id })
+        }
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        saving?.let { outState.putString("exportFile",it.relativeTo(filesDir).path) }
+        outState.putString("chat",screen.selected?.optString("id"))
+        super.onSaveInstanceState(outState)
+    }
+    override fun showPage(page: WebView) = screen.mount(page)
+    private fun settings() = models.open { screen.render() }
     override fun attachAgent(page: WebView) {
         this.page = page
         page.addJavascriptInterface(object {
-            @JavascriptInterface fun ready() = runOnUiThread { configure() }
+            @JavascriptInterface fun ready() = runOnUiThread {
+                ready = true
+                val once = File(filesDir,"koog-once.json")
+                if (once.exists()) {
+                    val cfg = try { JSONObject(once.readText()) } finally { check(once.delete()) }
+                    val provider = cfg.getString("provider")
+                    models.sessionKey(provider,cfg.getString("key"))
+                    if (cfg.has("wish")) {
+                        val chat = history.newChat(cfg.getString("wish"))
+                        val turn = history.append(chat,cfg.getString("wish"),provider,cfg.getString("model"))
+                        turn.put("legacyProbe",true).put("firstCap330",cfg.optBoolean("firstCap330"))
+                        screen.begin(chat); queue.add(chat to turn)
+                    }
+                }
+                runQueue()
+            }
             @JavascriptInterface fun complete(id: Int, value: String, error: String) {
                 val (expected, reply) = pending ?: return
                 if (id != expected) return
                 if (error.isEmpty()) reply.complete(JSONObject(value))
                 else reply.completeExceptionally(IllegalStateException(error))
             }
-        }, "KoogBridge")
+        },"KoogBridge")
     }
-
-    private suspend fun local(name: String, args: JSONObject): JSONObject {
+    private suspend fun local(name: String, args: JSONObject): JSONObject = withContext(Dispatchers.Main.immediate) {
         val id = ++nextId
         val reply = CompletableDeferred<JSONObject>()
         pending = id to reply
         try {
-            runOnUiThread {
-                page.evaluateJavascript("window.runEdaTool(" + id + "," + JSONObject.quote(name) + "," + args + ")", null)
-            }
-            return withTimeout(180_000L) { reply.await() }
-        } finally {
-            pending = null
+            page.evaluateJavascript("window.runEdaTool(" + id + "," + JSONObject.quote(name) + "," + args + ")",null)
+            withTimeout(180_000L) { reply.await() }
+        } finally { pending = null }
+    }
+    private fun send(existing: JSONObject?, wish: String): Boolean {
+        if (models.key(models.provider).isBlank()) {
+            Toast.makeText(this,"请先设置这个模型服务的 API Key",Toast.LENGTH_SHORT).show()
+            settings()
+            return false
+        }
+        val chat = existing ?: history.newChat(wish)
+        val turn = history.append(chat,wish,models.provider,models.model)
+        queue.add(chat to turn); screen.begin(chat); runQueue()
+        return true
+    }
+    private fun runQueue() {
+        if (!ready || running || queue.isEmpty()) return
+        running = true
+        scope.launch {
+            try {
+                while (queue.isNotEmpty()) {
+                    val (chat,turn) = queue.remove()
+                    runTurn(chat,turn)
+                }
+            } finally { running=false }
         }
     }
-
-    private fun configure() {
-        val file = File(filesDir, "koog-once.json")
-        if (file.isFile) {
-            val config = try { JSONObject(file.readText()) } finally { check(file.delete()) }
-            start(config)
+    private suspend fun runTurn(chat: JSONObject, turn: JSONObject) {
+        val provider = turn.getString("provider")
+        val key = models.key(provider)
+        val receipt = JSONObject()
+        fun progress(text: String) {
+            turn.put("progress",text)
+            if (screen.selected === chat) screen.render()
+        }
+        turn.put("status","RUNNING")
+        progress("正在理解电路需求…"); history.save()
+        val context = if (turn.optBoolean("legacyProbe")) null else history.context(chat,turn)
+        try {
+            local("begin_turn",JSONObject())
+            try {
+                val rev = withTimeout(240_000L) { withContext(Dispatchers.IO) {
+                    runBoardAgent(provider,turn.getString("model"),key,turn.getString("wish"),
+                        turn.optBoolean("firstCap330"),receipt,context) { name,args ->
+                        withContext(Dispatchers.Main.immediate) {
+                            progress(when(name) {
+                                "apply_and_simulate" -> "正在本机运行 DC 和 AC 仿真…"
+                                "route_and_export","preview_board" -> "正在布线并检查铜线连接…"
+                                else -> "正在选择器件…"
+                            })
+                        }
+                        local(name,args)
+                    }
+                } }
+                receipt.put("revision",rev)
+            } catch(e: Exception) {
+                if (e is CancellationException && e !is TimeoutCancellationException) throw e
+                receipt.put("error",safeError(e,key))
+            }
+            val result = local("finish",receipt)
+            val folder = history.folder(turn)
+            val names = if (result.getString("status") == "EXPORTED") packages + "rc-probe.zip" else listOf("rc-probe.zip")
+            withContext(Dispatchers.IO) {
+                check(folder.isDirectory || folder.mkdirs())
+                for (name in names) File(cacheDir,name).copyTo(File(folder,name))
+            }
+            for (field in result.keys()) turn.put(field,result.get(field))
+            turn.put("message",receipt.optString("error",receipt.optString("hold")))
+        } catch(e: Exception) {
+            if (e is CancellationException && e !is TimeoutCancellationException) throw e
+            turn.put("status","FAILED").put("message",safeError(e,key))
+        }
+        history.save()
+        if (screen.selected === chat) screen.render()
+    }
+    private fun safeError(error: Exception, key: String): String {
+        val text = (error.message ?: error.javaClass.simpleName)
+        return (if (key.isEmpty()) text else text.replace(key,"[redacted]")).take(700)
+    }
+    private fun saveArtifact(turn: JSONObject,name: String) {
+        val file = File(history.folder(turn),name)
+        if (!file.isFile) {
+            Toast.makeText(this,"未找到本轮导出文件",Toast.LENGTH_SHORT).show()
             return
         }
-        val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun field(label: String, value: String = "") = EditText(this).apply {
-            hint = label
-            setText(value)
-            fields.addView(this)
-        }
-        val wish = field("电路需求", "把 0–5V 信号缩到约 0–3V，低通截止约 100Hz")
-        val provider = field("模型提供商（deepseek / openai）", "deepseek")
-        val model = field("模型 ID", "deepseek-flash")
-        val key = field("API Key").apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            isSaveEnabled = false
-        }
-        AlertDialog.Builder(this).setTitle("Koog 画 RC 板").setView(fields)
-            .setNegativeButton("取消") { _, _ -> finish() }
-            .setPositiveButton("开始") { _, _ ->
-                val config = JSONObject().put("provider", provider.text.toString().trim())
-                    .put("model", model.text.toString().trim()).put("wish", wish.text.toString())
-                    .put("key", key.text.toString().trim())
-                key.text.clear()
-                start(config)
-            }.show()
+        saving = file
+        startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE); type="application/zip"; putExtra(Intent.EXTRA_TITLE,name)
+        },40)
     }
-
-    private fun start(config: JSONObject) {
-        scope.launch {
-            val key = config.remove("key") as String
-            val receipt = JSONObject()
-            try {
-                require(key.isNotBlank()) { "Missing API key" }
-                val id = withTimeout(240_000L) {
-                    runBoardAgent(config.getString("provider"), config.getString("model"), key,
-                        config.getString("wish"), config.optBoolean("firstCap330"), receipt, invokeLocal = ::local)
+    @Deprecated("Platform result API")
+    override fun onActivityResult(requestCode: Int,resultCode: Int,data: Intent?) {
+        super.onActivityResult(requestCode,resultCode,data)
+        if (requestCode != 40) return
+        val file=saving ?: return
+        saving=null
+        if(resultCode == RESULT_OK) {
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        requireNotNull(contentResolver.openOutputStream(requireNotNull(data?.data))).use { out ->
+                            file.inputStream().use { it.copyTo(out) }
+                        }
+                    }
+                    Toast.makeText(this@LiveActivity,"已保存 " + file.name,Toast.LENGTH_SHORT).show()
+                } catch(e: java.io.IOException) {
+                    Toast.makeText(this@LiveActivity,"保存失败：" + e.localizedMessage,Toast.LENGTH_LONG).show()
                 }
-                receipt.put("revision", id)
-            } catch (e: Exception) {
-                if (e is CancellationException && e !is TimeoutCancellationException) throw e
-                val message = if (key.isBlank()) "Missing API key" else
-                    (e.message ?: e.javaClass.simpleName).replace(key, "[redacted]").take(1200)
-                receipt.put("error", message)
-                Log.e("RcKoog", message)
             }
-            local("finish", receipt)
         }
     }
-
+    @Deprecated("Handle navigation on existing API levels")
+    override fun onBackPressed() {
+        if (screen.closeDrawer()) return
+        if (screen.selected != null) screen.select(null) else super.onBackPressed()
+    }
     override fun onDestroy() {
         scope.cancel()
+        page.removeJavascriptInterface("KoogBridge")
+        page.destroy()
         super.onDestroy()
     }
 }
