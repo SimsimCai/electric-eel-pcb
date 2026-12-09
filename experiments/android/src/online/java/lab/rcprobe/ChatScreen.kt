@@ -1,0 +1,231 @@
+package lab.rcprobe
+
+import android.app.Activity
+import android.content.Context
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.WindowInsets
+import android.view.inputmethod.InputMethodManager
+import android.widget.*
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
+import java.util.Locale
+import kotlin.math.roundToInt
+
+internal class ChatScreen(
+    private val host: Activity, private val history: ChatHistory,
+    private val send: (JSONObject?, String) -> Boolean, private val settings: () -> Unit,
+    private val export: (JSONObject, String) -> Unit, private val model: () -> String
+) {
+    private val dark = host.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    private fun color(light: String, night: String) = Color.parseColor(if (dark) night else light)
+    private val paper = color("#FAFBF8", "#101815")
+    private val surface = color("#FFFFFF", "#1D2825")
+    private val ink = color("#182820", "#E7EEE9")
+    private val dim = color("#52645B", "#B2C5BB")
+    private val line = color("#D6E1D9", "#3B5046")
+    private val accent = color("#006B5F", "#91DCCA")
+    private val wash = color("#E1F2E9", "#22453B")
+    private val root = FrameLayout(host)
+    private val page = column()
+    private val scroll = ScrollView(host).apply { isFillViewport = true }
+    private val feed = column()
+    private val composer = EditText(host)
+    private val modelButton = label("", 13f, accent, true)
+    private var drawer: FrameLayout? = null
+    private var lastChat: JSONObject? = null
+    var selected: JSONObject? = null
+        private set
+    private val drafts = mutableMapOf<String, String>()
+    private val fill = -1
+    private val wrap = -2
+    private fun dp(n: Int) = (host.resources.displayMetrics.density * n).roundToInt()
+    private fun size(n: Int) = if (n < 0) n else dp(n)
+    private fun lp(w: Int = -1, h: Int = -2) = LinearLayout.LayoutParams(size(w), size(h))
+    private fun column() = LinearLayout(host).apply { orientation = LinearLayout.VERTICAL }
+    private fun row() = LinearLayout(host).apply { gravity = Gravity.CENTER_VERTICAL }
+    private fun View.pad(l: Int, t: Int, r: Int, b: Int) = setPadding(dp(l), dp(t), dp(r), dp(b))
+    private fun shape(c: Int, radius: Int, border: Boolean = false) = GradientDrawable().apply {
+        setColor(c); cornerRadius = dp(radius).toFloat()
+        if (border) setStroke(dp(1), line)
+    }
+    private fun label(value: String, sp: Float, c: Int = ink, medium: Boolean = false) = TextView(host).apply {
+        text = value; textSize = sp; setTextColor(c); includeFontPadding = false
+        if (medium) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    }
+    private fun View.activate(bg: Int, radius: Int, click: () -> Unit) {
+        background = RippleDrawable(ColorStateList.valueOf(0x22008065), shape(bg, radius), null)
+        isFocusable = true; setOnClickListener { click() }
+    }
+    private fun icon(id: String, title: String, fg: Int, bg: Int, click: () -> Unit): View {
+        val paths = when (id) {
+            "menu" -> listOf(listOf(4,7,20,7), listOf(4,12,16,12), listOf(4,17,20,17))
+            "new" -> listOf(listOf(12,4,12,20), listOf(4,12,20,12))
+            "send" -> listOf(listOf(12,19,12,5), listOf(5,12,12,5,19,12))
+            else -> listOf(listOf(6,6,18,18),listOf(18,6,6,18))
+        }
+        return object : View(host) {
+            val brush = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fg; strokeWidth = 1.8f; strokeCap = Paint.Cap.ROUND }
+            override fun onDraw(c: Canvas) {
+                val scale = resources.displayMetrics.density
+                c.save(); c.translate(width/2f-12*scale,height/2f-12*scale); c.scale(scale,scale)
+                for (p in paths) for (i in 0 until p.size-2 step 2)
+                    c.drawLine(p[i].toFloat(), p[i+1].toFloat(), p[i+2].toFloat(), p[i+3].toFloat(), brush)
+                c.restore()
+            }
+        }.apply { contentDescription = title; activate(bg, 24, click) }
+    }
+    private fun textButton(title: String, action: () -> Unit) = label(title, 15f, accent, true).apply {
+        gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48); pad(14,0,14,0); activate(wash, 16, action)
+    }
+    private fun space(parent: LinearLayout) = parent.addView(View(host), LinearLayout.LayoutParams(0,0,1f))
+    private fun hideKeyboard() {
+        (host.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(composer.windowToken, 0)
+        composer.clearFocus()
+    }
+    fun mount(engine: View) {
+        root.setBackgroundColor(paper)
+        host.window.statusBarColor = Color.TRANSPARENT
+        host.window.navigationBarColor = paper
+        host.window.decorView.systemUiVisibility = if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime() or WindowInsetsCompat.Type.displayCutout())
+            root.setPadding(b.left,b.top,b.right,b.bottom)
+            insets
+        }
+        engine.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        engine.visibility = View.INVISIBLE
+        root.addView(engine, FrameLayout.LayoutParams(1,1))
+        page.isFocusableInTouchMode = true
+        root.addView(page, FrameLayout.LayoutParams(fill,fill))
+        val top = row().apply { pad(10,0,10,0) }
+        top.addView(icon("menu","历史会话",ink,paper,::openDrawer), lp(48,48))
+        top.addView(label("电鳗",18f,ink,true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0,wrap,1f))
+        top.addView(icon("new","新建会话",ink,paper) { select(null) }, lp(48,48))
+        page.addView(top, lp(fill,60))
+        scroll.addView(feed); page.addView(scroll,LinearLayout.LayoutParams(fill,0,1f))
+        val shell = column().apply { pad(14,4,14,10) }
+        val box = column().apply { background = shape(surface,26,true); pad(12,4,8,6) }
+        composer.apply {
+            hint = "描述你想做的电路…"; setTextColor(ink); setHintTextColor(dim); textSize = 17f
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            maxLines = 4; minHeight = dp(52); background = null; pad(6,8,4,4); isSaveEnabled = false
+        }
+        box.addView(composer,lp())
+        val actions = row()
+        modelButton.apply { gravity = Gravity.CENTER_VERTICAL; pad(10,0,10,0); activate(surface,16,settings); minHeight = dp(48) }
+        actions.addView(modelButton,lp(wrap,48)); space(actions)
+        actions.addView(icon("send","发送需求",color("#FFFFFF","#00382F"),accent) {
+            val wish = composer.text.toString().trim()
+            if (wish.isNotEmpty() && send(selected,wish)) { composer.text.clear(); hideKeyboard() }
+        },lp(48,48))
+        box.addView(actions); shell.addView(box); page.addView(shell)
+        host.setContentView(root); page.requestFocus(); render()
+    }
+    fun select(chat: JSONObject?) {
+        drafts[selected?.optString("id").orEmpty()] = composer.text.toString()
+        selected = chat; closeDrawer(); hideKeyboard()
+        composer.setText(drafts[chat?.optString("id").orEmpty()].orEmpty())
+        render()
+    }
+    fun begin(chat: JSONObject) {
+        selected = chat
+        drafts.remove("")
+        render()
+    }
+    fun render() {
+        modelButton.text = model() + "  ⌄"
+        modelButton.contentDescription = "模型设置，" + model()
+        feed.removeAllViews()
+        val chat = selected
+        if (chat == null) {
+            feed.gravity = Gravity.CENTER; feed.pad(24,16,24,24)
+            feed.addView(ImageView(host).apply {
+                setImageResource(R.drawable.electric_eel); scaleType = ImageView.ScaleType.FIT_CENTER
+                if (dark) setColorFilter(accent)
+            },lp(96,96))
+            feed.addView(label("想画什么电路？",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
+            feed.addView(label("从一句话开始设计 RC 低通板",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
+            feed.addView(textButton("试试 100 Hz 低通  ↗") {
+                composer.setText("把 0–5 V 信号缩到约 0–3 V，低通截止约 100 Hz")
+                composer.setSelection(composer.length()); composer.requestFocus()
+            },lp(wrap,48))
+        } else {
+            feed.gravity = Gravity.TOP; feed.pad(16,8,16,8)
+            for ((i, turn) in chat.getJSONArray("turns").objects().withIndex()) addTurn(turn, i+1)
+            if (lastChat !== chat || !composer.hasFocus()) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        }
+        lastChat = chat
+    }
+    private fun addTurn(t: JSONObject, n: Int) {
+        val bubble = label(t.getString("wish"),16f).apply { background=shape(wash,18); pad(14,10,14,10) }
+        feed.addView(bubble,lp(wrap).apply { gravity = Gravity.END; leftMargin=dp(30); topMargin=dp(14) })
+        val result = column().apply { pad(4,18,4,14) }
+        val measured = t.optJSONArray("simulations")?.objects()?.lastOrNull()
+        val state = when(t.getString("status")) {
+            "RUNNING" -> t.optString("progress","正在设计…")
+            "QUEUED" -> "等待上一轮完成…"
+            "EXPORTED" -> "仿真与板级检查通过"
+            else -> t.optString("message","本轮未完成")
+        }
+        result.addView(label("第 ${n} 轮  ·  " + t.getString("model"),12f,dim).apply { pad(0,0,0,7) })
+        result.addView(label(state,17f,ink,true))
+        if (measured != null) {
+            val values = measured.getJSONObject("arguments")
+            val dc = String.format(Locale.ROOT,"%.3f V",measured.getDouble("full"))
+            val hz = String.format(Locale.ROOT,"%.2f Hz",measured.getDouble("cutoff"))
+            result.addView(label("5 V 输入时输出  $dc\n低通截止频率  $hz",16f).apply { pad(0,10,0,6); setLineSpacing(dp(3).toFloat(),1f) })
+            result.addView(label("R1 ${values.getInt("upperOhm")/1000} kΩ   R2 ${values.getInt("lowerOhm")/1000} kΩ   C1 ${values.getInt("capNf")} nF",13f,dim))
+        }
+        t.optJSONObject("preview")?.let {
+            result.addView(BoardPreview(host,it), lp(fill,166).apply { topMargin=dp(8) })
+        }
+        if (t.optString("status") == "EXPORTED") {
+            val links = row()
+            links.addView(textButton("工程 ZIP") { export(t,"RC-P0.eprj3.zip") })
+            links.addView(textButton("打样 ZIP") { export(t,"RC-P0-gerber.zip") }, lp(wrap).apply { leftMargin=dp(8) })
+            result.addView(links)
+        }
+        feed.addView(result,lp())
+    }
+    private fun openDrawer() {
+        if (drawer != null) return
+        hideKeyboard()
+        val cover = FrameLayout(host).apply { setBackgroundColor(0x66000000); setOnClickListener { closeDrawer() } }
+        val panel = column().apply { background=shape(surface,22); pad(14,14,14,16); isClickable=true }
+        val header = row()
+        header.addView(label("会话",24f,ink,true).apply { pad(10,0,0,0) },LinearLayout.LayoutParams(0,wrap,1f))
+        header.addView(icon("close","关闭侧栏",ink,surface,::closeDrawer),lp(48,48)); panel.addView(header)
+        panel.addView(textButton("＋  新建会话") { select(null) },lp().apply { topMargin=dp(14); bottomMargin=dp(14) })
+        val list = column()
+        for(chat in history.chats.objects().sortedByDescending { it.optLong("updated") }) {
+            list.addView(label(chat.getString("title"),16f).apply {
+                pad(12,6,10,6); minHeight=dp(52); gravity=Gravity.CENTER_VERTICAL; maxLines=2
+                ellipsize=android.text.TextUtils.TruncateAt.END
+                activate(if (selected === chat) wash else surface,14) { select(chat) }
+            },lp())
+        }
+        if (list.childCount == 0) list.addView(label("暂无历史会话",14f,dim).apply { pad(12,12,0,0) })
+        panel.addView(ScrollView(host).apply { addView(list) },LinearLayout.LayoutParams(fill,0,1f))
+        panel.addView(textButton("模型设置") { closeDrawer(); settings() },lp())
+        cover.addView(panel,FrameLayout.LayoutParams(minOf(dp(320),(root.width*0.85f).toInt()),fill,Gravity.START))
+        page.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        root.addView(cover); drawer=cover
+    }
+    fun closeDrawer(): Boolean {
+        val cover = drawer ?: return false
+        root.removeView(cover); drawer=null
+        page.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        return true
+    }
+}
