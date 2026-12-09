@@ -3,7 +3,7 @@ import JSZip from "jszip"
 import {boardElement, snapshot, spice} from "./design.js"
 import {manufacturingLayers, nativeProject} from "./native.js"
 
-const evidence = new JSZip()
+let evidence = new JSZip()
 const status = document.querySelector("#status")
 function log(message) {
   status.textContent += "\n" + message
@@ -33,7 +33,7 @@ function request(worker, data) {
     worker.postMessage(data)
   }))
 }
-async function simulate(design, dir) {
+async function simulate(design, dir, targetHz = 100) {
   const decks = [".dc Vstim 0 5 0.5", ".ac dec 80 0.1 10000"].map(a => spice(design, a))
   decks.forEach((deck, i) => evidence.file(dir + ["/dc.cir", "/ac.cir"][i], deck))
   const {runs: [dc, ac]} = await request(new Worker("sim-worker.js", {type: "module"}), decks)
@@ -49,7 +49,7 @@ async function simulate(design, dir) {
   const ratio = Math.log(target / mag[lo]) / Math.log(mag[hi] / mag[lo])
   const cutoff = freq[lo] * (freq[hi] / freq[lo]) ** ratio
   const zero = out(dc)[0], full = out(dc).at(-1)
-  return {zero, full, cutoff, pass: Math.abs(zero) <= 0.001 && Math.abs(full - 3) <= 0.15 && Math.abs(cutoff - 100) <= 10}
+  return {zero, full, cutoff, pass: Math.abs(zero) <= 0.001 && Math.abs(full - 3) <= 0.15 && Math.abs(cutoff - targetHz) <= targetHz * 0.1}
 }
 async function publish(dir) {
   for (const [kind, name] of [[1, "RC-P0.eprj3.zip"], [2, "RC-P0-gerber.zip"]]) {
@@ -57,7 +57,7 @@ async function publish(dir) {
   }
   document.querySelector("#project").disabled = document.querySelector("#cam").disabled = false
 }
-async function route(design, dir) {
+async function route(design, dir, allowExport = true) {
   const worker = new Worker("route-worker.js", {type: "module"})
   const routed = await bounded(worker, async () => {
     const router = wrap(worker)
@@ -74,7 +74,7 @@ async function route(design, dir) {
   json(dir + "/physical.json", physical)
   json(dir + "/checks.json", checks)
   json(dir + "/broken-trace.json", broken)
-  if (checks.length === 0 && broken.errors.length > 0) {
+  if (allowExport && checks.length === 0 && broken.errors.length > 0) {
     const projectBytes = await nativeProject(template, design, circuit, physical)
     const cam = new JSZip()
     for (const [name, content] of Object.entries(files)) cam.file(name, content)
@@ -140,32 +140,67 @@ async function run() {
   Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
   document.querySelector("#save").disabled = false
 }
+function boardPreview(circuit) {
+  const board = circuit.find(e => e.type === "pcb_board")
+  const segments = []
+  for (const t of circuit.filter(e => e.type === "pcb_trace")) {
+    for (let i = 1; i < t.route.length; i++) {
+      const a = t.route[i - 1], b = t.route[i]
+      if (a.route_type === "wire" && b.route_type === "wire" && a.layer === b.layer)
+        segments.push([a.x, a.y, b.x, b.y, a.width, a.layer])
+    }
+  }
+  return {width: board.width, height: board.height, segments,
+    pads: circuit.filter(e => ["pcb_smtpad", "pcb_plated_hole", "pcb_via"].includes(e.type)).map(e =>
+      [e.x, e.y, e.width ?? e.rect_pad_width ?? e.outer_diameter, e.height ?? e.rect_pad_height ?? e.outer_diameter,
+        e.hole_diameter ?? 0, e.shape === "rect" || e.shape === "circular_hole_with_rect_pad"]),
+    labels: circuit.filter(e => e.type === "pcb_silkscreen_text").map(e => [e.text, e.anchor_position.x, e.anchor_position.y])}
+}
 async function live() {
   document.title = document.querySelector("h1").textContent = "Koog 画 RC 板"
   status.textContent = ""
   const engines = await (await fetch("engines.json")).json()
   json("engines.json", engines)
-  const report = {mode: "koog-live", delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []}
-  let design
+  const fresh = () => ({mode: "koog-live", delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []})
+  let report = fresh(), design, plan
   window.runEdaTool = async (id, name, args) => {
     try {
       let result
-      if (name === "apply_and_simulate") {
+      if (name === "begin_turn") {
+        evidence = new JSZip()
+        json("engines.json", engines)
+        report = fresh()
+        design = plan = undefined
+        result = {}
+      } else if (name === "plan_rc_turn") {
+        if (plan || report.simulations.length || !Number.isFinite(args.targetHz) || args.targetHz <= 0 ||
+            ![0, 270, 330].includes(args.lockedCapNf) || !Number.isInteger(args.r1Xmm) || Math.abs(args.r1Xmm) > 4)
+          throw Error("不支持的 RC 设计参数")
+        plan = report.plan = args
+        result = plan
+      } else if (name === "apply_and_simulate") {
         if (report.simulations.length >= 3 || report.board) throw Error("Design attempts exhausted")
         design = snapshot(args)
+        if (plan) {
+          if (plan.lockedCapNf && plan.lockedCapNf !== args.capNf) throw Error("所选电容与用户指定值不符")
+          design.parts.find(p => p.ref === "R1").x = plan.r1Xmm
+          design.testbench.targetHz = plan.targetHz
+        }
         report.revision = await revisionOf(design, engines)
         json(report.revision + "/design.json", design)
-        report.spice = await simulate(design, report.revision)
+        report.spice = await simulate(design, report.revision, plan?.targetHz)
         result = {revision: report.revision, ...report.spice}
+        if (plan) result.canExport = args.upperOhm === 10000 && args.lowerOhm === 15000 && args.capNf === 270
         report.simulations.push({arguments: args, ...result})
-      } else if (name === "route_and_export") {
-        if (!report.spice?.pass || args.revision !== report.revision) throw Error("Unverified design revision")
-        report.board = await route(design, report.revision)
+      } else if (name === "route_and_export" || name === "preview_board") {
+        const exporting = name === "route_and_export"
+        if (!report.spice || (exporting && !report.spice.pass) || args.revision !== report.revision) throw Error("Unverified design revision")
+        report.board = await route(design, report.revision, exporting)
         if (report.board.errors || !report.board.brokenErrors) throw Error("Physical checks failed")
         result = {revision: report.revision, ...report.board}
       } else if (name === "finish") {
-        if (!args.error && (!report.board || args.revision !== report.revision)) throw Error("Incomplete run")
-        if (args.error) {
+        if (!args.error && !args.hold && (!report.board || args.revision !== report.revision)) throw Error("Incomplete run")
+        if (args.error || args.hold) {
           evidence.remove(report.revision + "/RC-P0.eprj3.zip")
           evidence.remove(report.revision + "/RC-P0-gerber.zip")
         } else {
@@ -175,7 +210,12 @@ async function live() {
         json("report.json", report)
         Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
         document.querySelector("#save").disabled = false
-        result = {status: args.error ? "FAILED" : "EXPORTED"}
+        result = {status: args.error ? "FAILED" : args.hold ? "HELD" : "EXPORTED"}
+        if (location.search === "?chat") {
+          Object.assign(result, {plan, revision: report.revision, simulations: report.simulations, board: report.board})
+          const geometry = evidence.file(report.revision + "/circuit.json")
+          if (geometry) result.preview = boardPreview(JSON.parse(await geometry.async("string")))
+        }
       } else throw Error("Unknown EDA tool")
       log(name + " " + JSON.stringify(result))
       KoogBridge.complete(id, JSON.stringify(result), "")
@@ -187,5 +227,5 @@ async function live() {
   log("等待 Koog 调度")
   KoogBridge.ready()
 }
-const task = location.search === "?live" ? live : run
+const task = ["?live", "?chat"].includes(location.search) ? live : run
 task().catch(e => log("ERROR " + e))
