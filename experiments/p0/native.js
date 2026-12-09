@@ -3,7 +3,7 @@ import JSZip from "jszip"
 const schematicPath = "sch/Schematic1/P1.esch2"
 const boardPath = "pcb/PCB1.epcb2"
 const mil = mm => Math.round(mm / 0.0254 * 1e5) / 1e5
-const netName = net => ({in: "IN", out: "OUT", "0": "GND"})[net]
+const netName = net => net === "0" ? "GND" : net.toUpperCase()
 
 // Earlier library documents are opaque. Only edit the last document of the requested type.
 function documentRecords(text, expected) {
@@ -27,6 +27,50 @@ function documentRecords(text, expected) {
     return rows.map(r => JSON.stringify(r.header) + "||" + (r.body ? JSON.stringify(r.body) : "") + "|\n").join("")
   }
   return {entries, rows, append, serialize}
+}
+
+// Instantiate only the selected devices. Library documents and the drawing frame stay intact.
+export async function instantiateLibrary(bytes, design) {
+  const zip = await JSZip.loadAsync(bytes)
+  for (const [path, type] of [[schematicPath,"SCH_PAGE"],[boardPath,"PCB"]]) {
+    const doc = documentRecords(await zip.file(path).async("string"),type)
+    const refs = doc.entries.filter(r => r.header.type === "ATTR" && r.body.key === "Designator" && /^[RCJ]\d+$/.test(r.body.value))
+    const owners = new Set(refs.map(r=>r.body.parentId))
+    const instanceRows = doc.entries.filter(({header,body}) => owners.has(header.id) || owners.has(body?.parentId) ||
+      (header.type==="PAD_NET" && owners.has(JSON.parse(header.id)[1])))
+    const removed = new Set(instanceRows)
+    for (let i=doc.rows.length-1;i>=0;i--) if (removed.has(doc.rows[i])) doc.rows.splice(i,1)
+    for (const [index,p] of design.parts.entries()) {
+      const sample = refs.find(r=>r.body.value===p.sample).body.parentId
+      const original = instanceRows.find(r=>r.header.id===sample).body
+      const number = {R:100,C:200,J:300}[p.ref[0]] + Number(p.ref.slice(1))
+      const id = "ab000000" + number.toString(16).padStart(8,"0")
+      const body = structuredClone(original)
+      const dx = type==="SCH_PAGE" ? 140+(index%4)*210-original.x : 0
+      const dy = type==="SCH_PAGE" ? 400-Math.floor(index/4)*140-original.y : 0
+      body.x += dx
+      body.y += dy
+      if (type === "PCB") {
+        body.attrs["Unique ID"] = "gge" + number
+        body.attrs["Channel ID"] = "$1I" + (number+1)
+        body.pinSwapInfo = Object.fromEntries(Object.entries(body.pinSwapInfo ?? {}).map(([key,v])=>[key.replace(sample,id),v]))
+      }
+      doc.append("COMPONENT",body,id)
+      for (const r of instanceRows.filter(r=>r.body?.parentId===sample)) {
+        const a = {...r.body,parentId:id}
+        if (a.key==="Designator") a.value=p.ref
+        if (a.key==="Unique ID") a.value="gge"+number
+        if (a.x!=null) a.x+=dx
+        if (a.y!=null) a.y+=dy
+        doc.append(r.header.type,a,type==="PCB" ? r.header.id.replace(sample,id) : undefined)
+      }
+      for (const r of instanceRows.filter(r=>r.header.type==="PAD_NET" && JSON.parse(r.header.id)[1]===sample)) {
+        doc.append("PAD_NET",{...r.body},r.header.id.replace(sample,id))
+      }
+    }
+    zip.file(path,doc.serialize(),{date:zip.file(path).date,createFolders:false})
+  }
+  return zip.generateAsync({type:"uint8array"})
 }
 
 export async function manufacturingLayers(template, design, circuit) {
@@ -89,8 +133,8 @@ export async function manufacturingLayers(template, design, circuit) {
 }
 
 export async function nativeProject(template, design, circuit, physical) {
-  if (design.parts[1].value !== 10000 || design.parts[2].value !== 15000 ||
-      Math.abs(design.parts[3].value - 270e-9) > 1e-16) throw Error("No native device fixture for these values")
+  if (!design.catalog && (design.parts[1].value !== 10000 || design.parts[2].value !== 15000 ||
+      Math.abs(design.parts[3].value - 270e-9) > 1e-16)) throw Error("No native device fixture for these values")
   const zip = await JSZip.loadAsync(template)
   const sch = documentRecords(await zip.file(schematicPath).async("string"), "SCH_PAGE")
   const pcb = documentRecords(await zip.file(boardPath).async("string"), "PCB")
@@ -106,6 +150,14 @@ export async function nativeProject(template, design, circuit, physical) {
   const anchors = {J1: [[85,130,-1],[85,120,-1],[85,110,-1]], R1: [[180,200,-1],[220,200,1]],
     R2: [[380,240,-1],[420,240,1]], C1: [[380,100,-1],[420,100,1]]}
   for (const p of design.parts) {
+    if (design.catalog) {
+      const attr = sch.entries.find(r=>r.header.type==="ATTR" && r.body.key==="Designator" && r.body.value===p.ref)
+      const comp = sch.entries.find(r=>r.header.id===attr.body.parentId).body
+      anchors[p.ref] = p.anchors.map(([,x,y,rot])=>{
+        if (![0,180].includes(rot)) throw Error("暂不支持竖直符号脚：" + p.ref)
+        return [comp.x+x,comp.y+y,rot===0?-1:1]
+      })
+    }
     p.pins.forEach((net, i) => {
       const [x, y, side] = anchors[p.ref][i]
       const end = x + 32 * side
@@ -139,7 +191,7 @@ export async function nativeProject(template, design, circuit, physical) {
     })
   }
   const emptyNet = pcb.entries.find(r => r.header.type === "NET").body
-  for (const net of ["IN", "OUT", "GND"]) pcb.append("NET", {...emptyNet}, JSON.stringify(["NET", net]))
+  for (const net of new Set(design.parts.flatMap(p=>p.pins.map(netName)))) pcb.append("NET", {...emptyNet}, JSON.stringify(["NET", net]))
   const tracks = circuit.filter(e => e.type === "pcb_trace")
   for (const t of tracks) {
     const source = circuit.find(e => e.type === "source_trace" && e.source_trace_id === t.source_trace_id)
