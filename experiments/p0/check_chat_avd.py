@@ -100,7 +100,7 @@ try:
     command("shell", "-T", "run-as", package, "sh", "-c", "'umask 077 && cat > files/koog-once.json'",
             data=json.dumps({"provider":"deepseek", "key":key}).encode())
     launch()
-    find("想画什么电路？")
+    find("鳗！What can I do！")
     screenshot("home")
     tap("试试 100 Hz 低通  ↗")
     tap("发送需求")
@@ -115,6 +115,7 @@ try:
     assert third["status"] == "EXPORTED" and third["plan"]["r1Xmm"] == 2
     assert len({t["revision"] for t in [first,second,third]}) == 3
     assert third["preview"]["segments"] != first["preview"]["segments"]
+    find("鳗！仿真与板级检查通过")
     screenshot("board")
     send("Design an LED driver instead")
     _, fourth = wait_turn(4)
@@ -136,7 +137,7 @@ try:
     tap("DeepSeek")
     tap("保存")
     tap("新建会话")
-    find("想画什么电路？")
+    find("鳗！What can I do！")
     (out/"results.json").write_text(json.dumps({"turns":rounds, "restartHistory":True,
         "modelSettingPersisted":True, "homeRestored":True}, ensure_ascii=False, indent=2)+"\n")
 finally:

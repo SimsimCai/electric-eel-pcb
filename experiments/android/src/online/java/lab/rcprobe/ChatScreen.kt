@@ -155,7 +155,7 @@ internal class ChatScreen(
                 setImageResource(R.drawable.electric_eel); scaleType = ImageView.ScaleType.FIT_CENTER
                 if (dark) setColorFilter(accent)
             },lp(96,96))
-            feed.addView(label("想画什么电路？",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
+            feed.addView(label("鳗！What can I do！",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
             feed.addView(label("从一句话开始设计 RC 低通板",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
             feed.addView(textButton("试试 100 Hz 低通  ↗") {
                 composer.setText("把 0–5 V 信号缩到约 0–3 V，低通截止约 100 Hz")
@@ -180,7 +180,7 @@ internal class ChatScreen(
             else -> t.optString("message","本轮未完成")
         }
         result.addView(label("第 ${n} 轮  ·  " + t.getString("model"),12f,dim).apply { pad(0,0,0,7) })
-        result.addView(label(state,17f,ink,true))
+        result.addView(label(eelReply(state),17f,ink,true))
         if (measured != null) {
             val values = measured.getJSONObject("arguments")
             val dc = String.format(Locale.ROOT,"%.3f V",measured.getDouble("full"))
@@ -229,4 +229,12 @@ internal class ChatScreen(
         page.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         return true
     }
+}
+
+// Add the voice at display time, including when reopening older chat records.
+internal fun eelReply(message: String): String {
+    val plain = message.trim().replace(Regex("""(^|(?<=[。！？!?…\n])\s*)鳗！"""), "$1")
+    if (plain.isEmpty()) return "鳗！"
+    val boundaries = Regex("""([。！？!?…]+[”’」』"']*|\.+(?=\s|$)|\n+)(\s*)(?=[^\s。！？!?…])""")
+    return "鳗！" + boundaries.replace(plain) { it.value + "鳗！" }
 }
