@@ -53,7 +53,12 @@ export function catalogDesign(list, plan, discovered) {
   })
   if (plan.lockedCapNf && !parts.some(p => p.ref==="C1" && Math.abs(p.value*1e9-plan.lockedCapNf)<0.001))
     throw Error("C1 必须保留用户指定的容值")
-  for (const net of ["in","0",...groupNets]) if (!external.has(net)) throw Error("请把外部网络接到连接器：" + net)
-  for (const [net,count] of nets) if (count < 2) throw Error("悬空网络：" + net)
+  for (const net of ["in","0",...groupNets]) if (!external.has(net))
+    throw Error("接口上缺少 " + net + "。若分支节点使用了别名，把接口和分支各引脚统一改为冻结的目标名称：" + groupNets.join(", "))
+  for (const [net,count] of nets) if (count < 2) {
+    const pin = parts.find(p => p.pins.includes(net))
+    throw Error("悬空网络 " + net + " 只接到 " + pin.ref + "." + (pin.pins.indexOf(net)+1) +
+      "。同一节点用完全相同的名字连接，直接改引脚网络名即可，无需增加器件。输出目标：" + groupNets.join(", "))
+  }
   return {catalog:true, testbench:{sourceOhm:50,loadOhm:1e6,fullScale:5,outputs:plan.outputs}, parts}
 }
