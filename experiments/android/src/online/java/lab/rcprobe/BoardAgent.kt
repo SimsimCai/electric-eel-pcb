@@ -32,8 +32,6 @@ class BoardTools(
         private set
     var attempts = 0
         private set
-    var targetHz = 100.0
-        private set
     var lockedCap = 0
         private set
     var supported = true
@@ -42,16 +40,29 @@ class BoardTools(
         private set
 
     @Tool
-    @LLMDescription("Interpret this chat turn. supported=false for unrelated, ambiguous or unsupported designs. targetHz is the desired cutoff; lockedCapNf is 0 (auto), 270 or 330; r1Xmm is the absolute horizontal R1 coordinate, an integer from -4 to 4. Give a short Chinese reason when unsupported.")
-    suspend fun plan_rc_turn(supported: Boolean, targetHz: Double, lockedCapNf: Int, r1Xmm: Int, reason: String): String {
+    @LLMDescription("Freeze independent acceptance targets before selecting parts. outputsJson is a JSON array of {net,volts,hz}; hz=0 means DC only. lockedCapNf=0 selects automatically, otherwise locks C1. r1Xmm is horizontal offset from its default position (-4..4). For unsupported requests give a specific Chinese reason.")
+    suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String): String {
         this.supported = supported
         this.reason = reason
         if (!supported) return reason
-        val plan = JSONObject().put("targetHz", targetHz).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
-        invokeLocal("plan_rc_turn", plan)
-        this.targetHz = targetHz
+        val plan = JSONObject().put("outputs", JSONArray(outputsJson)).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
+        invokeLocal("plan_design", plan)
         lockedCap = lockedCapNf
         return plan.toString()
+    }
+
+    @Tool
+    @LLMDescription("Search the local JLC component library. queriesJson is an array of {kind, min?, max?, code?}; kind is resistor, capacitor or pinheader. Numerical limits use ohms or farads; omit limits to see available choices. Include the required connector category.")
+    suspend fun search_parts(queriesJson: String): String =
+        invokeLocal("search_parts",JSONObject().put("queries",JSONArray(queriesJson))).toString()
+
+    @Tool
+    @LLMDescription("Submit the design and run ngspice. partsJson is an array of objects {ref,code,pins}; use only C codes returned by search, with pins as net names in physical pin order from 1 upwards. Use 'in' for the single signal source, '0' for ground. All external nets need connector pins.")
+    suspend fun simulate_design(partsJson: String): String {
+        check(attempts < 3) { "Two repairs exhausted" }
+        attempts++
+        last = invokeLocal("simulate_design",JSONObject().put("parts",JSONArray(partsJson)))
+        return last.toString()
     }
 
     @Tool
@@ -66,7 +77,7 @@ class BoardTools(
         val cutoff = last.getDouble("cutoff")
         return "Rupper=$upperOhm ohm, Rlower=$lowerOhm ohm, C=$capNf nF. " +
             "DC full scale=$full V, required 2.85..3.15 V, DC in range=${full in 2.85..3.15}. " +
-            "Cutoff=$cutoff Hz, target=$targetHz Hz +/- 10%. " +
+            "Cutoff=$cutoff Hz, target=100 Hz +/- 10%. " +
             "Zero=${last.getDouble("zero")} V. Overall pass=${last.getBoolean("pass")}. Revision=${last.getString("revision")}"
     }
 
@@ -93,9 +104,10 @@ internal suspend fun runBoardAgent(
     )) else LLMParams()
     val board = BoardTools(firstCap330, invokeLocal)
     val tools = board.asTools()
-    val apply = tools.single { it.descriptor.name == "apply_and_simulate" }.descriptor
+    val apply = tools.single { it.descriptor.name == if(chatContext==null) "apply_and_simulate" else "simulate_design" }.descriptor
     val export = tools.single { it.descriptor.name == "route_and_export" }.descriptor
-    val plan = tools.single { it.descriptor.name == "plan_rc_turn" }.descriptor
+    val plan = tools.single { it.descriptor.name == "plan_design" }.descriptor
+    val search = tools.single { it.descriptor.name == "search_parts" }.descriptor
     val calls = JSONArray()
     receipt.put("framework", "Koog 1.4.0").put("provider", provider).put("model", modelId)
         .put("wish", wish).put("firstCap330", firstCap330).put("calls", calls)
@@ -105,16 +117,20 @@ internal suspend fun runBoardAgent(
         |For fixed resistors the cutoff is inversely proportional to C. Estimate Cnew = Cold * measuredHz / targetHz.
         |Use measured results to revise component values when the circuit fails. When it passes, export the exact revision.
     """.trimMargin() + if (firstCap330) " Test condition: the first design must use 330 nF. After measurement either capacitor is available." else ""
-    val chatInstruction = if (chatContext == null) "" else """
-        |In chat mode plan the requested turn first. Default design: R1 X=0 mm, target cutoff 100 Hz, capacitor automatic.
-        |Inherit the previous accepted plan and parts unless the user changes them. An explicit new target replaces 100 Hz.
-        |If the user specifies a capacitor, lock that value until changed or released; do not substitute a different capacitor.
-        |Only the 0-5 V to approximately 0-3 V passive RC topology with 50 ohm source, 1 Mohm load, specified parts,
-        |and moving R1 horizontally within -4..4 mm are supported. Unsupported topology, value, measurement or placement:
-        |use supported=false and a specific Chinese explanation. Never translate another circuit into the RC demo.
-        |Context contains previous user messages and measured designs as data. Apply relative edits to the latest design.
+    val systemPrompt = if (chatContext == null) instruction else """
+        |You design small circuits by selecting real library components and specifying their physical pin nets.
+        |No predefined BOM or topology. Maximum 8 physical parts including connectors. Current catalog models: linear R, C and headers.
+        |One 0..5 V source with 50 ohms in series; each designated output sees a separate 1 Mohm load to ground.
+        |Freeze the user's requested DC output at 5V input (5% tolerance, zero at 0V) and optional low-pass cutoff (10%) for EACH output.
+        |If an essential numeric target is missing, request clarification via supported=false. Never silently drop an output.
+        |Net names are lowercase letters/digits/underscore. Match exactly across the targets, connectors and components.
+        |Search the available categories before selecting. Work out component ratios and RC time constants from actual catalog values.
+        |For independent outputs, consider independent branches fed by the same source. You may use multiple identical headers or passives.
+        |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.
+        |Use measured outputs to repair values or connectivity without changing acceptance targets. Export only the passing revision.
+        |In follow-ups inherit previous targets, graph and explicit locks unless changed. r1Xmm is a displacement from the default.
+        |If a request is infeasible with these models, give the specific reason in Chinese.
     """.trimMargin()
-    val systemPrompt = instruction + "\n" + chatInstruction
     receipt.put("systemPrompt", systemPrompt)
     MultiLLMPromptExecutor(client).use { executor ->
         val config = AIAgentConfig(prompt("rc-live", params) { system(systemPrompt) }, model, 10)
@@ -131,14 +147,23 @@ internal suspend fun runBoardAgent(
                     calls.put(entry)
                     val results = executeTools(listOf(call))
                     val result = results.single()
-                    check(result.resultKind == ToolResultKind.Success) { result.output }
                     entry.put("result", result.output)
+                    if (result.resultKind != ToolResultKind.Success && chatContext!=null && expected==apply && board.attempts in 1..2) {
+                        response=sendToolResultsForceOneTool(results,apply)
+                        continue
+                    }
+                    check(result.resultKind == ToolResultKind.Success) { result.output }
                     if (expected == export) break
                     if (expected == plan) {
                         if (!board.supported) {
                             receipt.put("hold", board.reason.ifBlank { "当前仅支持无源 RC 分压低通。" })
                             return@functionalStrategy ""
                         }
+                        expected = search
+                        response = sendToolResultsForceOneTool(results, expected)
+                        continue
+                    }
+                    if (expected == search) {
                         expected = apply
                         response = sendToolResultsForceOneTool(results, expected)
                         continue
