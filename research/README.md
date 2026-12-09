@@ -1,5 +1,7 @@
 # 安卓一句话生成嘉立创 PCB · P0 可行性记录
 
+**最新实测（2026-12-09）**　Android 聊天入口已支持从嘉立创本地器件目录选料，并为各物理引脚指定网络。双输出、八元件的 RC 板已在 AVD 生成，经过飞行模式重放、Mac 专业版重开、原生 DRC 和独立 CAM 核对。下文的固定四元件数据保留为首轮基线。[双输出实验、工程与复现命令](catalog-avd/README.md)
+
 截至 2026-12-09，固定 RC 小板已在 Android 模拟器上通过两条路径：飞行模式离线重放，以及 Koog 在 AVD 内直接调 DeepSeek、按实测值修复并导出。两条路径均经过独立 Mac 专业版复验，真实手机仍待验证。[Koog 在线实验、工程与复现步骤](koog-avd/README.md)
 
 [可编辑工程 ZIP](p0/RC-P0.eprj3.zip) · [Gerber＋Excellon ZIP](p0/RC-P0-gerber.zip) · [仿真与布线原始记录](p0/模拟器实验记录.zip) · [复现步骤](复现.md)

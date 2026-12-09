@@ -1,0 +1,104 @@
+{
+  "revision": "bbc2311ce8668f48299b1e5f4f1565f5a0ca61e672aeb19b11919182d89e40da",
+  "plan": {
+    "outputs": [
+      {
+        "net": "out1",
+        "volts": 3,
+        "hz": 100
+      },
+      {
+        "net": "out2",
+        "volts": 3,
+        "hz": 80
+      }
+    ],
+    "lockedCapNf": 0,
+    "r1Xmm": 0
+  },
+  "design": {
+    "parts": [
+      {
+        "ref": "R1",
+        "code": "C25804",
+        "pins": [
+          "in",
+          "out1"
+        ]
+      },
+      {
+        "ref": "R2",
+        "code": "C22809",
+        "pins": [
+          "out1",
+          "0"
+        ]
+      },
+      {
+        "ref": "R3",
+        "code": "C25804",
+        "pins": [
+          "in",
+          "out2"
+        ]
+      },
+      {
+        "ref": "R4",
+        "code": "C22809",
+        "pins": [
+          "out2",
+          "0"
+        ]
+      },
+      {
+        "ref": "C1",
+        "code": "C3872443",
+        "pins": [
+          "out1",
+          "0"
+        ]
+      },
+      {
+        "ref": "C2",
+        "code": "C597414",
+        "pins": [
+          "out2",
+          "0"
+        ]
+      },
+      {
+        "ref": "J1",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out1"
+        ]
+      },
+      {
+        "ref": "J2",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out2"
+        ]
+      }
+    ]
+  },
+  "searches": [
+    {
+      "queries": [
+        {
+          "kind": "resistor"
+        },
+        {
+          "kind": "capacitor"
+        },
+        {
+          "kind": "pinheader"
+        }
+      ]
+    }
+  ]
+}

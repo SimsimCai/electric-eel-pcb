@@ -1,0 +1,43 @@
+{
+  "F_Cu.gbr": {
+    "match": true,
+    "objects": 51,
+    "maxDeltaMm": 6.5e-06
+  },
+  "B_Cu.gbr": {
+    "match": true,
+    "objects": 16,
+    "maxDeltaMm": 5e-06
+  },
+  "Edge_Cuts.gbr": {
+    "match": true,
+    "objects": 4,
+    "maxDeltaMm": 0.0
+  },
+  "F_Mask.gbr": {
+    "match": true,
+    "objects": 18,
+    "maxDeltaMm": 6.5e-06
+  },
+  "B_Mask.gbr": {
+    "match": true,
+    "objects": 6,
+    "maxDeltaMm": 1.5e-06
+  },
+  "F_Paste.gbr": {
+    "match": true,
+    "objects": 12,
+    "maxDeltaMm": 5e-06
+  },
+  "drill-L1-L2.drl": {
+    "match": true,
+    "objects": 8,
+    "maxDeltaMm": 4e-05,
+    "nativeFile": "Drill_PTH_Through.DRL"
+  },
+  "topSilk": {
+    "androidObjects": 301,
+    "nativeObjects": 215,
+    "note": "Different stroke fonts and arc tessellation; compare visually."
+  }
+}

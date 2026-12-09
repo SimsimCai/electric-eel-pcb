@@ -1,0 +1,273 @@
+{
+  "wish": "Scale a common 0-5 V signal to two separate 0-3 V low-pass outputs with cutoff frequencies of 100 Hz and 80 Hz respectively",
+  "status": "EXPORTED",
+  "reason": "",
+  "revision": "bbc2311ce8668f48299b1e5f4f1565f5a0ca61e672aeb19b11919182d89e40da",
+  "plan": {
+    "outputs": [
+      {
+        "net": "out1",
+        "volts": 3,
+        "hz": 100
+      },
+      {
+        "net": "out2",
+        "volts": 3,
+        "hz": 80
+      }
+    ],
+    "lockedCapNf": 0,
+    "r1Xmm": 0
+  },
+  "simulations": [
+    {
+      "arguments": {
+        "parts": [
+          {
+            "ref": "R1",
+            "code": "C25804",
+            "pins": [
+              "in",
+              "out1"
+            ]
+          },
+          {
+            "ref": "R2",
+            "code": "C22809",
+            "pins": [
+              "out1",
+              "0"
+            ]
+          },
+          {
+            "ref": "R3",
+            "code": "C25804",
+            "pins": [
+              "in",
+              "out2"
+            ]
+          },
+          {
+            "ref": "R4",
+            "code": "C22809",
+            "pins": [
+              "out2",
+              "0"
+            ]
+          },
+          {
+            "ref": "C1",
+            "code": "C2174064",
+            "pins": [
+              "out1",
+              "0"
+            ]
+          },
+          {
+            "ref": "C2",
+            "code": "C3872443",
+            "pins": [
+              "out2",
+              "0"
+            ]
+          },
+          {
+            "ref": "J1",
+            "code": "C49257",
+            "pins": [
+              "in",
+              "0",
+              "out1"
+            ]
+          },
+          {
+            "ref": "J2",
+            "code": "C49257",
+            "pins": [
+              "in",
+              "0",
+              "out2"
+            ]
+          }
+        ]
+      },
+      "revision": "9bb4261d03cf5f3d02de7d088de460684ad4c7ca1d6a5482377c60f6053d665f",
+      "zero": 0,
+      "full": 2.970120586895829,
+      "cutoff": 264.6588033062565,
+      "pass": false,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.970120586895829,
+          "cutoff": 264.6588033062565,
+          "pass": false
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.9701205868958285,
+          "cutoff": 98.46012076481914,
+          "pass": false
+        }
+      ],
+      "tuning": [
+        {
+          "net": "out1",
+          "ref": "C1",
+          "currentNf": 100,
+          "estimatedNf": 264.6588033062565,
+          "choices": [
+            {
+              "code": "C3872443",
+              "nF": 270
+            },
+            {
+              "code": "C597414",
+              "nF": 330
+            }
+          ]
+        },
+        {
+          "net": "out2",
+          "ref": "C2",
+          "currentNf": 270,
+          "estimatedNf": 332.3029075812646,
+          "choices": [
+            {
+              "code": "C597414",
+              "nF": 330
+            },
+            {
+              "code": "C3872443",
+              "nF": 270
+            }
+          ]
+        }
+      ],
+      "canExport": true
+    },
+    {
+      "arguments": {
+        "parts": [
+          {
+            "ref": "R1",
+            "code": "C25804",
+            "pins": [
+              "in",
+              "out1"
+            ]
+          },
+          {
+            "ref": "R2",
+            "code": "C22809",
+            "pins": [
+              "out1",
+              "0"
+            ]
+          },
+          {
+            "ref": "R3",
+            "code": "C25804",
+            "pins": [
+              "in",
+              "out2"
+            ]
+          },
+          {
+            "ref": "R4",
+            "code": "C22809",
+            "pins": [
+              "out2",
+              "0"
+            ]
+          },
+          {
+            "ref": "C1",
+            "code": "C3872443",
+            "pins": [
+              "out1",
+              "0"
+            ]
+          },
+          {
+            "ref": "C2",
+            "code": "C597414",
+            "pins": [
+              "out2",
+              "0"
+            ]
+          },
+          {
+            "ref": "J1",
+            "code": "C49257",
+            "pins": [
+              "in",
+              "0",
+              "out1"
+            ]
+          },
+          {
+            "ref": "J2",
+            "code": "C49257",
+            "pins": [
+              "in",
+              "0",
+              "out2"
+            ]
+          }
+        ]
+      },
+      "revision": "bbc2311ce8668f48299b1e5f4f1565f5a0ca61e672aeb19b11919182d89e40da",
+      "zero": 0,
+      "full": 2.970120586895829,
+      "cutoff": 98.18267064003865,
+      "pass": true,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.970120586895829,
+          "cutoff": 98.18267064003865,
+          "pass": true
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.9701205868958285,
+          "cutoff": 80.4251158453477,
+          "pass": true
+        }
+      ],
+      "canExport": true
+    }
+  ],
+  "model": "deepseek-flash",
+  "tools": [
+    "plan_design",
+    "search_parts",
+    "simulate_design",
+    "simulate_design",
+    "simulate_design",
+    "route_and_export"
+  ],
+  "board": {
+    "errors": 0,
+    "brokenErrors": 2,
+    "removedTrace": "source_trace_3__source_trace_5__source_trace_7__source_trace_9__source_trace_12_mst0_0",
+    "layers": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ]
+  },
+  "evidenceSha256": "47a755aa238eccde2108b0bab36b53551b3c65bbc176fbb9ab4cae95e78dcf8e"
+}
