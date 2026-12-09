@@ -12,7 +12,8 @@ import java.util.ArrayDeque
 
 class LiveActivity : ProbeActivity() {
     override val pageQuery = "?chat"
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val ui = java.util.concurrent.Executor { runOnUiThread(it) }.asCoroutineDispatcher()
+    private val scope = CoroutineScope(SupervisorJob() + ui)
     private val history by lazy { ChatHistory(filesDir) }
     private val models by lazy { ModelSettings(this) }
     private val screen: ChatScreen by lazy { ChatScreen(this, history, ::send, ::settings, ::saveArtifact) { models.model } }
@@ -66,7 +67,7 @@ class LiveActivity : ProbeActivity() {
             }
         },"KoogBridge")
     }
-    private suspend fun local(name: String, args: JSONObject): JSONObject = withContext(Dispatchers.Main.immediate) {
+    private suspend fun local(name: String, args: JSONObject): JSONObject = withContext(ui) {
         val id = ++nextId
         val reply = CompletableDeferred<JSONObject>()
         pending = id to reply
@@ -115,7 +116,7 @@ class LiveActivity : ProbeActivity() {
                 val rev = withTimeout(240_000L) { withContext(Dispatchers.IO) {
                     runBoardAgent(provider,turn.getString("model"),key,turn.getString("wish"),
                         turn.optBoolean("firstCap330"),receipt,context) { name,args ->
-                        withContext(Dispatchers.Main.immediate) {
+                        withContext(ui) {
                             progress(when(name) {
                                 "apply_and_simulate" -> "正在本机运行 DC 和 AC 仿真…"
                                 "route_and_export","preview_board" -> "正在布线并检查铜线连接…"
