@@ -82,14 +82,22 @@ try:
     show(board["schematic"]["page"][0]["uuid"])
     invoke("await eda.sch_PrimitiveText.create(50,50,'P0_EDIT_CHECK');return await eda.sch_Document.save()")
     show(board["pcb"]["uuid"])
-    track = invoke("const a=await eda.pcb_PrimitiveLine.getAll();const t=a.find(x=>x.getState_Net()==='IN');const id=t.getState_PrimitiveId();if(!await eda.pcb_PrimitiveLine.delete(id))throw Error('Cut failed');await eda.pcb_Document.save();return id")
+    # A short fanout segment can lie entirely inside the header pad.
+    removed = invoke("""
+        const lines = (await eda.pcb_PrimitiveLine.getAll()).filter(line => line.getState_Net() === 'IN');
+        if (!lines.length) throw Error('Missing IN track');
+        const ids = lines.map(line => line.getState_PrimitiveId());
+        for (const id of ids) if (!await eda.pcb_PrimitiveLine.delete(id)) throw Error('Cut failed');
+        await eda.pcb_Document.save();
+        return ids
+    """)
     cli("session", "close", "--session", session, "--destroy", "true")
     session = open_copy()
     show(board["schematic"]["page"][0]["uuid"])
     after = invoke("return await eda.sch_Netlist.getNetlist('JLCEDA')")
     show(board["pcb"]["uuid"])
     cut = invoke("return await eda.pcb_Drc.check(true,false,true)")
-    log("edited-copy", {"removedSegment": track, "drc": cut, "schematicConnectivity": partitions(after)})
+    log("edited-copy", {"removedSegments": removed, "drc": cut, "schematicConnectivity": partitions(after)})
     checks["schematicEditPersisted"] = "P0_EDIT_CHECK" in next(folder.rglob("*.esch2")).read_text()
     checks["cutDetected"] = isinstance(cut, list) and bool(cut) and partitions(after) == wanted
     log("comparison", checks)
