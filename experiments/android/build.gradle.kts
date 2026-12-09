@@ -18,6 +18,10 @@ android {
     sourceSets["main"].assets.srcDirs("../p0/page", "build/eda-assets")
 }
 
+androidComponents.beforeVariants(androidComponents.selector().withBuildType("online")) {
+    it.minSdk = 26
+}
+
 dependencies {
     implementation("androidx.webkit:webkit:1.15.0")
     "onlineImplementation"("ai.koog:agents-core:1.4.0")
