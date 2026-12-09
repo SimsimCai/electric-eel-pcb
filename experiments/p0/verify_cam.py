@@ -40,12 +40,14 @@ with TemporaryDirectory() as tmp:
             archive.extractall(base/name)
     layers = [("F_Cu.gbr","*.GTL"), ("B_Cu.gbr","*.GBL"), ("Edge_Cuts.gbr","*.GKO"),
               ("F_Mask.gbr","*.GTS"), ("B_Mask.gbr","*.GBS"), ("F_Paste.gbr","*.GTP"),
-              ("drill-L1-L2.drl","*.DRL")]
+              ("drill-L1-L2.drl","Drill_PTH_Through.DRL")]
     for name, pattern in layers:
         reader = ExcellonFile if name.endswith(".drl") else GerberFile
         left = reader.open(base/"android"/name)
-        right = reader.open(next((base/"native").glob(pattern)))
-        outputs[name] = compare(left, right)
+        native_file, = (base/"native").glob(pattern)
+        outputs[name] = compare(left, reader.open(native_file))
+        if name.endswith(".drl"):
+            outputs[name]["nativeFile"] = native_file.name
     silk = [GerberFile.open(base/"android"/"F_SilkScreen.gbr"), GerberFile.open(next((base/"native").glob("*.GTO")))]
     outputs["topSilk"] = {"androidObjects": len(silk[0].objects), "nativeObjects": len(silk[1].objects),
                           "note": "Different stroke fonts and arc tessellation; compare visually."}
