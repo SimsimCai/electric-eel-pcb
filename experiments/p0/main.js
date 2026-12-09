@@ -10,6 +10,11 @@ function log(message) {
   console.info(message)
 }
 function json(name, value) { evidence.file(name, JSON.stringify(value, null, 2)) }
+async function revisionOf(design, engines) {
+  const bytes = new TextEncoder().encode(JSON.stringify({design, engines}))
+  const hash = await crypto.subtle.digest("SHA-256", bytes)
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("")
+}
 async function bounded(worker, run) {
   let timer
   try {
@@ -46,6 +51,12 @@ async function simulate(design, dir) {
   const zero = out(dc)[0], full = out(dc).at(-1)
   return {zero, full, cutoff, pass: Math.abs(zero) <= 0.001 && Math.abs(full - 3) <= 0.15 && Math.abs(cutoff - 100) <= 10}
 }
+async function publish(dir) {
+  for (const [kind, name] of [[1, "RC-P0.eprj3.zip"], [2, "RC-P0-gerber.zip"]]) {
+    Probe.record(kind, await evidence.file(dir + "/" + name).async("base64"))
+  }
+  document.querySelector("#project").disabled = document.querySelector("#cam").disabled = false
+}
 async function route(design, dir) {
   const worker = new Worker("route-worker.js", {type: "module"})
   const routed = await bounded(worker, async () => {
@@ -70,9 +81,6 @@ async function route(design, dir) {
     const camBytes = await cam.generateAsync({type: "uint8array"})
     evidence.file(dir + "/RC-P0.eprj3.zip", projectBytes)
     evidence.file(dir + "/RC-P0-gerber.zip", camBytes)
-    Probe.record(1, new Uint8Array(projectBytes).toBase64())
-    Probe.record(2, new Uint8Array(camBytes).toBase64())
-    document.querySelector("#project").disabled = document.querySelector("#cam").disabled = false
   }
   return {errors: checks.length, brokenErrors: broken.errors.length, removedTrace: broken.removedTrace, layers: Object.keys(files)}
 }
@@ -81,8 +89,7 @@ async function run() {
   const plan = await (await fetch("plan.json")).json()
   const engines = await (await fetch("engines.json")).json()
   const design = snapshot(plan.arguments)
-  const revision = async (d, manifest = engines) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
-    new TextEncoder().encode(JSON.stringify({design: d, engines: manifest})))), n => n.toString(16).padStart(2, "0")).join("")
+  const revision = (d, manifest = engines) => revisionOf(d, manifest)
   const dir = await revision(design)
   json(dir + "/design.json", design)
   json("plan.json", plan)
@@ -127,9 +134,51 @@ async function run() {
   catch (error) { report.missingModelBlocked = String(error).includes("Missing model for C1") }
   if (measured.pass && report.missingModelBlocked) {
     await measure("board", () => route(active, report.revision))
+    if (report.board.errors === 0 && report.board.brokenErrors > 0) await publish(report.revision)
   }
   json("report.json", report)
   Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
   document.querySelector("#save").disabled = false
 }
-run().catch(e => log("ERROR " + e))
+async function live() {
+  const engines = await (await fetch("engines.json")).json()
+  json("engines.json", engines)
+  const report = {mode: "koog-live", delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []}
+  let design
+  window.runEdaTool = async (id, name, args) => {
+    try {
+      let result
+      if (name === "apply_and_simulate") {
+        if (report.simulations.length >= 3 || report.board) throw Error("Design attempts exhausted")
+        design = snapshot(args)
+        report.revision = await revisionOf(design, engines)
+        json(report.revision + "/design.json", design)
+        report.spice = await simulate(design, report.revision)
+        result = {revision: report.revision, ...report.spice}
+        report.simulations.push({arguments: args, ...result})
+      } else if (name === "route_and_export") {
+        if (!report.spice?.pass || args.revision !== report.revision) throw Error("Unverified design revision")
+        report.board = await route(design, report.revision)
+        if (report.board.errors || !report.board.brokenErrors) throw Error("Physical checks failed")
+        result = {revision: report.revision, ...report.board}
+      } else if (name === "finish") {
+        if (!args.error && (!report.board || args.revision !== report.revision)) throw Error("Incomplete run")
+        report.agent = args
+        json("report.json", report)
+        Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
+        document.querySelector("#save").disabled = false
+        if (!args.error) await publish(report.revision)
+        result = {status: args.error ? "FAILED" : "EXPORTED"}
+      } else throw Error("Unknown EDA tool")
+      log(name + " " + JSON.stringify(result))
+      KoogBridge.complete(id, JSON.stringify(result), "")
+    } catch (error) {
+      log(name + " " + String(error))
+      KoogBridge.complete(id, "", String(error))
+    }
+  }
+  log("等待 Koog 调度")
+  KoogBridge.ready()
+}
+const task = location.search === "?live" ? live : run
+task().catch(e => log("ERROR " + e))
