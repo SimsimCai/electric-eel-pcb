@@ -19,6 +19,7 @@ open class ProbeActivity : Activity() {
     private val names = listOf("rc-probe.zip", "RC-P0.eprj3.zip", "RC-P0-gerber.zip")
     protected open val pageQuery = ""
     protected open fun attachAgent(page: WebView) {}
+    protected open fun showPage(page: WebView) = setContentView(page)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,7 +63,7 @@ open class ProbeActivity : Activity() {
             }
         }, "Probe")
         attachAgent(page)
-        setContentView(page)
+        showPage(page)
         page.loadUrl("https://appassets.androidplatform.net/assets/index.html" + pageQuery)
     }
 
