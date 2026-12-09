@@ -1,0 +1,132 @@
+{
+  "removedSegment": "ac00000000000270",
+  "drc": [
+    {
+      "name": "Connection Error",
+      "list": [
+        {
+          "name": "IN",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "TH Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "TH Pad",
+                "suffix": "(IN): J1_1"
+              },
+              "isFree": false,
+              "net": "IN",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err0",
+                  "position": {
+                    "x": -10,
+                    "y": 0
+                  },
+                  "name": "Common",
+                  "obj1": "907b6f6a70c7bdace12",
+                  "obj1Type": "TH Pad",
+                  "net": "IN",
+                  "isFree": false,
+                  "layerIds": [
+                    12
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(IN): J1_1"
+                }
+              },
+              "objs": [
+                "907b6f6a70c7bdace12"
+              ],
+              "globalIndex": "err0",
+              "pos": {
+                "x": -10,
+                "y": 0
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|IN"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "Track",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(IN): e11"
+              },
+              "isFree": false,
+              "net": "IN",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err1",
+                  "position": {
+                    "x": -6.4830000000000005,
+                    "y": 12.230314499999999
+                  },
+                  "name": "Common",
+                  "obj1": "ac00000000000271",
+                  "obj1Type": "Track",
+                  "net": "IN",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(IN): e11"
+                }
+              },
+              "objs": [
+                "ac00000000000271"
+              ],
+              "globalIndex": "err1",
+              "pos": {
+                "x": -6.4830000000000005,
+                "y": 12.230314499999999
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|IN"
+            }
+          ],
+          "doNotTranslate": true,
+          "count": 2,
+          "title": "IN (2)",
+          "visible": true
+        }
+      ],
+      "visible": true,
+      "count": 2,
+      "title": [
+        "Connection Error",
+        "(2)"
+      ]
+    }
+  ],
+  "schematicConnectivity": [
+    [
+      "C1.1",
+      "J1.3",
+      "R1.2",
+      "R2.1"
+    ],
+    [
+      "C1.2",
+      "J1.2",
+      "R2.2"
+    ],
+    [
+      "J1.1",
+      "R1.1"
+    ]
+  ]
+}

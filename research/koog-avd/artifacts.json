@@ -1,0 +1,32 @@
+{
+  "normal": {
+    "revision": "636352ecc9b51b14256bd1316f95cb222e1f2c5463c4a9600613aff6e7c0220a",
+    "exports": {
+      "RC-P0.eprj3.zip": "35921192c97edf86b4ef4beaffca851bb43fa7c64c6950932f5cb774f4181f94",
+      "RC-P0-gerber.zip": "e00a2b1ad1926c402ca549b19ae679b9f2e584158ab39df35345fef39b8a742a"
+    }
+  },
+  "repair": {
+    "revision": "636352ecc9b51b14256bd1316f95cb222e1f2c5463c4a9600613aff6e7c0220a",
+    "exports": {
+      "RC-P0.eprj3.zip": "35921192c97edf86b4ef4beaffca851bb43fa7c64c6950932f5cb774f4181f94",
+      "RC-P0-gerber.zip": "6ddc130040f37c0a184cc1190c2a02e624af30a4905f7950a56805d49135be8d"
+    },
+    "systemPickerMatches": true
+  },
+  "onlineApk": {
+    "bytes": 22077814,
+    "sha256": "a3a0243036505a0299d9d0da70874ac0f8efdbdc4d47ef293ceb8ef7ba8c421b",
+    "permissions": [
+      "package: lab.rcprobe.online",
+      "uses-permission: name='android.permission.INTERNET'"
+    ]
+  },
+  "debugApk": {
+    "bytes": 15073796,
+    "sha256": "28e7a28a1388636758cf5e771f112b4bc550c83b3f14e58c882ec6db3cbd396f",
+    "permissions": [
+      "package: lab.rcprobe"
+    ]
+  }
+}

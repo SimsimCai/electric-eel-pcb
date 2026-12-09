@@ -1,0 +1,45 @@
+{
+  "revision": "636352ecc9b51b14256bd1316f95cb222e1f2c5463c4a9600613aff6e7c0220a",
+  "delivery": "UNVERIFIED",
+  "userAgent": "Mozilla/5.0 (Linux; Android 17; sdk_gphone64_arm64 Build/CE2A.260420.051.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.7632.218 Mobile Safari/537.36",
+  "spice": {
+    "zero": 0,
+    "full": 2.9761019017291157,
+    "cutoff": 98.52989613595648,
+    "pass": true
+  },
+  "capChange": {
+    "revision": "2362814f4492f5217e51c75d3a755c9480d291124b7555191f4b834781cf3406",
+    "zero": 0,
+    "full": 2.9761019017291157,
+    "cutoff": 80.61540952856505,
+    "pass": false
+  },
+  "modelRepair": {
+    "attempt": 1,
+    "sourceRevision": "f0d197f9af71959ca17e41677c121e73977fc60813c176a58b63243f84bfb697",
+    "revision": "636352ecc9b51b14256bd1316f95cb222e1f2c5463c4a9600613aff6e7c0220a",
+    "zero": 0,
+    "full": 2.9761019017291157,
+    "cutoff": 98.52989613595648,
+    "pass": true
+  },
+  "missingModelBlocked": true,
+  "board": {
+    "errors": 0,
+    "brokenErrors": 1,
+    "removedTrace": "source_trace_3__source_trace_5_mst0_0",
+    "layers": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ]
+  }
+}

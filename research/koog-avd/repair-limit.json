@@ -1,0 +1,94 @@
+{
+  "mode": "koog-live",
+  "delivery": "UNVERIFIED",
+  "userAgent": "Mozilla/5.0 (Linux; Android 17; sdk_gphone64_arm64 Build/CE2A.260420.051.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.7632.218 Mobile Safari/537.36",
+  "simulations": [
+    {
+      "arguments": {
+        "upperOhm": 10000,
+        "lowerOhm": 15000,
+        "capNf": 330
+      },
+      "revision": "2362814f4492f5217e51c75d3a755c9480d291124b7555191f4b834781cf3406",
+      "zero": 0,
+      "full": 2.9761019017291157,
+      "cutoff": 80.61540952856505,
+      "pass": false
+    },
+    {
+      "arguments": {
+        "upperOhm": 15000,
+        "lowerOhm": 10000,
+        "capNf": 270
+      },
+      "revision": "bed5b86e3c8cbabf2a1d6af5a5d71760cc5e5a89d73d3cf18188521243eef77a",
+      "zero": 0,
+      "full": 1.9840876173091804,
+      "cutoff": 98.69265383737553,
+      "pass": false
+    },
+    {
+      "arguments": {
+        "upperOhm": 10000,
+        "lowerOhm": 10000,
+        "capNf": 270
+      },
+      "revision": "44302a1f32ad77a4f49740f8c4544152871d872576775d7af62548819469510a",
+      "zero": 0,
+      "full": 2.4813280067492127,
+      "cutoff": 118.18111421401063,
+      "pass": false
+    }
+  ],
+  "revision": "44302a1f32ad77a4f49740f8c4544152871d872576775d7af62548819469510a",
+  "spice": {
+    "zero": 0,
+    "full": 2.4813280067492127,
+    "cutoff": 118.18111421401063,
+    "pass": false
+  },
+  "agent": {
+    "framework": "Koog 1.4.0",
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "wish": "把 0–5V 信号缩到约 0–3V，低通截止约 100Hz",
+    "firstCap330": false,
+    "calls": [
+      {
+        "tool": "apply_and_simulate",
+        "callId": "call_00_SgYh0MHnziPom3q5buro0798",
+        "arguments": {
+          "upperOhm": 10000,
+          "lowerOhm": 15000,
+          "capNf": 330
+        },
+        "tokens": 525,
+        "result": "\"{\\\"revision\\\":\\\"2362814f4492f5217e51c75d3a755c9480d291124b7555191f4b834781cf3406\\\",\\\"zero\\\":0,\\\"full\\\":2.9761019017291157,\\\"cutoff\\\":80.61540952856505,\\\"pass\\\":false}\""
+      },
+      {
+        "tool": "apply_and_simulate",
+        "callId": "call_00_95yyWWGsW3Wz8jymC4es4880",
+        "arguments": {
+          "upperOhm": 15000,
+          "lowerOhm": 10000,
+          "capNf": 270
+        },
+        "tokens": 693,
+        "result": "\"{\\\"revision\\\":\\\"bed5b86e3c8cbabf2a1d6af5a5d71760cc5e5a89d73d3cf18188521243eef77a\\\",\\\"zero\\\":0,\\\"full\\\":1.9840876173091804,\\\"cutoff\\\":98.69265383737553,\\\"pass\\\":false}\""
+      },
+      {
+        "tool": "apply_and_simulate",
+        "callId": "call_00_VA06z4Ddc49Id8TZOrdK8017",
+        "arguments": {
+          "upperOhm": 10000,
+          "lowerOhm": 10000,
+          "capNf": 270
+        },
+        "tokens": 868,
+        "result": "\"{\\\"revision\\\":\\\"44302a1f32ad77a4f49740f8c4544152871d872576775d7af62548819469510a\\\",\\\"zero\\\":0,\\\"full\\\":2.4813280067492127,\\\"cutoff\\\":118.18111421401063,\\\"pass\\\":false}\""
+      }
+    ],
+    "systemPrompt": "Design a passive voltage divider with a shunt capacitor. Source 50 ohms, load 1 megohm.\nUse the requested tools. At 5 V target 3.00 V +/- 5%; at zero target 0 V +/- 1 mV; cutoff 100 Hz +/- 10%.\nUse measured results to revise component values when the circuit fails. When it passes, export the exact revision.",
+    "error": "Two repairs exhausted"
+  }
+}
