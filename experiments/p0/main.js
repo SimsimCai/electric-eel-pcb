@@ -211,6 +211,18 @@ async function live() {
         json(report.revision + "/design.json", design)
         report.spice = await simulate(design, report.revision, plan?.targetHz)
         result = {revision: report.revision, ...report.spice}
+        if (design.catalog && !result.pass) {
+          result.tuning = result.outputs.flatMap((o,i) => {
+            const goal = plan.outputs[i]
+            const cap = design.parts.find(p=>p.kind==="capacitor" && p.pins.includes(o.net) && p.pins.includes("0"))
+            if (!cap || !o.cutoff || !goal.hz || o.pass) return []
+            const estimate = cap.value*o.cutoff/goal.hz
+            const choices = searchParts([{kind:"capacitor"}])[0].candidates.filter(p=>discovered.has(p.code))
+              .sort((a,b)=>Math.abs(a.value-estimate)-Math.abs(b.value-estimate)).slice(0,2)
+            return [{net:o.net,ref:cap.ref,currentNf:cap.value*1e9,estimatedNf:estimate*1e9,
+              choices:choices.map(p=>({code:p.code,nF:p.value*1e9}))}]
+          })
+        }
         if (plan) result.canExport = design.catalog || (args.upperOhm === 10000 && args.lowerOhm === 15000 && args.capNf === 270)
         report.simulations.push({arguments: args, ...result})
       } else if (name === "route_and_export" || name === "preview_board") {

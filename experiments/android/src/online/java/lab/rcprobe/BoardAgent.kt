@@ -38,6 +38,7 @@ class BoardTools(
         private set
     var reason = ""
         private set
+    private var targets = JSONArray()
 
     @Tool
     @LLMDescription("Freeze independent acceptance targets before selecting parts. outputsJson is a JSON array of {net,volts,hz}; hz=0 means DC only. lockedCapNf=0 selects automatically, otherwise locks C1. r1Xmm is horizontal offset from its default position (-4..4). For unsupported requests give a specific Chinese reason.")
@@ -45,7 +46,8 @@ class BoardTools(
         this.supported = supported
         this.reason = reason
         if (!supported) return reason
-        val plan = JSONObject().put("outputs", JSONArray(outputsJson)).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
+        targets = JSONArray(outputsJson)
+        val plan = JSONObject().put("outputs", targets).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
         invokeLocal("plan_design", plan)
         lockedCap = lockedCapNf
         return plan.toString()
@@ -62,7 +64,15 @@ class BoardTools(
         check(attempts < 3) { "Two repairs exhausted" }
         attempts++
         last = invokeLocal("simulate_design",JSONObject().put("parts",JSONArray(partsJson)))
-        return last.toString()
+        if (last.getBoolean("pass")) return last.toString()
+        val feedback = last.getJSONArray("outputs").objects().zip(targets.objects()).joinToString("\n") { (actual, goal) ->
+            val scale = if (goal.getDouble("hz") > 0 && !actual.isNull("cutoff"))
+                " To reach target, multiply this pole's Rth*C by " + actual.getDouble("cutoff")/goal.getDouble("hz") else ""
+            actual.toString() + " target " + goal.toString() + scale
+        }
+        return "Measured by ngspice:\n$feedback. For a shunt capacitor with unchanged resistors, nearest catalog choices " +
+            "sorted by the estimated target capacitance: " + last.getJSONArray("tuning") +
+            ". Preserve working DC gains; verify the new choice by simulation."
     }
 
     @Tool
@@ -125,7 +135,11 @@ internal suspend fun runBoardAgent(
         |If an essential numeric target is missing, request clarification via supported=false. Never silently drop an output.
         |Net names are lowercase letters/digits/underscore. Match exactly across the targets, connectors and components.
         |Search the available categories before selecting. Work out component ratios and RC time constants from actual catalog values.
-        |For independent outputs, consider independent branches fed by the same source. You may use multiple identical headers or passives.
+        |For separately specified outputs, design each branch from its own Thevenin equivalent at its output.
+        |For a loaded passive divider G=Rb/(Ra+Rb), Rth=Ra parallel Rb approximately, C=1/(2*pi*Rth*fc).
+        |Two branches can share the low-impedance input and ground. A shared high-impedance INTERNAL divider introduces coupling;
+        |prefer independent dividers for separately specified gains and poles. Do not assume an ideal buffer exists.
+        |Choose the nearest actually available R and C using these calculations before the first measurement.
         |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.
         |Use measured outputs to repair values or connectivity without changing acceptance targets. Export only the passing revision.
         |In follow-ups inherit previous targets, graph and explicit locks unless changed. r1Xmm is a displacement from the default.
