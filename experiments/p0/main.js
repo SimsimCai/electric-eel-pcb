@@ -141,6 +141,8 @@ async function run() {
   document.querySelector("#save").disabled = false
 }
 async function live() {
+  document.title = document.querySelector("h1").textContent = "Koog 画 RC 板"
+  status.textContent = ""
   const engines = await (await fetch("engines.json")).json()
   json("engines.json", engines)
   const report = {mode: "koog-live", delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []}
@@ -163,11 +165,16 @@ async function live() {
         result = {revision: report.revision, ...report.board}
       } else if (name === "finish") {
         if (!args.error && (!report.board || args.revision !== report.revision)) throw Error("Incomplete run")
+        if (args.error) {
+          evidence.remove(report.revision + "/RC-P0.eprj3.zip")
+          evidence.remove(report.revision + "/RC-P0-gerber.zip")
+        } else {
+          await publish(report.revision)
+        }
         report.agent = args
         json("report.json", report)
         Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
         document.querySelector("#save").disabled = false
-        if (!args.error) await publish(report.revision)
         result = {status: args.error ? "FAILED" : "EXPORTED"}
       } else throw Error("Unknown EDA tool")
       log(name + " " + JSON.stringify(result))
