@@ -39,6 +39,10 @@ class BoardTools(
     var reason = ""
         private set
     private var targets = JSONArray()
+    private val foundKinds = mutableSetOf<String>()
+    val hasSearchResults: Boolean
+        get() = "resistor" in foundKinds && "pinheader" in foundKinds &&
+            (targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds)
 
     @Tool
     @LLMDescription("Freeze independent acceptance targets before selecting parts. outputsJson is a JSON array of {net,volts,hz}; hz=0 means DC only. lockedCapNf=0 selects automatically, otherwise locks C1. r1Xmm is horizontal offset from its default position (-4..4). For unsupported requests give a specific Chinese reason.")
@@ -55,8 +59,17 @@ class BoardTools(
 
     @Tool
     @LLMDescription("Search the local JLC component library. queriesJson is an array of {kind, min?, max?, code?}; kind is resistor, capacitor or pinheader. Numerical limits use ohms or farads; omit limits to see available choices. Include the required connector category.")
-    suspend fun search_parts(queriesJson: String): String =
-        invokeLocal("search_parts",JSONObject().put("queries",JSONArray(queriesJson))).toString()
+    suspend fun search_parts(queriesJson: String): String {
+        val groups = invokeLocal("search_parts",JSONObject().put("queries",JSONArray(queriesJson))).getJSONArray("groups")
+        return groups.objects().joinToString("\n") { group ->
+            val kind = group.getString("kind")
+            val parts = group.getJSONArray("candidates").objects()
+            if (parts.isNotEmpty()) foundKinds.add(kind)
+            kind + ": " + parts.joinToString(" | ") { part ->
+                "${part.getString("code")} ${part.getString("parameters")} ${part.getString("footprint")} pins=${part.getJSONArray("pins")}"
+            }.ifEmpty { "no matches; omit numeric bounds to list this category" }
+        }
+    }
 
     @Tool
     @LLMDescription("Submit the design and run ngspice. partsJson is an array of objects {ref,code,pins}; use only C codes returned by search, with pins as net names in physical pin order from 1 upwards. Use 'in' for the single signal source, '0' for ground. All external nets need connector pins.")
@@ -152,10 +165,10 @@ internal suspend fun runBoardAgent(
             toolRegistry = ToolRegistry { tools(tools) }, strategy = functionalStrategy { input ->
                 var expected = if (chatContext == null) apply else plan
                 var searches = 0
+                llm.writeSession { this.tools = listOf(expected) }
                 var response = requestLLMForceOneTool(input, expected)
                 while (true) {
                     val call = getToolCalls(response).single()
-                    if (chatContext != null && expected==apply && call.tool==search.name) expected=search
                     check(call.tool == expected.name) { "Unexpected tool: " + call.tool }
                     if (expected==search) check(++searches<=3) { "本轮三次器件检索已用完，仍未形成可仿真的设计" }
                     val entry = JSONObject().put("tool", call.tool).put("callId", call.id)
@@ -177,11 +190,13 @@ internal suspend fun runBoardAgent(
                             return@functionalStrategy ""
                         }
                         expected = search
+                        llm.writeSession { this.tools = listOf(expected) }
                         response = sendToolResultsForceOneTool(results, expected)
                         continue
                     }
                     if (expected == search) {
-                        expected = apply
+                        expected = if (board.hasSearchResults) apply else search
+                        llm.writeSession { this.tools = listOf(expected) }
                         response = sendToolResultsForceOneTool(results, expected)
                         continue
                     }
@@ -202,6 +217,7 @@ internal suspend fun runBoardAgent(
                     }
                     if (!board.last.getBoolean("pass") && board.attempts >= 3) error("Two repairs exhausted")
                     expected = if (board.last.getBoolean("pass")) export else apply
+                    llm.writeSession { this.tools = listOf(expected) }
                     response = sendToolResultsForceOneTool(results, expected)
                 }
                 board.last.getString("revision")
