@@ -1,0 +1,795 @@
+[
+  {
+    "code": "C49257",
+    "kind": "pinheader",
+    "value": 0,
+    "mpn": "2.54-1*3P针",
+    "sample": "J1",
+    "footprint": "插件,P=2.54mm",
+    "parameters": "1x3P 间距:2.54mm 方针 直插",
+    "datasheet": "https://item.szlcsc.com/datasheet/2.54-1*3P%25E9%2592%2588/50265.html",
+    "anchors": [
+      [
+        1,
+        -15,
+        10,
+        0
+      ],
+      [
+        2,
+        -15,
+        0,
+        0
+      ],
+      [
+        3,
+        -15,
+        -10,
+        0
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 12,
+        "num": "1",
+        "centerX": -100,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": {
+          "holeType": "ROUND",
+          "width": 43.308,
+          "height": 43.308
+        },
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 62,
+          "height": 62.992,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 1.9685,
+        "bottomSolderExpansion": 1.9685,
+        "topPasteExpansion": 0,
+        "bottomPasteExpansion": 0,
+        "locked": false,
+        "zIndex": 12,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 12,
+        "num": "2",
+        "centerX": 0,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": {
+          "holeType": "ROUND",
+          "width": 43.308,
+          "height": 43.308
+        },
+        "defaultPad": {
+          "padType": "ELLIPSE",
+          "width": 62.992,
+          "height": 62.992
+        },
+        "specialPad": [],
+        "padOffsetX": 0,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 1.9685,
+        "bottomSolderExpansion": 1.9685,
+        "topPasteExpansion": 0,
+        "bottomPasteExpansion": 0,
+        "locked": false,
+        "zIndex": 11,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 12,
+        "num": "3",
+        "centerX": 100,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": {
+          "holeType": "ROUND",
+          "width": 43.308,
+          "height": 43.308
+        },
+        "defaultPad": {
+          "padType": "ELLIPSE",
+          "width": 62.992,
+          "height": 62.992
+        },
+        "specialPad": [],
+        "padOffsetX": 0,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 1.9685,
+        "bottomSolderExpansion": 1.9685,
+        "topPasteExpansion": 0,
+        "bottomPasteExpansion": 0,
+        "locked": false,
+        "zIndex": 10,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "P0"
+  },
+  {
+    "code": "C25804",
+    "kind": "resistor",
+    "value": 10000,
+    "mpn": "0603WAF1002T5E",
+    "sample": "R1",
+    "footprint": "0603",
+    "parameters": "厚膜电阻 10kΩ ±1% 100mW",
+    "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 8,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 7,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "P0"
+  },
+  {
+    "code": "C22809",
+    "kind": "resistor",
+    "value": 15000,
+    "mpn": "0603WAF1502T5E",
+    "sample": "R2",
+    "footprint": "0603",
+    "parameters": "15kΩ ±1% 100mW 厚膜电阻",
+    "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1502T5E/23536.html",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 8,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 7,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "P0"
+  },
+  {
+    "code": "C3872443",
+    "kind": "capacitor",
+    "value": 2.7e-07,
+    "mpn": "CC0805JRX7R7BB274",
+    "sample": "C1",
+    "footprint": "0805",
+    "parameters": "270nF ±5% 16V",
+    "datasheet": "https://item.szlcsc.com/datasheet/CC0805JRX7R7BB274/4440937.html",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 16,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 15,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "P0"
+  },
+  {
+    "code": "C597414",
+    "kind": "capacitor",
+    "value": 3.3e-07,
+    "mpn": "08055C334KAT2A",
+    "sample": "C2",
+    "footprint": "0805",
+    "parameters": "330nF ±10% 50V",
+    "datasheet": "",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 16,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 15,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "330nF"
+  },
+  {
+    "code": "C2174064",
+    "kind": "capacitor",
+    "value": 1e-07,
+    "mpn": "08053C104KAT4A",
+    "sample": "C3",
+    "footprint": "0805",
+    "parameters": "100nF ±10% 25V",
+    "datasheet": "",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 16,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 15,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "100nF"
+  },
+  {
+    "code": "C694187",
+    "kind": "capacitor",
+    "value": 4.7e-07,
+    "mpn": "C2012X7R1C474KT000N",
+    "sample": "C4",
+    "footprint": "0805",
+    "parameters": "470nF ±10% 16V",
+    "datasheet": "https://item.szlcsc.com/datasheet/C2012X7R1C474KT000N/727005.html",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 16,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 15,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "470nF"
+  },
+  {
+    "code": "C126297",
+    "kind": "resistor",
+    "value": 22000,
+    "mpn": "TC0325F2202T5E",
+    "sample": "R3",
+    "footprint": "0603",
+    "parameters": "22kΩ ±1% 166.667mW 薄膜电阻",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20190904/C425668_F2F639A313B6F33D501F342892FD5229.pdf",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 8,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 7,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "22kΩ"
+  }
+]
