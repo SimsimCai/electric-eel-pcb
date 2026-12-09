@@ -92,7 +92,7 @@ class LiveActivity : ProbeActivity() {
                 require(key.isNotBlank()) { "Missing API key" }
                 val id = withTimeout(240_000L) {
                     runBoardAgent(config.getString("provider"), config.getString("model"), key,
-                        config.getString("wish"), config.optBoolean("firstCap330"), receipt, ::local)
+                        config.getString("wish"), config.optBoolean("firstCap330"), receipt, invokeLocal = ::local)
                 }
                 receipt.put("revision", id)
             } catch (e: Exception) {
