@@ -1,0 +1,23 @@
+{
+  "name": "rc-offline-probe",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@flatten-js/core": "1.7.0",
+    "@tscircuit/checks": "0.0.286",
+    "@tscircuit/circuit-json-util": "0.0.137",
+    "@tscircuit/math-utils": "0.0.39",
+    "@tscircuit/solver-utils": "0.0.16",
+    "circuit-json": "0.0.567",
+    "circuit-json-to-connectivity-map": "0.0.38",
+    "circuit-json-to-gerber": "0.0.128",
+    "comlink": "4.4.2",
+    "eecircuit-engine": "1.9.0",
+    "esbuild": "0.25.12",
+    "format-si-unit": "0.0.12",
+    "graphics-debug": "0.0.99",
+    "jszip": "3.10.1",
+    "transformation-matrix": "3.1.0",
+    "zod": "3.25.76"
+  }
+}

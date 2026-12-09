@@ -1,0 +1,78 @@
+{
+  "request": {
+    "model": "deepseek-flash",
+    "messages": [
+      {
+        "role": "user",
+        "content": "把 0–5V 信号缩到约 0–3V，低通截止约 100Hz。源阻抗 50Ω，负载 1MΩ。选上臂电阻、下臂电阻、输出对地电容。"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "plan_circuit",
+          "description": "Select a divider and shunt capacitor.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "upperOhm": {
+                "type": "integer",
+                "enum": [
+                  10000,
+                  15000
+                ]
+              },
+              "lowerOhm": {
+                "type": "integer",
+                "enum": [
+                  10000,
+                  15000
+                ]
+              },
+              "capNf": {
+                "type": "integer",
+                "enum": [
+                  270,
+                  330
+                ]
+              }
+            },
+            "required": [
+              "upperOhm",
+              "lowerOhm",
+              "capNf"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "function": {
+        "name": "plan_circuit"
+      }
+    },
+    "thinking": {
+      "type": "disabled"
+    },
+    "temperature": 0
+  },
+  "responseId": "40040d77-d7a1-4f9c-8112-ebbe77a2226c",
+  "model": "deepseek-flash",
+  "toolCall": {
+    "index": 0,
+    "id": "call_00_YMfsRR2wAyhZPzJG3VSR0640",
+    "type": "function",
+    "function": {
+      "name": "plan_circuit",
+      "arguments": "{\"upperOhm\": 10000, \"lowerOhm\": 15000, \"capNf\": 270}"
+    }
+  },
+  "arguments": {
+    "upperOhm": 10000,
+    "lowerOhm": 15000,
+    "capNf": 270
+  }
+}
