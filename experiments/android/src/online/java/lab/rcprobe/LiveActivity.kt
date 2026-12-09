@@ -118,7 +118,8 @@ class LiveActivity : ProbeActivity() {
                         turn.optBoolean("firstCap330"),receipt,context) { name,args ->
                         withContext(ui) {
                             progress(when(name) {
-                                "apply_and_simulate" -> "正在本机运行 DC 和 AC 仿真…"
+                                "apply_and_simulate","simulate_design" -> "正在本机运行 DC 和 AC 仿真…"
+                                "search_parts" -> "正在检索嘉立创器件目录…"
                                 "route_and_export","preview_board" -> "正在布线并检查铜线连接…"
                                 else -> "正在选择器件…"
                             })

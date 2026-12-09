@@ -156,7 +156,7 @@ internal class ChatScreen(
                 if (dark) setColorFilter(accent)
             },lp(96,96))
             feed.addView(label("鳗！What can I do！",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
-            feed.addView(label("从一句话开始设计 RC 低通板",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
+            feed.addView(label("查库选料，设计最多 8 个器件的小电路",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
             feed.addView(textButton("试试 100 Hz 低通  ↗") {
                 composer.setText("把 0–5 V 信号缩到约 0–3 V，低通截止约 100 Hz")
                 composer.setSelection(composer.length()); composer.requestFocus()
@@ -181,7 +181,16 @@ internal class ChatScreen(
         }
         result.addView(label("第 ${n} 轮  ·  " + t.getString("model"),12f,dim).apply { pad(0,0,0,7) })
         result.addView(label(eelReply(state),17f,ink,true))
-        if (measured != null) {
+        val outputs = measured?.optJSONArray("outputs")
+        if (outputs != null) {
+            for (o in outputs.objects()) {
+                val dc = String.format(Locale.ROOT,"%.3f V",o.getDouble("full"))
+                val cutoff = if (o.isNull("cutoff")) "" else String.format(Locale.ROOT,"  ·  %.2f Hz",o.getDouble("cutoff"))
+                result.addView(label(o.getString("net") + "  " + dc + cutoff,16f).apply { pad(0,8,0,4) })
+            }
+            val parts = measured.getJSONObject("arguments").getJSONArray("parts").objects()
+            result.addView(label(parts.joinToString("   ") { it.getString("ref") + " " + it.getString("code") },13f,dim))
+        } else if (measured != null) {
             val values = measured.getJSONObject("arguments")
             val dc = String.format(Locale.ROOT,"%.3f V",measured.getDouble("full"))
             val hz = String.format(Locale.ROOT,"%.2f Hz",measured.getDouble("cutoff"))
