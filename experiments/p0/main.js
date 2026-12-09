@@ -1,7 +1,8 @@
 import {wrap} from "comlink"
 import JSZip from "jszip"
 import {boardElement, snapshot, spice} from "./design.js"
-import {manufacturingLayers, nativeProject} from "./native.js"
+import {instantiateLibrary, manufacturingLayers, nativeProject} from "./native.js"
+import {catalogDesign, measurementPlan, searchParts} from "./catalog.js"
 
 let evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -39,17 +40,26 @@ async function simulate(design, dir, targetHz = 100) {
   const {runs: [dc, ac]} = await request(new Worker("sim-worker.js", {type: "module"}), decks)
   json(dir + "/dc.json", dc)
   json(dir + "/ac.json", ac)
-  const out = run => run.data.find(col => ["v(out)", "out"].includes(col.name.toLowerCase())).values
   const freq = ac.data.find(col => col.type === "frequency").values.map(f => f.real ?? f)
-  const mag = out(ac).map(p => Math.hypot(p.real, p.img))
-  const target = mag[0] / Math.sqrt(2)
-  const hi = mag.findIndex(g => g <= target)
-  if (hi < 1) throw Error("Missing -3 dB crossing")
-  const lo = hi - 1
-  const ratio = Math.log(target / mag[lo]) / Math.log(mag[hi] / mag[lo])
-  const cutoff = freq[lo] * (freq[hi] / freq[lo]) ** ratio
-  const zero = out(dc)[0], full = out(dc).at(-1)
-  return {zero, full, cutoff, pass: Math.abs(zero) <= 0.001 && Math.abs(full - 3) <= 0.15 && Math.abs(cutoff - targetHz) <= targetHz * 0.1}
+  const goals = design.testbench.outputs ?? [{net:"out",volts:3,hz:targetHz}]
+  const outputs = goals.map(({net,volts,hz}) => {
+    const out = run => run.data.find(col => ["v("+net+")",net].includes(col.name.toLowerCase())).values
+    const zero = out(dc)[0], full = out(dc).at(-1)
+    let cutoff = null
+    if (hz) {
+      const mag = out(ac).map(p => Math.hypot(p.real, p.img))
+      const target = mag[0]/Math.sqrt(2)
+      const hi = mag.findIndex(g => g <= target), lo = hi-1
+      if (hi>0) {
+        const ratio = Math.log(target/mag[lo])/Math.log(mag[hi]/mag[lo])
+        cutoff = freq[lo]*(freq[hi]/freq[lo])**ratio
+      }
+    }
+    return {net,zero,full,cutoff,pass:Math.abs(zero)<=0.001 && Math.abs(full-volts)<=volts*0.05 &&
+      (!hz || (Number.isFinite(cutoff) && Math.abs(cutoff-hz)<=hz*0.1))}
+  })
+  const {zero,full,cutoff} = outputs[0]
+  return {zero,full,cutoff,pass:outputs.every(o=>o.pass),...(design.catalog ? {outputs} : {})}
 }
 async function publish(dir) {
   for (const [kind, name] of [[1, "RC-P0.eprj3.zip"], [2, "RC-P0-gerber.zip"]]) {
@@ -67,7 +77,8 @@ async function route(design, dir, allowExport = true) {
     await router.renderUntilSettled()
     return router.getCircuitJson()
   })
-  const template = await (await fetch("blank.zip")).arrayBuffer()
+  const bytes = await (await fetch(design.catalog ? "catalog-library.zip" : "blank.zip")).arrayBuffer()
+  const template = design.catalog ? await instantiateLibrary(bytes,design) : bytes
   const circuit = await manufacturingLayers(template, design, routed)
   json(dir + "/circuit.json", circuit)
   const {checks, physical, broken, files} = await request(new Worker("board-check.js"), {circuit, design})
@@ -163,6 +174,7 @@ async function live() {
   json("engines.json", engines)
   const fresh = () => ({mode: "koog-live", delivery: "UNVERIFIED", userAgent: navigator.userAgent, simulations: []})
   let report = fresh(), design, plan
+  const discovered = new Set()
   window.runEdaTool = async (id, name, args) => {
     try {
       let result
@@ -170,18 +182,27 @@ async function live() {
         evidence = new JSZip()
         json("engines.json", engines)
         report = fresh()
+        discovered.clear()
         design = plan = undefined
         result = {}
+      } else if (name === "plan_design") {
+        if (plan) throw Error("本轮目标已锁定")
+        plan = report.plan = measurementPlan(args)
+        result = plan
+      } else if (name === "search_parts") {
+        result = {groups:searchParts(args.queries)}
+        for (const {candidates} of result.groups) for (const p of candidates) discovered.add(p.code)
+        ;(report.searches ??= []).push({queries:args.queries,...result})
       } else if (name === "plan_rc_turn") {
         if (plan || report.simulations.length || !Number.isFinite(args.targetHz) || args.targetHz <= 0 ||
             ![0, 270, 330].includes(args.lockedCapNf) || !Number.isInteger(args.r1Xmm) || Math.abs(args.r1Xmm) > 4)
           throw Error("不支持的 RC 设计参数")
         plan = report.plan = args
         result = plan
-      } else if (name === "apply_and_simulate") {
+      } else if (name === "apply_and_simulate" || name === "simulate_design") {
         if (report.simulations.length >= 3 || report.board) throw Error("Design attempts exhausted")
-        design = snapshot(args)
-        if (plan) {
+        design = name==="simulate_design" ? catalogDesign(args.parts,plan,discovered) : snapshot(args)
+        if (plan && !design.catalog) {
           if (plan.lockedCapNf && plan.lockedCapNf !== args.capNf) throw Error("所选电容与用户指定值不符")
           design.parts.find(p => p.ref === "R1").x = plan.r1Xmm
           design.testbench.targetHz = plan.targetHz
@@ -190,13 +211,13 @@ async function live() {
         json(report.revision + "/design.json", design)
         report.spice = await simulate(design, report.revision, plan?.targetHz)
         result = {revision: report.revision, ...report.spice}
-        if (plan) result.canExport = args.upperOhm === 10000 && args.lowerOhm === 15000 && args.capNf === 270
+        if (plan) result.canExport = design.catalog || (args.upperOhm === 10000 && args.lowerOhm === 15000 && args.capNf === 270)
         report.simulations.push({arguments: args, ...result})
       } else if (name === "route_and_export" || name === "preview_board") {
         const exporting = name === "route_and_export"
         if (!report.spice || (exporting && !report.spice.pass) || args.revision !== report.revision) throw Error("Unverified design revision")
         report.board = await route(design, report.revision, exporting)
-        if (report.board.errors || !report.board.brokenErrors) throw Error("Physical checks failed")
+        if (report.board.errors || !report.board.brokenErrors) throw Error("板级检查失败，请查看 checks.json")
         result = {revision: report.revision, ...report.board}
       } else if (name === "finish") {
         if (!args.error && !args.hold && (!report.board || args.revision !== report.revision)) throw Error("Incomplete run")

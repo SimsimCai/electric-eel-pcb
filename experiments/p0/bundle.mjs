@@ -21,4 +21,5 @@ await build({absWorkingDir: process.cwd(), entryPoints: ["main.js", "board-check
 const inputs = ["route-worker.js", "spice.mjs", "sim-worker.js", "main.js", "board-check.js"]
 const hashes = Object.fromEntries(inputs.map(n => [n, hash(readFileSync(output + "/" + n))]))
 hashes["blank.zip"] = hash(readFileSync("page/blank.zip"))
+hashes["catalog-library.zip"] = hash(readFileSync("page/catalog-library.zip"))
 writeFileSync(output + "/engines.json", JSON.stringify(hashes))
