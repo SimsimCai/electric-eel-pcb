@@ -8,6 +8,7 @@ import ai.koog.agents.core.tools.ToolRegistry
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.agents.core.tools.annotations.Tool
 import ai.koog.agents.core.tools.reflect.ToolSet
+import ai.koog.http.client.ktor.KtorKoogHttpClient
 import ai.koog.prompt.dsl.prompt
 import ai.koog.prompt.executor.clients.deepseek.DeepSeekLLMClient
 import ai.koog.prompt.executor.clients.deepseek.DeepSeekModels
@@ -16,6 +17,8 @@ import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.params.LLMParams
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
@@ -52,10 +55,12 @@ class BoardTools(
 internal suspend fun runBoardAgent(
     provider: String, modelId: String, key: String, wish: String, firstCap330: Boolean,
     receipt: JSONObject, invokeLocal: suspend (String, JSONObject) -> JSONObject
-): String {
+): String = HttpClient(OkHttp).use { http ->
     val deepSeek = provider == "deepseek"
     require(deepSeek || provider == "openai") { "Unknown provider" }
-    val client = if (deepSeek) DeepSeekLLMClient(key) else OpenAILLMClient(key)
+    val transport = KtorKoogHttpClient.Factory(http)
+    val client = if (deepSeek) DeepSeekLLMClient(key, httpClientFactory = transport)
+        else OpenAILLMClient(key, httpClientFactory = transport)
     val model = (if (deepSeek) DeepSeekModels.DeepSeekV4Flash else OpenAIModels.Chat.GPT4o).copy(id = modelId)
     val params = if (deepSeek) DeepSeekParams(additionalProperties = mapOf(
         "thinking" to buildJsonObject { put("type", "disabled") }
