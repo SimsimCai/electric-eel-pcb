@@ -19,8 +19,9 @@ export function spice(design, analysis) {
     if (p.model !== ({resistor: "R", capacitor: "C"})[p.kind]) throw Error("Missing model for " + p.ref)
     return [p.ref, ...p.pins, p.value].join(" ")
   })
+  const loads = design.catalog ? design.testbench.outputs.map((o,i) => "Rload" + i + " " + o.net + " 0 " + loadOhm) : ["Rload out 0 " + loadOhm]
   return ["RC P0", ...lines, "Vstim src 0 DC " + fullScale + " AC 1",
-    "Rsrc src in " + sourceOhm, "Rload out 0 " + loadOhm, analysis, ".end"].join("\n")
+    "Rsrc src in " + sourceOhm, ...loads, analysis, ".end"].join("\n")
 }
 
 export function boardElement(design) {
@@ -29,10 +30,21 @@ export function boardElement(design) {
   const nets = new Map()
   for (const p of design.parts) {
     const header = p.kind === "pinheader", capacitor = p.kind === "capacitor"
-    const attrs = header ? {pinLabels: {pin1: "IN", pin2: "GND", pin3: "OUT"}} :
+    const attrs = header ? (design.catalog ? {} : {pinLabels: {pin1: "IN", pin2: "GND", pin3: "OUT"}}) :
       {[p.model === "R" ? "resistance" : "capacitance"]: p.value}
     const pads = p.pins.map((_, i) => {
       const portHints = [String(i + 1)]
+      if (p.pads) {
+        const pad = p.pads[i], mm = n => n * 0.0254
+        const at = {portHints,pcbX:mm(pad.centerX),pcbY:mm(pad.centerY)}
+        const width=mm(pad.defaultPad.width), height=mm(pad.defaultPad.height)
+        if (!pad.hole && pad.defaultPad.padType === "RECT") return element("smtpad",{...at,shape:"rect",width,height})
+        if (pad.hole?.holeType !== "ROUND" || !pad.plated) throw Error("Unsupported physical pad for " + p.code)
+        const holeDiameter=mm(pad.hole.width)
+        return element("platedhole",pad.defaultPad.padType === "RECT" ?
+          {...at,holeDiameter,shape:"circular_hole_with_rect_pad",rectPadWidth:width,rectPadHeight:height} :
+          {...at,holeDiameter,shape:"circle",outerDiameter:width})
+      }
       if (header) {
         const hole = {portHints, pcbX: (i - 1) * 2.54, holeDiameter: 43.308 * 0.0254}
         return element("platedhole", i === 0 ?
@@ -50,6 +62,7 @@ export function boardElement(design) {
       nets.set(net, pin)
     })
   }
-  return element("board", {width: "24mm", height: "16mm", layers: 2, autorouter: "auto-local",
+  const span = design.catalog ? Math.max(...design.parts.map(p=>Math.abs(p.x)))*2+14 : 24
+  return element("board", {width: Math.max(24,span)+"mm", height: "16mm", layers: 2, autorouter: "auto-local",
     minTraceWidth: 0.25, minTraceToPadEdgeClearance: 0.30, minViaHoleDiameter: 0.3, minViaPadDiameter: 0.65, children: elements})
 }
