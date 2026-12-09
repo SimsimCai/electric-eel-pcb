@@ -26,7 +26,66 @@ function documentRecords(text, expected) {
   function serialize() {
     return rows.map(r => JSON.stringify(r.header) + "||" + (r.body ? JSON.stringify(r.body) : "") + "|\n").join("")
   }
-  return {entries, append, serialize}
+  return {entries, rows, append, serialize}
+}
+
+export async function manufacturingLayers(template, design, circuit) {
+  const zip = await JSZip.loadAsync(template)
+  const {rows, entries} = documentRecords(await zip.file(boardPath).async("string"), "PCB")
+  const footprints = new Map()
+  let footprint
+  for (const {header, body} of rows) {
+    if (header.type === "DOCHEAD") {
+      footprint = body.docType === "FOOTPRINT" ? [] : undefined
+      if (footprint) footprints.set(body.uuid, footprint)
+    } else if (footprint && body) footprint.push({type: header.type, ...body})
+  }
+  const result = circuit.filter(e => e.type !== "pcb_solder_paste")
+  for (const p of design.parts) {
+    const attr = entries.find(r => r.header.type === "ATTR" && r.body.key === "Designator" && r.body.value === p.ref).body
+    const native = entries.find(r => r.header.id === attr.parentId).body
+    const fp = entries.find(r => r.header.type === "ATTR" && r.body.parentId === attr.parentId && r.body.key === "Footprint")
+    const sign = p.angle === 180 ? -1 : 1
+    const point = (x, y) => ({x: p.x + sign * x * 0.0254, y: p.y + sign * y * 0.0254})
+    const src = circuit.find(e => e.type === "source_component" && e.name === p.ref)
+    const comp = circuit.find(e => e.type === "pcb_component" && e.source_component_id === src.source_component_id)
+    const common = {pcb_component_id: comp.pcb_component_id, layer: "top"}
+    for (const record of footprints.get(fp.body.value)) {
+      if (record.type === "PAD") {
+        const pad = result.find(e => ["pcb_smtpad", "pcb_plated_hole"].includes(e.type) &&
+          e.pcb_component_id === comp.pcb_component_id && e.port_hints.includes(record.num))
+        const center = point(record.centerX, record.centerY)
+        if (!pad || Math.hypot(center.x - pad.x, center.y - pad.y) > 0.001) throw Error("Native pad centre mismatch " + p.ref + "." + record.num)
+        pad.soldermask_margin = record.topSolderExpansion * 0.0254
+      }
+      if (record.type === "FILL" && record.layerId === 7) {
+        const coords = record.path[0].filter(v => v !== "L")
+        const points = []
+        for (let i = 0; i < coords.length; i += 2) points.push(point(coords[i], coords[i+1]))
+        result.push({...common, type: "pcb_solder_paste", pcb_solder_paste_id: "paste_" + result.length, shape: "polygon", points})
+      }
+      if (record.type === "POLY" && record.layerId === 3) {
+        const [x, y, command, ...values] = record.path
+        const route = [point(x, y)]
+        if (command === "L") {
+          for (let i = 0; i < values.length; i += 2) route.push(point(values[i], values[i+1]))
+        } else if (command === "ARC") {
+          const [degrees, endX, endY] = values, angle = degrees * Math.PI / 180
+          const cx = (x + endX)/2 - (endY - y)/(2*Math.tan(angle/2))
+          const cy = (y + endY)/2 + (endX - x)/(2*Math.tan(angle/2))
+          for (let i = 1; i <= 8; i++) {
+            const a = angle*i/8
+            route.push(point(cx+(x-cx)*Math.cos(a)-(y-cy)*Math.sin(a), cy+(x-cx)*Math.sin(a)+(y-cy)*Math.cos(a)))
+          }
+        } else throw Error("Unknown silkscreen path " + command)
+        result.push({...common, type: "pcb_silkscreen_path", pcb_silkscreen_path_id: "silk_" + result.length, route, stroke_width: record.width*0.0254})
+      }
+    }
+    result.push({...common, type: "pcb_silkscreen_text", pcb_silkscreen_text_id: "label_" + p.ref, text: p.ref,
+      anchor_position: {x: p.x+(attr.x-native.x)*0.0254, y: p.y+(attr.y-native.y)*0.0254},
+      anchor_alignment: "top_left", font_size: attr.fontSize*0.0254/0.7, ccw_rotation: 0})
+  }
+  return result
 }
 
 export async function nativeProject(template, design, circuit, physical) {
@@ -101,12 +160,8 @@ export async function nativeProject(template, design, circuit, physical) {
   }
   const board = circuit.find(e => e.type === "pcb_board")
   const w = mil(board.width / 2), h = mil(board.height / 2)
-  const corners = [[-w,-h],[w,-h],[w,h],[-w,h]]
-  corners.forEach(([startX,startY], i) => {
-    const [endX,endY] = corners[(i+1)%4]
-    pcb.append("LINE", {partitionId: "", groupId: 0, netName: "", layerId: 11, startX, startY, endX, endY,
-      width: 2, locked: false, zIndex: -1})
-  })
+  pcb.append("POLY", {partitionId: "", groupId: 0, netName: "", layerId: 11, width: mil(0.05),
+    path: [-w,-h,"L",w,-h,"L",w,h,"L",-w,h,"L",-w,-h], locked: false, zIndex: -1, polyType: "BOARD_OUTLINE"})
   zip.file(schematicPath, sch.serialize(), {date: zip.file(schematicPath).date, createFolders: false})
   zip.file(boardPath, pcb.serialize(), {date: zip.file(boardPath).date, createFolders: false})
   return zip.generateAsync({type: "uint8array", compression: "DEFLATE"})

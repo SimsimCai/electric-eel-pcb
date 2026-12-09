@@ -1,7 +1,7 @@
 import {wrap} from "comlink"
 import JSZip from "jszip"
 import {boardElement, snapshot, spice} from "./design.js"
-import {nativeProject} from "./native.js"
+import {manufacturingLayers, nativeProject} from "./native.js"
 
 const evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -46,9 +46,9 @@ async function simulate(design, dir) {
   const zero = out(dc)[0], full = out(dc).at(-1)
   return {zero, full, cutoff, pass: Math.abs(zero) <= 0.001 && Math.abs(full - 3) <= 0.15 && Math.abs(cutoff - 100) <= 10}
 }
-async function route(design, dir, simulationPassed) {
+async function route(design, dir) {
   const worker = new Worker("route-worker.js", {type: "module"})
-  const circuit = await bounded(worker, async () => {
+  const routed = await bounded(worker, async () => {
     const router = wrap(worker)
     await router.setDisableCdnLoading(true)
     await router.setPlatformConfigProperty("partsEngineDisabled", true)
@@ -56,17 +56,23 @@ async function route(design, dir, simulationPassed) {
     await router.renderUntilSettled()
     return router.getCircuitJson()
   })
+  const template = await (await fetch("blank.zip")).arrayBuffer()
+  const circuit = await manufacturingLayers(template, design, routed)
   json(dir + "/circuit.json", circuit)
   const {checks, physical, broken, files} = await request(new Worker("board-check.js"), {circuit, design})
   json(dir + "/physical.json", physical)
   json(dir + "/checks.json", checks)
   json(dir + "/broken-trace.json", broken)
-  if (simulationPassed && checks.length === 0 && broken.errors.length > 0) {
-    const template = await (await fetch("blank.zip")).arrayBuffer()
-    evidence.file(dir + "/RC-P0.eprj3.zip", await nativeProject(template, design, circuit, physical))
+  if (checks.length === 0 && broken.errors.length > 0) {
+    const projectBytes = await nativeProject(template, design, circuit, physical)
     const cam = new JSZip()
     for (const [name, content] of Object.entries(files)) cam.file(name, content)
-    evidence.file(dir + "/RC-P0-gerber.zip", await cam.generateAsync({type: "uint8array"}))
+    const camBytes = await cam.generateAsync({type: "uint8array"})
+    evidence.file(dir + "/RC-P0.eprj3.zip", projectBytes)
+    evidence.file(dir + "/RC-P0-gerber.zip", camBytes)
+    Probe.record(1, new Uint8Array(projectBytes).toBase64())
+    Probe.record(2, new Uint8Array(camBytes).toBase64())
+    document.querySelector("#project").disabled = document.querySelector("#cam").disabled = false
   }
   return {errors: checks.length, brokenErrors: broken.errors.length, removedTrace: broken.removedTrace, layers: Object.keys(files)}
 }
@@ -75,8 +81,8 @@ async function run() {
   const plan = await (await fetch("plan.json")).json()
   const engines = await (await fetch("engines.json")).json()
   const design = snapshot(plan.arguments)
-  const revision = async d => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
-    new TextEncoder().encode(JSON.stringify({design: d, engines})))), n => n.toString(16).padStart(2, "0")).join("")
+  const revision = async (d, manifest = engines) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(JSON.stringify({design: d, engines: manifest})))), n => n.toString(16).padStart(2, "0")).join("")
   const dir = await revision(design)
   json(dir + "/design.json", design)
   json("plan.json", plan)
@@ -88,19 +94,42 @@ async function run() {
     catch (error) { report[name] = {error: String(error)}; log(name + " " + String(error)) }
   }
   await measure("spice", () => simulate(design, dir))
-  await measure("capChange", async () => {
-    const changed = snapshot({...plan.arguments, capNf: plan.arguments.capNf === 270 ? 330 : 270})
-    const next = await revision(changed)
-    json(next + "/design.json", changed)
-    return {revision: next, ...await simulate(changed, next)}
-  })
-  const missing = structuredClone(design)
+  let active = design, measured = report.spice
+  if (measured.pass) {
+    active = snapshot({...plan.arguments, capNf: plan.arguments.capNf === 270 ? 330 : 270})
+    await measure("capChange", async () => {
+      const next = await revision(active)
+      json(next + "/design.json", active)
+      return {revision: next, ...await simulate(active, next)}
+    })
+    measured = report.capChange
+  }
+  if (measured.pass === false) {
+    await measure("modelRepair", async () => {
+      const repair = await (await fetch("repair.json")).json()
+      if (await revision(active, repair.failedEngines) !== repair.failed.revision ||
+          ["sim-worker.js", "spice.mjs"].some(key => engines[key] !== repair.failedEngines[key]) ||
+          ["zero", "full", "cutoff", "pass"].some(key => measured[key] !== repair.failed[key])) {
+        throw Error("Replay design, simulator or measurements differ from the recorded failure")
+      }
+      json("repair.json", repair)
+      active = snapshot(repair.arguments)
+      const next = await revision(active)
+      json(next + "/design.json", active)
+      return {attempt: 1, sourceRevision: repair.failed.revision, revision: next, ...await simulate(active, next + "/repair")}
+    })
+    measured = report.modelRepair
+  }
+  report.revision = await revision(active)
+  const missing = structuredClone(active)
   delete missing.parts.find(p => p.ref === "C1").model
   try { spice(missing, ".op"); report.missingModelBlocked = false }
   catch (error) { report.missingModelBlocked = String(error).includes("Missing model for C1") }
-  await measure("board", () => route(design, dir, report.spice.pass && report.missingModelBlocked))
+  if (measured.pass && report.missingModelBlocked) {
+    await measure("board", () => route(active, report.revision))
+  }
   json("report.json", report)
-  Probe.record(await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
+  Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
   document.querySelector("#save").disabled = false
 }
 run().catch(e => log("ERROR " + e))

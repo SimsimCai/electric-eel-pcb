@@ -78,9 +78,23 @@ try:
     checks = {"revision": revision, "expected": wanted, "schematic": sch_groups, "pcb": pcb_groups,
               "netlistsMatch": sch_groups == pcb_groups == wanted, "schemaPass": all(r["ok"] for r in schema),
               "drcPass": drc == [] or drc is True}
+    # Prove editing on the extracted copy, after all checks of the untouched archive.
+    show(board["schematic"]["page"][0]["uuid"])
+    invoke("await eda.sch_PrimitiveText.create(50,50,'P0_EDIT_CHECK');return await eda.sch_Document.save()")
+    show(board["pcb"]["uuid"])
+    track = invoke("const a=await eda.pcb_PrimitiveLine.getAll();const t=a.find(x=>x.getState_Net()==='IN');const id=t.getState_PrimitiveId();if(!await eda.pcb_PrimitiveLine.delete(id))throw Error('Cut failed');await eda.pcb_Document.save();return id")
+    cli("session", "close", "--session", session, "--destroy", "true")
+    session = open_copy()
+    show(board["schematic"]["page"][0]["uuid"])
+    after = invoke("return await eda.sch_Netlist.getNetlist('JLCEDA')")
+    show(board["pcb"]["uuid"])
+    cut = invoke("return await eda.pcb_Drc.check(true,false,true)")
+    log("edited-copy", {"removedSegment": track, "drc": cut, "schematicConnectivity": partitions(after)})
+    checks["schematicEditPersisted"] = "P0_EDIT_CHECK" in next(folder.rglob("*.esch2")).read_text()
+    checks["cutDetected"] = isinstance(cut, list) and bool(cut) and partitions(after) == wanted
     log("comparison", checks)
     print(json.dumps(checks))
 finally:
     cli("session", "close", "--session", session, "--destroy", "true")
-if not all(checks[k] for k in ("netlistsMatch", "schemaPass", "drcPass")):
+if not all(checks[k] for k in ("netlistsMatch", "schemaPass", "drcPass", "schematicEditPersisted", "cutDetected")):
     sys.exit(1)

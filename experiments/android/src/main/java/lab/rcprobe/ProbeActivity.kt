@@ -16,11 +16,11 @@ import androidx.webkit.WebViewAssetLoader
 import java.io.File
 
 class ProbeActivity : Activity() {
-    private val evidence get() = File(cacheDir, "rc-probe.zip")
+    private val names = listOf("rc-probe.zip", "RC-P0.eprj3.zip", "RC-P0-gerber.zip")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        evidence.delete()
+        names.forEach { File(cacheDir, it).delete() }
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         val page = WebView(this)
@@ -46,16 +46,17 @@ class ProbeActivity : Activity() {
             }
         }
         page.addJavascriptInterface(object {
-            @JavascriptInterface fun record(base64: String) {
-                evidence.writeBytes(Base64.decode(base64, Base64.DEFAULT))
-                Log.i("RcProbe", "EVIDENCE " + evidence.length())
+            @JavascriptInterface fun record(kind: Int, base64: String) {
+                val file = File(cacheDir, names[kind])
+                file.writeBytes(Base64.decode(base64, Base64.DEFAULT))
+                Log.i("RcProbe", "EXPORTED " + file.name + " " + file.length())
             }
-            @JavascriptInterface fun save() = runOnUiThread {
+            @JavascriptInterface fun save(kind: Int) = runOnUiThread {
                 startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/zip"
-                    putExtra(Intent.EXTRA_TITLE, "rc-probe-evidence.zip")
-                }, 1)
+                    putExtra(Intent.EXTRA_TITLE, names[kind])
+                }, kind + 1)
             }
         }, "Probe")
         setContentView(page)
@@ -65,9 +66,9 @@ class ProbeActivity : Activity() {
     @Deprecated("Platform activity result used by the probe")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1 && resultCode == RESULT_OK) {
+        if (requestCode in 1..names.size && resultCode == RESULT_OK) {
             contentResolver.openOutputStream(requireNotNull(data?.data))!!.use { output ->
-                evidence.inputStream().use { it.copyTo(output) }
+                File(cacheDir, names[requestCode - 1]).inputStream().use { it.copyTo(output) }
             }
         }
     }

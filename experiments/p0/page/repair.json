@@ -1,0 +1,93 @@
+{
+  "request": {
+    "model": "deepseek-flash",
+    "messages": [
+      {
+        "role": "user",
+        "content": "把 0–5V 信号缩到约 0–3V，低通截止约 100Hz。源阻抗 50Ω，负载 1MΩ。选上臂电阻、下臂电阻、输出对地电容。 上一版设计与实测仿真如下。请根据数值选一次修复参数。{\"state\": {\"testbench\": {\"sourceOhm\": 50, \"loadOhm\": 1000000, \"fullScale\": 5}, \"parts\": [{\"ref\": \"J1\", \"kind\": \"pinheader\", \"pins\": [\"in\", \"0\", \"out\"], \"x\": 0, \"y\": 0, \"angle\": 0}, {\"ref\": \"R1\", \"kind\": \"resistor\", \"model\": \"R\", \"value\": 10000, \"footprint\": \"0603\", \"pins\": [\"in\", \"out\"], \"x\": 0, \"y\": 4, \"angle\": 0}, {\"ref\": \"R2\", \"kind\": \"resistor\", \"model\": \"R\", \"value\": 15000, \"footprint\": \"0603\", \"pins\": [\"out\", \"0\"], \"x\": 1.27, \"y\": -2.5, \"angle\": 180}, {\"ref\": \"C1\", \"kind\": \"capacitor\", \"model\": \"C\", \"value\": 3.3e-07, \"footprint\": \"0805\", \"pins\": [\"out\", \"0\"], \"x\": 1.27, \"y\": -5, \"angle\": 180}]}, \"result\": {\"revision\": \"f0d197f9af71959ca17e41677c121e73977fc60813c176a58b63243f84bfb697\", \"zero\": 0, \"full\": 2.9761019017291157, \"cutoff\": 80.61540952856505, \"pass\": false}}"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "plan_circuit",
+          "description": "Select a divider and shunt capacitor.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "upperOhm": {
+                "type": "integer",
+                "enum": [
+                  10000,
+                  15000
+                ]
+              },
+              "lowerOhm": {
+                "type": "integer",
+                "enum": [
+                  10000,
+                  15000
+                ]
+              },
+              "capNf": {
+                "type": "integer",
+                "enum": [
+                  270,
+                  330
+                ]
+              }
+            },
+            "required": [
+              "upperOhm",
+              "lowerOhm",
+              "capNf"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "function": {
+        "name": "plan_circuit"
+      }
+    },
+    "thinking": {
+      "type": "disabled"
+    },
+    "temperature": 0
+  },
+  "responseId": "e7a447bc-7943-4d10-94a8-571f5b33ea5e",
+  "model": "deepseek-flash",
+  "failedEngines": {
+    "route-worker.js": "360b933639f257668b96009bd7529699c29ed01237a76aed63129793d61da306",
+    "spice.mjs": "312b5504a87f0fd6f9d79c48734eeba8eb7aea1e8069916ecd4606cb6575db0b",
+    "sim-worker.js": "8a6baa3575e2191ad6338d041aba3acd170a4f1c183e0873f5cc87b6c5c330e3",
+    "main.js": "73659eebd5b1ed4533816847ab6e2747dbd3165b3080b4979f759f8a548d8f64",
+    "board-check.js": "dfbcda5588a08da374289d621c971f75de29f1abf5e3bbb40e283f96984e4b23",
+    "blank.zip": "249142c77c949759fd076f30fdea0ed69f8f03f2a615ec9ca6a241aca194452e"
+  },
+  "failed": {
+    "revision": "f0d197f9af71959ca17e41677c121e73977fc60813c176a58b63243f84bfb697",
+    "zero": 0,
+    "full": 2.9761019017291157,
+    "cutoff": 80.61540952856505,
+    "pass": false
+  },
+  "toolCall": {
+    "index": 0,
+    "id": "call_00_5FhWobblYvqKESFwCPYh8224",
+    "type": "function",
+    "function": {
+      "name": "plan_circuit",
+      "arguments": "{\"upperOhm\": 10000, \"lowerOhm\": 15000, \"capNf\": 270}"
+    }
+  },
+  "arguments": {
+    "upperOhm": 10000,
+    "lowerOhm": 15000,
+    "capNf": 270
+  }
+}
