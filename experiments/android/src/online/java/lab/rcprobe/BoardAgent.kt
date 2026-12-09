@@ -151,10 +151,13 @@ internal suspend fun runBoardAgent(
         val agent = AIAgent<String, String>(promptExecutor = executor, agentConfig = config,
             toolRegistry = ToolRegistry { tools(tools) }, strategy = functionalStrategy { input ->
                 var expected = if (chatContext == null) apply else plan
+                var searches = 0
                 var response = requestLLMForceOneTool(input, expected)
                 while (true) {
                     val call = getToolCalls(response).single()
+                    if (chatContext != null && expected==apply && call.tool==search.name) expected=search
                     check(call.tool == expected.name) { "Unexpected tool: " + call.tool }
+                    if (expected==search) check(++searches<=3) { "本轮三次器件检索已用完，仍未形成可仿真的设计" }
                     val entry = JSONObject().put("tool", call.tool).put("callId", call.id)
                         .put("arguments", JSONObject(call.args)).put("responseModel", response.metaInfo.modelId)
                         .put("tokens", response.metaInfo.totalTokensCount)
