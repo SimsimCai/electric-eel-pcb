@@ -41,7 +41,12 @@ class BoardTools(
         attempts++
         val args = JSONObject().put("upperOhm", upperOhm).put("lowerOhm", lowerOhm).put("capNf", capNf)
         last = invokeLocal("apply_and_simulate", args)
-        return last.toString()
+        val full = last.getDouble("full")
+        val cutoff = last.getDouble("cutoff")
+        return "Rupper=$upperOhm ohm, Rlower=$lowerOhm ohm, C=$capNf nF. " +
+            "DC full scale=$full V, required 2.85..3.15 V, DC in range=${full in 2.85..3.15}. " +
+            "Cutoff=$cutoff Hz, required 90..110 Hz, cutoff in range=${cutoff in 90.0..110.0}. " +
+            "Zero=${last.getDouble("zero")} V. Overall pass=${last.getBoolean("pass")}. Revision=${last.getString("revision")}"
     }
 
     @Tool
@@ -62,7 +67,7 @@ internal suspend fun runBoardAgent(
     val client = if (deepSeek) DeepSeekLLMClient(key, httpClientFactory = transport)
         else OpenAILLMClient(key, httpClientFactory = transport)
     val model = (if (deepSeek) DeepSeekModels.DeepSeekV4Flash else OpenAIModels.Chat.GPT4o).copy(id = modelId)
-    val params = if (deepSeek) DeepSeekParams(additionalProperties = mapOf(
+    val params = if (deepSeek) DeepSeekParams(temperature = 0.0, additionalProperties = mapOf(
         "thinking" to buildJsonObject { put("type", "disabled") }
     )) else LLMParams()
     val board = BoardTools(firstCap330, invokeLocal)
@@ -74,6 +79,8 @@ internal suspend fun runBoardAgent(
         .put("wish", wish).put("firstCap330", firstCap330).put("calls", calls)
     val instruction = """Design a passive voltage divider with a shunt capacitor. Source 50 ohms, load 1 megohm.
         |Use the requested tools. At 5 V target 3.00 V +/- 5%; at zero target 0 V +/- 1 mV; cutoff 100 Hz +/- 10%.
+        |Rupper connects input to output; Rlower and C connect output to ground. If DC passes, preserve both resistors.
+        |For fixed resistors the cutoff is inversely proportional to C. Estimate Cnew = Cold * measuredHz / targetHz.
         |Use measured results to revise component values when the circuit fails. When it passes, export the exact revision.
     """.trimMargin() + if (firstCap330) " Test condition: the first design must use 330 nF. After measurement either capacitor is available." else ""
     receipt.put("systemPrompt", instruction)
