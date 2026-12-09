@@ -17,6 +17,12 @@
 
 下一次最小联调只需让手机上的调度器实时调用模型：发送已验证的需求，收到工具调用，在本机运行，把失败结果回传，再对修改后的快照复验。用自己的设备凭据或用户输入接入模型，模型凭据不打包进 APK。复用同一调度入口播放录制调用，就能比较联网与离线两条路径。当前测试页没有手机联网调用、自由选拓扑或可持续恢复的任务会话。
 
+### 模型适配与框架选择
+
+首轮联网测试用 DeepSeek。模型提供商、模型 ID 和凭据由 Kotlin 调度器配置。每家适配器负责把同一组 EDA 工具的参数、调用 ID 和结果转换成该服务的格式；思考模式、强制工具选择等参数按模型能力设置。设计版本、修复次数和导出条件由本机程序判断。验证第二家模型时，复用同一份 RC 需求和 330 nF 失败用例，记录实际模型 ID、工具调用及复验结果；达到相同电气指标即可。
+
+截至 2026-12-09，Koog 有 4,691 个 GitHub Star，ADK Kotlin 有 322 个。9 月 11 日至 12 月 9 日，两者分别发布 2 个和 9 个正式版。首试 Koog 的理由是它在 Kotlin 提供统一的模型调用接口，并列出 DeepSeek、OpenAI、Anthropic 和 Google 的工具调用支持；ADK Kotlin 作为有 Android OpenAI 兼容模块的备选。两套框架均待在本项目 APK 中实测。[Koog 发布记录](https://github.com/JetBrains/koog/releases) · [Koog 客户端能力表](https://docs.koog.ai/prompts/llm-clients/) · [ADK Kotlin 发布记录](https://github.com/google/adk-kotlin/releases) · [ADK Kotlin 2.0.0 模块](https://github.com/google/adk-kotlin/tree/v2.0.0)
+
 ## 选型对比
 
 | 模块与版本 | 许可 | 运行环境、实测边界及判断 |
