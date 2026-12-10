@@ -132,7 +132,7 @@ try:
                 if args.active=="led":
                     assert 2.7<=m["currentMa"]<=3.3 and m["forwardV"]>0 and all(p["mW"]<=100 for p in m["powers"])
                 else:
-                    assert 0<=m["dropV"]<=0.1 and 4.9<=m["onMa"]<=5.1 and m["leakA"]<=1e-6
+                    assert 0<=m["dropV"]<=0.1 and 4.9<=m["onMa"]<=5.1 and max(m["leakA"],m["offSupplyA"],m["gpioInjectedA"])<=1e-6
             else:
                 assert sorted(o["hz"] for o in design["testbench"]["outputs"])==[80,100]
                 assert all(o["volts"]==3 for o in design["testbench"]["outputs"])

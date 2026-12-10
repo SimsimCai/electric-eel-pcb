@@ -37,7 +37,10 @@ export function activeBench(design, models) {
     const [off,on]=runs, dropV=voltage(on,nodes[0])-voltage(on,nodes[2])
     const leakA=Math.abs((plan.fullScale-voltage(off,nodes[0]))/load.value)
     const onMa=current(on)*1000
-    return {type:"mosfet",dropV,onMa,leakA,pass:dropV>=0 && dropV<=plan.maxDropV && leakA<=plan.maxLeakA &&
+    const offSupplyA=Math.abs(value(off,"i(vstim)"))
+    const gpioInjectedA=Math.max(0,value(off,"i(vgate)"),value(on,"i(vgate)"))
+    return {type:"mosfet",dropV,onMa,leakA,offSupplyA,gpioInjectedA,
+      pass:dropV>=0 && dropV<=plan.maxDropV && Math.max(leakA,offSupplyA,gpioInjectedA)<=plan.maxLeakA &&
       Math.abs(onMa-1000*plan.fullScale/load.value)<=0.1}
   }
   return {decks,measure}
