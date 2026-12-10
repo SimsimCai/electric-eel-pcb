@@ -16,7 +16,10 @@ class LiveActivity : ProbeActivity() {
     private val scope = CoroutineScope(SupervisorJob() + ui)
     private val history by lazy { ChatHistory(filesDir) }
     private val models by lazy { ModelSettings(this) }
-    private val screen: ChatScreen by lazy { ChatScreen(this, history, ::send, ::settings, ::saveArtifact) { models.model } }
+    private val priceMessages = mutableMapOf<String,String>()
+    private val screen: ChatScreen by lazy {
+        ChatScreen(this,history,::send,::settings,::saveArtifact,::requestPrice,priceMessages) { models.model }
+    }
     private lateinit var page: WebView
     private var nextId = 0
     @Volatile private var pending: Pair<Int, CompletableDeferred<JSONObject>>? = null
@@ -48,8 +51,9 @@ class LiveActivity : ProbeActivity() {
                 val once = File(filesDir,"koog-once.json")
                 if (once.exists()) {
                     val cfg = try { JSONObject(once.readText()) } finally { check(once.delete()) }
-                    val provider = cfg.getString("provider")
-                    models.sessionKey(provider,cfg.getString("key"))
+                    val provider = cfg.optString("provider",models.provider)
+                    if (cfg.has("key")) models.sessionKey(provider,cfg.getString("key"))
+                    if (cfg.has("lcscKey")) models.sessionKey("lcsc",cfg.getString("lcscKey"))
                     if (cfg.has("wish")) {
                         val chat = history.newChat(cfg.getString("wish"))
                         val turn = history.append(chat,cfg.getString("wish"),provider,cfg.getString("model"))
@@ -147,6 +151,38 @@ class LiveActivity : ProbeActivity() {
         }
         history.save()
         if (screen.selected === chat) screen.render()
+        if (turn.optString("status")=="EXPORTED" && models.key("lcsc").isNotBlank()) requestPrice(turn)
+    }
+    private fun requestPrice(turn: JSONObject) {
+        val key = models.key("lcsc")
+        if (key.isEmpty()) {
+            models.open {
+                if (models.key("lcsc").isNotBlank()) requestPrice(turn) else screen.render()
+            }
+            return
+        }
+        val id = turn.getString("id")
+        if (priceMessages[id]=="正在查询元件价格…") return
+        priceMessages[id]="正在查询元件价格…"
+        screen.render()
+        scope.launch {
+            try {
+                val project = File(history.folder(turn),"RC-P0.eprj3.zip")
+                val revision = turn.getString("revision")
+                val cost = withContext(Dispatchers.IO) { quoteBoard(project,revision,key) }
+                turn.put("cost",cost)
+                history.save()
+                priceMessages.remove(id)
+            } catch(e: Exception) {
+                if (e is CancellationException) throw e
+                priceMessages[id] = when (e) {
+                    is java.io.IOException -> "查价失败，请检查网络后重试"
+                    is IllegalStateException -> "查价失败 · " + safeError(e,key)
+                    else -> "工程或商城数据无法解析（${e.javaClass.simpleName}）"
+                }
+            }
+            screen.render()
+        }
     }
     private fun safeError(error: Exception, key: String): String {
         val text = (error.message ?: error.javaClass.simpleName)

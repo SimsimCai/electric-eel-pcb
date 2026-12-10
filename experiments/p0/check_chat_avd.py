@@ -9,6 +9,7 @@ import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
+from decimal import Decimal
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -17,12 +18,18 @@ parser.add_argument("output", type=Path)
 parser.add_argument("--serial", default="emulator-5554")
 parser.add_argument("--catalog", action="store_true", help="Design and verify two independent outputs from the component library")
 parser.add_argument("--active", choices=["led","mosfet"])
+parser.add_argument("--cost", action="store_true", help="Check the official parts estimate on a catalog or active board")
 args = parser.parse_args()
+if args.cost and not (args.catalog or args.active):
+    parser.error("--cost needs --catalog or --active")
 out = args.output
 out.mkdir(parents=True, exist_ok=False)
 package = "lab.rcprobe.online"
 adb = ["adb", "-s", args.serial]
 key = os.environ.get("BOARD_MODEL_API_KEY") or getpass.getpass("DeepSeek key: ")
+config = {"provider":"deepseek", "key":key}
+if args.cost:
+    config["lcscKey"] = os.environ.get("LCSC_AGENT_KEY") or getpass.getpass("LCSC key: ")
 
 
 def command(*parts, data=None):
@@ -103,7 +110,7 @@ command("shell", "am", "force-stop", package)
 command("shell", "run-as", package, "mkdir", "-p", "files")
 try:
     command("shell", "-T", "run-as", package, "sh", "-c", "'umask 077 && cat > files/koog-once.json'",
-            data=json.dumps({"provider":"deepseek", "key":key}).encode())
+            data=json.dumps(config).encode())
     launch()
     find("鳗！What can I do！")
     exists = subprocess.run(adb + ["shell","run-as",package,"test","-f","files/chats.json"]).returncode == 0
@@ -140,6 +147,24 @@ try:
             assert report["searches"] and "search_parts" in summary["tools"]
             for name in ["RC-P0.eprj3.zip","RC-P0-gerber.zip"]:
                 (out/name).write_bytes(z.read(t["revision"]+"/"+name))
+        if args.cost:
+            for _ in range(100):
+                turns = [turn for chat in json.loads(private("files/chats.json")) for turn in chat["turns"]]
+                cost = next(turn for turn in turns if turn["id"]==t["id"]).get("cost")
+                if cost: break
+                time.sleep(1)
+            else: raise TimeoutError("Missing estimate for this revision")
+            assert cost["revision"] == t["revision"] and cost["currency"] == "CNY"
+            bom = {p["ref"]:p["code"] for p in design["parts"]}
+            assert {ref:l["code"] for l in cost["lines"] for ref in l["refs"]} == bom
+            assert all(l["quantity"]==len(l["refs"]) for l in cost["lines"])
+            assert sum(Decimal(l["unitCny"])*l["quantity"] for l in cost["lines"]) == Decimal(cost["subtotalCny"])
+            find("裸板加工费　待报价")
+            tap("价格明细")
+            find("单板元件价格明细")
+            screenshot("prices")
+            tap("完成")
+            (out/"cost.json").write_text(json.dumps(cost,ensure_ascii=False,indent=2)+"\n")
         screenshot("board")
         raise SystemExit(0)
     tap("试试 100 Hz 低通  ↗")

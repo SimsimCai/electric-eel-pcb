@@ -23,7 +23,8 @@ import kotlin.math.roundToInt
 internal class ChatScreen(
     private val host: Activity, private val history: ChatHistory,
     private val send: (JSONObject?, String) -> Boolean, private val settings: () -> Unit,
-    private val export: (JSONObject, String) -> Unit, private val model: () -> String
+    private val export: (JSONObject, String) -> Unit, private val price: (JSONObject) -> Unit,
+    private val priceMessages: Map<String,String>, private val model: () -> String
 ) {
     private val dark = host.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     private fun color(light: String, night: String) = Color.parseColor(if (dark) night else light)
@@ -212,12 +213,50 @@ internal class ChatScreen(
             result.addView(BoardPreview(host,it), lp(fill,166).apply { topMargin=dp(8) })
         }
         if (t.optString("status") == "EXPORTED") {
+            addCost(result,t)
             val links = row()
             links.addView(textButton("工程 ZIP") { export(t,"RC-P0.eprj3.zip") })
             links.addView(textButton("打样 ZIP") { export(t,"RC-P0-gerber.zip") }, lp(wrap).apply { leftMargin=dp(8) })
             result.addView(links)
         }
         feed.addView(result,lp())
+    }
+    private fun addCost(result: LinearLayout, turn: JSONObject) {
+        val cost = turn.optJSONObject("cost")?.takeIf { it.optString("revision")==turn.optString("revision") }
+        val message = priceMessages[turn.getString("id")]
+        val lines = cost?.getJSONArray("lines")?.objects().orEmpty()
+        val heading = when {
+            cost==null -> "元件成本　待查询"
+            cost.isNull("subtotalCny") -> "元件成本　暂无价格"
+            else -> {
+                val basis = if (cost.getBoolean("bulkReference")) "批量参考" else "按板上用量"
+                val name = if (cost.getInt("priced")==lines.size) "元件成本" else "已知元件小计"
+                "$name（$basis）　¥${cost.getString("subtotalCny")} / 板"
+            }
+        }
+        result.addView(label(heading,16f,ink,true).apply { pad(0,12,0,4) })
+        result.addView(label("裸板加工费　待报价",14f,dim))
+        if (message!=null) result.addView(label(message,13f,dim))
+        val actions = row()
+        if (cost!=null) actions.addView(textButton("价格明细") {
+            val stamp = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(cost.getLong("queriedAt")))
+            val details = lines.joinToString("\n\n") { line ->
+                val refs = line.getJSONArray("refs")
+                val names = (0 until refs.length()).joinToString("、") { refs.getString(it) }
+                val code = line.getString("code").ifEmpty { "无商城料号" }
+                val part = "$names　$code　×${line.getInt("quantity")}"
+                if (!line.has("unitCny")) "$part\n缺价" else {
+                    val end = line.getInt("to")
+                    val tier = if (end<0) "${line.getInt("from")} 个起" else "${line.getInt("from")}–$end 个"
+                    "$part\n¥${line.getString("unitCny")}/个 × ${line.getInt("quantity")} = ¥${line.getString("amountCny")}\n" +
+                        "价格档 $tier，购买倍数 ${line.getInt("multiple")}，最少 ${line.getInt("minimum")} 个"
+                }
+            }
+            android.app.AlertDialog.Builder(host).setTitle("单板元件价格明细")
+                .setMessage("立创商城 · $stamp\n\n$details").setPositiveButton("完成",null).show()
+        },lp(wrap,48))
+        actions.addView(textButton(if (cost==null) "查询元件成本" else "刷新价格") { price(turn) },lp(wrap,48))
+        result.addView(actions)
     }
     private fun openDrawer() {
         if (drawer != null) return
