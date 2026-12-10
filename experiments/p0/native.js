@@ -34,7 +34,7 @@ export async function instantiateLibrary(bytes, design) {
   const zip = await JSZip.loadAsync(bytes)
   for (const [path, type] of [[schematicPath,"SCH_PAGE"],[boardPath,"PCB"]]) {
     const doc = documentRecords(await zip.file(path).async("string"),type)
-    const refs = doc.entries.filter(r => r.header.type === "ATTR" && r.body.key === "Designator" && /^[RCJ]\d+$/.test(r.body.value))
+    const refs = doc.entries.filter(r => r.header.type === "ATTR" && r.body.key === "Designator" && /^[RCJDQ]\d+$/.test(r.body.value))
     const owners = new Set(refs.map(r=>r.body.parentId))
     const instanceRows = doc.entries.filter(({header,body}) => owners.has(header.id) || owners.has(body?.parentId) ||
       (header.type==="PAD_NET" && owners.has(JSON.parse(header.id)[1])))
@@ -43,7 +43,7 @@ export async function instantiateLibrary(bytes, design) {
     for (const [index,p] of design.parts.entries()) {
       const sample = refs.find(r=>r.body.value===p.sample).body.parentId
       const original = instanceRows.find(r=>r.header.id===sample).body
-      const number = {R:100,C:200,J:300}[p.ref[0]] + Number(p.ref.slice(1))
+      const number = {R:100,C:200,J:300,D:400,Q:500}[p.ref[0]] + Number(p.ref.slice(1))
       const id = "ab000000" + number.toString(16).padStart(8,"0")
       const body = structuredClone(original)
       const dx = type==="SCH_PAGE" ? 140+(index%4)*210-original.x : 0
@@ -63,6 +63,10 @@ export async function instantiateLibrary(bytes, design) {
         if (a.key==="Channel ID") a.value="$1I"+(number+1)
         if (a.x!=null) a.x+=dx
         if (a.y!=null) a.y+=dy
+        if (type==="PCB" && a.key==="Designator") {
+          a.x = body.x + mil(p.kind==="pinheader" ? -4 : 1.9)
+          a.y = body.y + mil(p.kind==="pinheader" ? 2.3 : 0.8)
+        }
         doc.append(r.header.type,a,type==="PCB" ? r.header.id.replace(sample,id) : undefined)
       }
       for (const r of instanceRows.filter(r=>r.header.type==="PAD_NET" && JSON.parse(r.header.id)[1]===sample)) {
@@ -86,6 +90,7 @@ export async function manufacturingLayers(template, design, circuit) {
     } else if (footprint && body) footprint.push({type: header.type, ...body})
   }
   const result = circuit.filter(e => e.type !== "pcb_solder_paste")
+  const expansion = name => entries.find(r=>r.header.type==="RULE" && JSON.parse(r.header.id)[2]===name).body.ruleContext.padTopExpan
   for (const p of design.parts) {
     const attr = entries.find(r => r.header.type === "ATTR" && r.body.key === "Designator" && r.body.value === p.ref).body
     const native = entries.find(r => r.header.id === attr.parentId).body
@@ -101,7 +106,12 @@ export async function manufacturingLayers(template, design, circuit) {
           e.pcb_component_id === comp.pcb_component_id && e.port_hints.includes(record.num))
         const center = point(record.centerX, record.centerY)
         if (!pad || Math.hypot(center.x - pad.x, center.y - pad.y) > 0.001) throw Error("Native pad centre mismatch " + p.ref + "." + record.num)
-        pad.soldermask_margin = record.topSolderExpansion * 0.0254
+        pad.soldermask_margin = (record.topSolderExpansion ?? expansion("solderMaskExpansion")) * 0.0254
+        const paste = (record.topPasteExpansion ?? expansion("pasteMaskExpansion")) * 0.0254
+        if (pad.type==="pcb_smtpad" && pad.width+2*paste>0 && pad.height+2*paste>0) {
+          result.push({...common,type:"pcb_solder_paste",pcb_solder_paste_id:"paste_"+result.length,
+            shape:"rect",x:pad.x,y:pad.y,width:pad.width+2*paste,height:pad.height+2*paste})
+        }
       }
       if (record.type === "FILL" && record.layerId === 7) {
         const coords = record.path[0].filter(v => v !== "L")
@@ -110,6 +120,12 @@ export async function manufacturingLayers(template, design, circuit) {
         result.push({...common, type: "pcb_solder_paste", pcb_solder_paste_id: "paste_" + result.length, shape: "polygon", points})
       }
       if (record.type === "POLY" && record.layerId === 3) {
+        if (record.path[0]==="CIRCLE") {
+          const [,x,y,r]=record.path
+          const route=Array.from({length:33},(_,i)=>point(x+r*Math.cos(i*Math.PI/16),y+r*Math.sin(i*Math.PI/16)))
+          result.push({...common,type:"pcb_silkscreen_path",pcb_silkscreen_path_id:"silk_"+result.length,route,stroke_width:record.width*0.0254})
+          continue
+        }
         const [x, y, command, ...values] = record.path
         const route = [point(x, y)]
         if (command === "L") {
@@ -155,17 +171,19 @@ export async function nativeProject(template, design, circuit, physical) {
       const attr = sch.entries.find(r=>r.header.type==="ATTR" && r.body.key==="Designator" && r.body.value===p.ref)
       const comp = sch.entries.find(r=>r.header.id===attr.body.parentId).body
       anchors[p.ref] = p.anchors.map(([,x,y,rot])=>{
-        if (![0,180].includes(rot)) throw Error("暂不支持竖直符号脚：" + p.ref)
-        return [comp.x+x,comp.y+y,rot===0?-1:1]
+        const outward = {0:[-1,0],90:[0,-1],180:[1,0],270:[0,1]}[rot]
+        if (!outward) throw Error("符号引脚角度未验证："+p.ref)
+        return [comp.x+x,comp.y+y,...outward]
       })
     }
     p.pins.forEach((net, i) => {
-      const [x, y, side] = anchors[p.ref][i]
+      const [x, y, side, vertical=0] = anchors[p.ref][i]
       const end = x + 32 * side
+      const endY = y + 32 * vertical
       const wire = sch.append("WIRE", {zIndex: 1})
       sch.append("LINE", {fillColor: null, fillStyle: null, strokeColor: null, strokeStyle: null, strokeWidth: null,
-        startX: x, startY: y, endX: end, endY: y, lineGroup: wire, yAxisDirection: "up"})
-      sch.append("ATTR", {x: end, y, rotation: null, color: null, fontFamily: null, fontSize: null,
+        startX: x, startY: y, endX: end, endY, lineGroup: wire, yAxisDirection: "up"})
+      sch.append("ATTR", {x: end, y:endY, rotation: null, color: null, fontFamily: null, fontSize: null,
         fontWeight: null, italic: null, underline: null, align: null, value: netName(net), keyVisible: false,
         valueVisible: true, key: "NET", fillColor: null, parentId: wire, zIndex: null, yAxisDirection: "up"})
     })
