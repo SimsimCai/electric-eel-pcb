@@ -12,6 +12,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("live", type=Path)
 parser.add_argument("output", type=Path)
 parser.add_argument("--serial", default="emulator-5554")
+parser.add_argument("--compare-builds",action="store_true",help="Use the installed engine revision and require identical design, waves, PCB and exports")
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=False)
 package = "lab.rcprobe"
@@ -32,6 +33,8 @@ with ZipFile(args.live) as live:
     assert original["mode"] == "koog-live" and original["spice"]["pass"] and original["board"]["errors"] == 0
     inputs = {"revision": rev, "plan": original["plan"], "design": original["simulations"][-1]["arguments"],
               "searches": [{"queries": s["queries"]} for s in original["searches"]]}
+    if args.compare_builds:
+        del inputs["revision"]
     (args.output/"inputs.json").write_text(json.dumps(inputs, ensure_ascii=False, indent=2)+"\n")
     adb("shell", "am", "force-stop", package)
     adb("shell", "run-as", package, "mkdir", "-p", "files")
@@ -68,35 +71,36 @@ with ZipFile(args.live) as live:
     (args.output/"offline.zip").write_bytes(archive.stdout)
     with ZipFile(io.BytesIO(archive.stdout)) as replay:
         actual = json.loads(replay.read("report.json"))
-        assert actual["mode"] == "offline-replay" and actual["revision"] == rev
+        replay_rev=actual["revision"]
+        assert actual["mode"] == "offline-replay" and (args.compare_builds or replay_rev == rev)
         assert actual["spice"] == original["spice"] and actual["board"] == original["board"]
         active = actual["spice"].get("type")
         analyses = (["op-0.cir","op-1.cir"] if active in ("mosfet","switch_led") else ["op-0.cir"]) if active else ["dc.cir","ac.cir"]
         if active=="measurements":
             analyses=[n.split("/")[1] for n in live.namelist() if n.startswith(rev+"/op-") and n.endswith(".cir")]
-        files = ["design.json", "physical.json", "checks.json", *analyses]
+        files = ["design.json", "physical.json", "checks.json", "circuit.json", "broken-trace.json", *analyses]
         if rev+"/tolerance.json" in live.namelist():
             files.append("tolerance.json")
         for name in files:
-            assert live.read(rev+"/"+name) == replay.read(rev+"/"+name), name
+            assert live.read(rev+"/"+name) == replay.read(replay_rev+"/"+name), name
         waves = ["op.json"] if active else ["dc.json", "ac.json"]
         for name in waves:
-            left,right = (json.loads(z.read(rev+"/"+name)) for z in [live,replay])
+            left,right = json.loads(live.read(rev+"/"+name)),json.loads(replay.read(replay_rev+"/"+name))
             if active:
                 assert [r["data"] for r in left] == [r["data"] for r in right], name
             else:
                 assert left["data"] == right["data"], name
-        native = rev+"/RC-P0.eprj3.zip"
-        with ZipFile(io.BytesIO(live.read(native))) as a, ZipFile(io.BytesIO(replay.read(native))) as b:
+        native = "/RC-P0.eprj3.zip"
+        with ZipFile(io.BytesIO(live.read(rev+native))) as a, ZipFile(io.BytesIO(replay.read(replay_rev+native))) as b:
             assert set(a.namelist()) == set(b.namelist())
             assert all(a.read(name)==b.read(name) for name in a.namelist())
-        manufacturing = rev+"/RC-P0-gerber.zip"
-        with ZipFile(io.BytesIO(live.read(manufacturing))) as a, ZipFile(io.BytesIO(replay.read(manufacturing))) as b:
+        manufacturing = "/RC-P0-gerber.zip"
+        with ZipFile(io.BytesIO(live.read(rev+manufacturing))) as a, ZipFile(io.BytesIO(replay.read(replay_rev+manufacturing))) as b:
             assert set(a.namelist()) == set(b.namelist()) == set(actual["board"]["layers"])
             timestamp = rb"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"
             for name in a.namelist():
                 assert re.sub(timestamp,b"DATE",a.read(name)) == re.sub(timestamp,b"DATE",b.read(name)), name
-        summary = {"sourceRevision":rev, "mode":actual["mode"], "network":network,
+        summary = {"sourceRevision":rev, "replayRevision":replay_rev, "mode":actual["mode"], "network":network,
                    "identicalArtifacts":files, "identicalWaveSamples":waves, "identicalNativeContents":True,
                    "identicalCamExceptCreationDates":actual["board"]["layers"],
                    "spice": actual["spice"], "board": actual["board"]}
