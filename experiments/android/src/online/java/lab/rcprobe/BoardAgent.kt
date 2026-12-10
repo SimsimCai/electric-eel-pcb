@@ -68,7 +68,7 @@ class BoardTools(
     }
 
     @Tool
-    @LLMDescription("Search components. queriesJson is an array of {kind,min?,max?,code?,keyword?}. Kinds: led, mosfet, resistor, capacitor, pinheader. Active components query the live public index. Omit keyword to look up the validated MPN, or give a search string. Include needed passives and connector. Use only eligible matches in designs. min/max are ohms or farads.")
+    @LLMDescription("Search components. queriesJson is an array of {kind,min?,max?,code?,keyword?}. Kinds: led, mosfet, resistor, capacitor, pinheader. A keyword searches the live public index for any kind. Without a keyword, active categories look up a validated MPN and passive categories use bundled parts. Include needed passives and connector. Only eligible matches can enter a design. min/max are ohms or farads.")
     suspend fun search_parts(queriesJson: String): String {
         val queries = JSONArray(queriesJson)
         for (q in queries.objects()) {
@@ -96,13 +96,19 @@ class BoardTools(
             q.put("online",JSONObject().put("source","jlcsearch.tscircuit.com").put("keyword",term).put("hits",hits))
         }
         val groups = invokeLocal("search_parts",JSONObject().put("queries",queries)).getJSONArray("groups")
-        return groups.objects().joinToString("\n") { group ->
+        return groups.objects().zip(queries.objects()).joinToString("\n") { (group, query) ->
             val kind = group.getString("kind")
             val parts = group.getJSONArray("candidates").objects()
             if (parts.isNotEmpty()) foundKinds.add(kind)
             kind + ": " + parts.joinToString(" | ") { part ->
                 "${part.getString("code")} ${part.getString("mpn")} ${part.getString("parameters")} ${part.getString("footprint")} pins=${part.getJSONArray("pins")} roles=${part.optJSONArray("pinRoles") ?: ""}"
-            }.ifEmpty { "no matches; omit numeric bounds to list this category" }
+            }.ifEmpty {
+                val hits = query.optJSONObject("online")?.getJSONArray("hits")
+                if (hits == null) "no eligible matches; omit numeric bounds to list this category"
+                else "no eligible matches; public candidates (unqualified): " +
+                    hits.objects().joinToString { it.getString("code")+" "+it.getString("mpn") } +
+                    ". Omit keyword and bounds to request the validated category."
+            }
         }
     }
 
@@ -181,7 +187,7 @@ internal suspend fun runBoardAgent(
         |Maximum 8 physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
         |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
-        |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio.
+        |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio. The off-state supply current and current injected into the GPIO must each be <=1 uA.
         |For both active modes search all three kinds together: the active device, resistor and pinheader. Omit keyword to query qualified vendor MPNs online.
         |The following divider instructions apply only to circuitType=rc.
         |One 0..5 V source with 50 ohms in series; each designated output sees a separate 1 Mohm load to ground.
@@ -193,6 +199,7 @@ internal suspend fun runBoardAgent(
         |For a loaded passive divider G=Rb/(Ra+Rb), Rth=Ra parallel Rb approximately, C=1/(2*pi*Rth*fc).
         |Two branches can share the low-impedance input and ground. A shared high-impedance INTERNAL divider introduces coupling;
         |prefer independent dividers for separately specified gains and poles. Do not assume an ideal buffer exists.
+        |For two independent low-pass divider outputs, budget two resistors, one capacitor and one header per branch, eight parts in total.
         |Choose the nearest actually available R and C using these calculations before the first measurement.
         |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.
         |Use measured outputs to repair values or connectivity without changing acceptance targets. Export only the passing revision.
