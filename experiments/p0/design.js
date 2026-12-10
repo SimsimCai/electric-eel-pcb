@@ -67,5 +67,5 @@ export function boardElement(design) {
   const finePitch = design.parts.some(p => p.code === "C179868")
   return element("board", {width: Math.max(24,span)+"mm", height: "16mm", layers: 2, autorouter: "auto-local",
     minTraceWidth: finePitch ? 0.16 : 0.25, minTraceToPadEdgeClearance: finePitch ? 0.17 : 0.30,
-    minViaHoleDiameter: 0.3, minViaPadDiameter: 0.65, children: elements})
+    minViaEdgeToPadEdgeClearance: 0.20, minViaHoleDiameter: 0.3, minViaPadDiameter: 0.65, children: elements})
 }

@@ -92,6 +92,17 @@ export async function manufacturingLayers(template, design, circuit) {
     } else if (footprint && body) footprint.push({type: header.type, ...body})
   }
   const result = circuit.filter(e => e.type !== "pcb_solder_paste")
+  for (const t of result.filter(e=>e.type==="pcb_trace")) {
+    // Merge sub-0.1 mil jogs before either export. Keep port endpoints and layer transitions.
+    const route = [...t.route]
+    for (let i=route.length-2;i>=1;i--) {
+      const a=route[i-1], b=route[i], c=route[i+1]
+      if (b.start_pcb_port_id || b.end_pcb_port_id ||
+          ![a,b,c].every(p=>p.route_type==="wire" && p.layer===b.layer && p.width===b.width)) continue
+      if (Math.min(Math.hypot(a.x-b.x,a.y-b.y),Math.hypot(b.x-c.x,b.y-c.y))<=0.00254) route.splice(i,1)
+    }
+    t.route = route
+  }
   const expansion = name => entries.find(r=>r.header.type==="RULE" && JSON.parse(r.header.id)[2]===name).body.ruleContext.padTopExpan
   for (const p of design.parts) {
     const attr = entries.find(r => r.header.type === "ATTR" && r.body.key === "Designator" && r.body.value === p.ref).body
