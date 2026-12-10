@@ -49,7 +49,9 @@ export function activeBench(design, models) {
     const lampPass=!mixed || (Math.abs(currentMa-plan.targetMa)<=0.1*plan.targetMa && offLedA<=plan.maxLeakA &&
       Math.abs(1000*current(on)-onMa-currentMa)<=0.1 && voltage(on,lampPins[0])>voltage(on,lampPins[1]) &&
       resistors.every(p=>1000*(voltage(on,p.pins[0])-voltage(on,p.pins[1]))**2/p.value<=100))
-    return {type:plan.circuitType,dropV,onMa,leakA,offSupplyA,gpioInjectedA,...(mixed?{currentMa,offLedA}:{}),
+    return {type:plan.circuitType,dropV,onMa,leakA,offSupplyA,gpioInjectedA,...(mixed?{currentMa,offLedA,
+      indicatorPins:{anode:{pin:indicator.modelPins[0],net:lampPins[0]},cathode:{pin:indicator.modelPins[1],net:lampPins[1]}},
+      indicatorForwardV:voltage(on,lampPins[0])-voltage(on,lampPins[1])}:{}),
       pass:dropV>=0 && dropV<=plan.maxDropV && Math.max(leakA,offSupplyA,gpioInjectedA)<=plan.maxLeakA &&
       lampPass && Math.abs(onMa-1000*plan.fullScale/load.value)<=0.1}
   }

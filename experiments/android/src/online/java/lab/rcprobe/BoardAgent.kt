@@ -132,6 +132,9 @@ class BoardTools(
         attempts++
         last = invokeLocal("simulate_design",JSONObject().put("parts",JSONArray(partsJson)))
         if (last.getBoolean("pass")) return last.toString()
+        if (circuitType=="switch_led" && last.getDouble("indicatorForwardV")<=0)
+            return "Status LED is reverse-biased while GPIO is ON. Measurement and actual physical pin/net assignment: "+last+
+                ". Connect its cathode pin to the drain and its anode pin to the series resistor from 5 V. Submit the corrected physical pin array."
         if (circuitType!="rc") return "Measured operating point failed: "+last+". Check the physical pin order and resistor value before submitting a repair."
         val feedback = last.getJSONArray("outputs").objects().zip(targets.objects()).joinToString("\n") { (actual, goal) ->
             val scale = if (goal.getDouble("hz") > 0 && !actual.isNull("cutoff"))
