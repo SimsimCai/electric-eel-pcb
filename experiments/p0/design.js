@@ -63,6 +63,9 @@ export function boardElement(design) {
     })
   }
   const span = design.catalog ? Math.max(...design.parts.map(p=>Math.abs(p.x)))*2+14 : 24
+  // The 0.35 mm gate/source pitch leaves 0.19 mm between two 0.16 mm tracks.
+  const finePitch = design.parts.some(p => p.code === "C179868")
   return element("board", {width: Math.max(24,span)+"mm", height: "16mm", layers: 2, autorouter: "auto-local",
-    minTraceWidth: 0.25, minTraceToPadEdgeClearance: 0.30, minViaHoleDiameter: 0.3, minViaPadDiameter: 0.65, children: elements})
+    minTraceWidth: finePitch ? 0.16 : 0.25, minTraceToPadEdgeClearance: finePitch ? 0.17 : 0.30,
+    minViaHoleDiameter: 0.3, minViaPadDiameter: 0.65, children: elements})
 }
