@@ -248,7 +248,17 @@ internal suspend fun runBoardAgent(
                         .put("arguments", JSONObject(call.args)).put("responseModel", response.metaInfo.modelId)
                         .put("tokens", response.metaInfo.totalTokensCount)
                     calls.put(entry)
-                    val results = executeTools(listOf(call))
+                    // These three reflected tool parameters carry a JSON array as a Kotlin String.
+                    val field = when (call.tool) {
+                        "plan_design" -> "outputsJson"
+                        "search_parts" -> "queriesJson"
+                        "simulate_design" -> "partsJson"
+                        else -> null
+                    }
+                    val rawArgs=JSONObject(call.args)
+                    val array=field?.let { rawArgs.optJSONArray(it) }
+                    val executable = if (array==null) call else call.copy(args=rawArgs.put(field,array.toString()).toString())
+                    val results = executeTools(listOf(executable))
                     val result = results.single()
                     entry.put("result", result.output)
                     if (result.resultKind != ToolResultKind.Success && chatContext!=null && expected==apply && board.attempts in 1..2) {
