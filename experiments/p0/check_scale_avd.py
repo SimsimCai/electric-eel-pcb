@@ -44,7 +44,7 @@ for count in args.channels:
     shell("shell","am","start","-W","-n","lab.rcprobe/.ReplayActivity")
     error = ""
     while time.monotonic()-start < 205:
-        failed=shell("exec-out","run-as","lab.rcprobe","cat","cache/replay-error.txt",required=False)
+        failed=shell("shell","-T","run-as","lab.rcprobe","cat","cache/replay-error.txt",required=False)
         if failed.returncode==0:
             error=failed.stdout.decode()
             break
@@ -57,7 +57,7 @@ for count in args.channels:
         error="AVD probe timeout"
     row=dict(channels=count,parts=len(parts),pins=sum(len(p["pins"]) for p in parts),nets=count+2,
              elapsedSeconds=round(time.monotonic()-start,2),error=error)
-    measured=shell("exec-out","run-as","lab.rcprobe","cat","cache/replay-measured.json",required=False)
+    measured=shell("shell","-T","run-as","lab.rcprobe","cat","cache/replay-measured.json",required=False)
     if measured.returncode==0:
         (folder/"measured.json").write_bytes(measured.stdout)
     if not error:
