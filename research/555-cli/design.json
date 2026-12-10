@@ -1,0 +1,25 @@
+{
+  "boardMm": [46, 32],
+  "parts": [
+    {"ref":"J1","code":"C165948","name":"TYPE-C-31-M-12","sch":[155,710],"pcb":[8,5],"pins":{"A1B12":"GND","B1A12":"GND","A4B9":"VBUS","B4A9":"VBUS","A5":"CC1","B5":"CC2","1":"GND","2":"GND","3":"GND","4":"GND","B8":null,"B7":null,"A6":null,"A7":null,"B6":null,"A8":null}},
+    {"ref":"R1","code":"C23186","name":"0603WAF5101T5E","value":"5.1k","sch":[350,745],"pcb":[5,11],"pins":{"1":"CC1","2":"GND"}},
+    {"ref":"R2","code":"C23186","name":"0603WAF5101T5E","value":"5.1k","sch":[350,670],"pcb":[11,11],"pins":{"1":"CC2","2":"GND"}},
+    {"ref":"U1","code":"C424093","name":"MCP73831T-2ACI/OT","sch":[590,710],"pcb":[18,10],"pins":{"1":null,"2":"GND","3":"BAT","4":"VBUS","5":"PROG"}},
+    {"ref":"R3","code":"C25804","name":"0603WAF1002T5E","value":"10k","sch":[825,745],"pcb":[20.5,13.2],"pins":{"1":"PROG","2":"GND"}},
+    {"ref":"C1","code":"C9807","name":"CL31A106KAHNNNE","value":"10u","sch":[825,670],"pcb":[15,6.6],"pins":{"1":"VBUS","2":"GND"}},
+    {"ref":"C2","code":"C9807","name":"CL31A106KAHNNNE","value":"10u","sch":[1000,670],"pcb":[18,16.5],"pins":{"1":"BAT","2":"GND"}},
+    {"ref":"J2","code":"C131337","name":"B2B-PH-K-S(LF)(SN)","sch":[1000,745],"pcb":[8,25],"pins":{"1":"BAT","2":"GND"}},
+    {"ref":"Q1","code":"C5122001","name":"AO3401A","sch":[170,510],"pcb":[19,22],"pins":{"1":"VBUS","2":"BAT","3":"RUN"}},
+    {"ref":"R4","code":"C25803","name":"0603WAF1003T5E","value":"100k","sch":[375,510],"pcb":[14.5,22],"pins":{"1":"VBUS","2":"GND"}},
+    {"ref":"U2","code":"C6987","name":"TLC555IDR","sch":[615,505],"pcb":[29.5,20.5],"pins":{"1":"GND","2":"TIME","3":"OUT","4":"RUN","5":"CTRL","6":"TIME","7":null,"8":"RUN"}},
+    {"ref":"C3","code":"C1591","name":"CL10B104KB8NNNC","value":"100n","sch":[835,540],"pcb":[29.5,26],"pins":{"1":"RUN","2":"GND"}},
+    {"ref":"C4","code":"C1589","name":"CL10B103KB8NNNC","value":"10n","sch":[835,465],"pcb":[35.5,18],"pins":{"1":"CTRL","2":"GND"}},
+    {"ref":"R5","code":"C25803","name":"0603WAF1003T5E","value":"100k","sch":[1000,540],"pcb":[23.8,17.5],"pins":{"1":"OUT","2":"TIME"}},
+    {"ref":"C5","code":"C12891","name":"CL31A226KAHNNNE","value":"22u","sch":[1000,465],"pcb":[26,12],"pins":{"1":"TIME","2":"GND"}},
+    {"ref":"R6","code":"C25819","name":"0603WAF4702T5E","value":"47k","sch":[165,315],"pcb":[27,7],"pins":{"1":"OUT","2":"ENV"}},
+    {"ref":"C6","code":"C9807","name":"CL31A106KAHNNNE","value":"10u","sch":[375,315],"pcb":[32,7],"pins":{"1":"ENV","2":"GND"}},
+    {"ref":"Q2","code":"C193019","name":"BSS138","sch":[615,315],"pcb":[38,8],"pins":{"1":"ENV","2":"SENSE","3":"LEDK"}},
+    {"ref":"R7","code":"C23138","name":"0603WAF3300T5E","value":"330","sch":[835,315],"pcb":[41.5,6],"pins":{"1":"SENSE","2":"GND"}},
+    {"ref":"D1","code":"C3030991","name":"150060RS75000","sch":[1000,315],"pcb":[40,13],"pins":{"1":"LEDK","2":"RUN"}}
+  ]
+}
