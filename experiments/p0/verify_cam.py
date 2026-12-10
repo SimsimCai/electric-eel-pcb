@@ -56,11 +56,13 @@ with TemporaryDirectory() as tmp:
         previews.mkdir(parents=True, exist_ok=True)
         for side, silk_layer, index in zip(["android","native"],silk,[0,1]):
             graphics = {("top","silk"):silk_layer}
-            for key, pair in zip([("top","copper"),("mechanical","outline"),("top","mask"),("top","paste")],
-                                 [layers[0],layers[2],layers[3],layers[5]]):
+            for key, pair in zip([("top","paste"),("top","mask"),("top","copper"),("mechanical","outline")],
+                                 [layers[5],layers[3],layers[0],layers[2]]):
                 graphics[key] = GerberFile.open(next((base/side).glob(pair[index])))
             drill = ExcellonFile.open(next((base/side).glob(layers[-1][index])))
-            svg = LayerStack(graphic_layers=graphics,drill_pth=drill).to_pretty_svg(side="top",margin=1)
+            colors = {"top silk":"#15365c","top paste":"#91a2b4","top mask":"#d8b880",
+                      "top copper":"#aa681f","mechanical outline":"#44545c","drill pth":"#242a30"}
+            svg = LayerStack(graphic_layers=graphics,drill_pth=drill).to_svg(margin=1,colors=colors)
             (previews/(side+"-top.svg")).write_text(str(svg))
 print(json.dumps(outputs, indent=2))
 if not all(outputs[name]["match"] for name,_ in layers):
