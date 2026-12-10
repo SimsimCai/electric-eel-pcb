@@ -198,7 +198,7 @@ internal suspend fun runBoardAgent(
     """.trimMargin() + if (firstCap330) " Test condition: the first design must use 330 nF. After measurement either capacitor is available." else ""
     val systemPrompt = if (chatContext == null) instruction else """
         |You design small circuits by selecting real library components and specifying their physical pin nets.
-        |Maximum 8 physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
+        |Maximum 12 physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
         |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
         |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio. The off-state supply current and current injected into the GPIO must each be <=1 uA.
@@ -214,7 +214,7 @@ internal suspend fun runBoardAgent(
         |For a loaded passive divider G=Rb/(Ra+Rb), Rth=Ra parallel Rb approximately, C=1/(2*pi*Rth*fc).
         |Two branches can share the low-impedance input and ground. A shared high-impedance INTERNAL divider introduces coupling;
         |prefer independent dividers for separately specified gains and poles. Do not assume an ideal buffer exists.
-        |For two independent low-pass divider outputs, budget two resistors, one capacitor and one header per branch, eight parts in total.
+        |Budget two resistors, one capacitor and one header per independent low-pass divider output (up to three such channels).
         |Choose the nearest actually available R and C using these calculations before the first measurement.
         |Prefer tighter tolerance when the value matches. The corner measurements also must pass. At 80 Hz use the 330 nF +/-5% part when available.
         |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.

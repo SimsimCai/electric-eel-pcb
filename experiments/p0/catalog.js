@@ -29,7 +29,7 @@ export function measurementPlan({outputs, lockedCapNf, r1Xmm, circuitType="rc", 
   return {outputs, lockedCapNf, r1Xmm}
 }
 
-export function catalogDesign(list, plan, discovered, limit=8) {
+export function catalogDesign(list, plan, discovered, limit=12) {
   if (!Array.isArray(list) || !list.length || list.length > limit) throw Error("单板最多 "+limit+" 个实物器件，含接口")
   const refs = new Set(), nets = new Map(), external = new Set()
   const slots = new Map()
