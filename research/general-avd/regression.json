@@ -1,0 +1,260 @@
+[
+  {
+    "case": "led",
+    "status": "EXPORTED",
+    "revision": "7fb417b32eef55aa6de10111e1523befbb9f702688550bc9d7a8a1c470e752c6",
+    "reason": "",
+    "tools": [
+      "plan_design",
+      "search_parts",
+      "search_parts",
+      "simulate_design",
+      "simulate_design",
+      "route_and_export"
+    ],
+    "spice": {
+      "type": "led",
+      "currentMa": 3.1518746854727167,
+      "forwardV": 1.8481253145272833,
+      "powers": [
+        {
+          "ref": "R1",
+          "mW": 9.934314032923737
+        }
+      ],
+      "pass": true
+    },
+    "exported": true,
+    "receiptSha256": "4d87cd32ec0e05272619a95a0a1dbccd71af94b893a24d367b96bcb8a3d4abd2"
+  },
+  {
+    "case": "mos",
+    "status": "EXPORTED",
+    "revision": "9e6fb7067c85b529653887fadc309d719e955ac3984217f62fa056fc5f35f60d",
+    "reason": "",
+    "tools": [
+      "plan_design",
+      "search_parts",
+      "search_parts",
+      "simulate_design",
+      "route_and_export"
+    ],
+    "spice": {
+      "type": "mosfet",
+      "dropV": 0.0007229693771872,
+      "onMa": 4.999277030622813,
+      "leakA": 8.008307457174624e-10,
+      "offSupplyA": 8.008307454676622e-10,
+      "gpioInjectedA": 5.679510473252189e-12,
+      "pass": true
+    },
+    "exported": true,
+    "receiptSha256": "2e48bce0ca83478b6dc60223228c6f7b2ccb66b2e7e5bc5e4281a423f29411b9"
+  },
+  {
+    "case": "switchled",
+    "status": "EXPORTED",
+    "revision": "e174857a42cb7c8e40d36263ca091c16eb28b505ed00d507e1c451ab93dd6704",
+    "reason": "",
+    "tools": [
+      "plan_design",
+      "search_parts",
+      "search_parts",
+      "simulate_design",
+      "simulate_design",
+      "route_and_export"
+    ],
+    "spice": {
+      "type": "switch_led",
+      "dropV": 0.0011785747529933638,
+      "onMa": 4.998821425247007,
+      "leakA": 8.008007652549054e-10,
+      "offSupplyA": 7.957977775016611e-10,
+      "gpioInjectedA": 5.679460332512453e-12,
+      "currentMa": 3.150719217956066,
+      "offLedA": 0,
+      "indicatorPins": {
+        "anode": {
+          "pin": 2,
+          "net": "leda"
+        },
+        "cathode": {
+          "pin": 1,
+          "net": "drain"
+        }
+      },
+      "indicatorForwardV": 1.8481021851062456,
+      "pass": true
+    },
+    "exported": true,
+    "receiptSha256": "bcff9c9c4c3c8130b3b5185ea86a5c46d461b67692e88ded3c05c2be185bdada"
+  },
+  {
+    "case": "three",
+    "status": "HELD",
+    "revision": "4b45e7a3fb19140d100fe2eae53ee9e6f22ad5933b9dea697992021ff898461c",
+    "reason": "已用完两轮自动修复，实测值仍超出目标。",
+    "tools": [
+      "plan_design",
+      "search_parts",
+      "simulate_design",
+      "simulate_design",
+      "simulate_design"
+    ],
+    "spice": {
+      "zero": 0,
+      "full": 2.4689529170678717,
+      "cutoff": 96.21825629800308,
+      "pass": false,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.4689529170678717,
+          "cutoff": 96.21825629800308,
+          "pass": false
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.4689529170678717,
+          "cutoff": 96.21825629800308,
+          "pass": false
+        },
+        {
+          "net": "out3",
+          "zero": 0,
+          "full": 2.4689529170678717,
+          "cutoff": 96.218256298003,
+          "pass": false
+        }
+      ]
+    },
+    "exported": false,
+    "receiptSha256": "4be2ac701b2199597ae19b5e14cc10c39911e0b8741f91cde8507e81e8fb2543"
+  },
+  {
+    "case": "three-b",
+    "status": "FAILED",
+    "revision": null,
+    "reason": "Tool with name 'plan_design' failed to parse arguments due to the error: Index -1 out of bounds for length 0",
+    "tools": [
+      "plan_design"
+    ],
+    "spice": null,
+    "exported": false,
+    "receiptSha256": "b09235eb9f0180cb0e96b44dc45e5fda2103eb352357059cd9cf9522660d34f3"
+  },
+  {
+    "case": "three-c",
+    "status": "HELD",
+    "revision": "3841e277b758e5dd5e8c91f11d597149568a91a53228476b033f074dbab1eb92",
+    "reason": "已用完两轮自动修复，实测值仍超出目标。",
+    "tools": [
+      "plan_design",
+      "search_parts",
+      "simulate_design",
+      "simulate_design",
+      "simulate_design"
+    ],
+    "spice": {
+      "zero": 0,
+      "full": 1.5445685247826018,
+      "cutoff": 86.13076952225835,
+      "pass": false,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 1.5445685247826018,
+          "cutoff": 86.13076952225835,
+          "pass": false
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 1.5445685247826018,
+          "cutoff": 70.50087574306663,
+          "pass": false
+        },
+        {
+          "net": "out3",
+          "zero": 0,
+          "full": 1.5445685247826018,
+          "cutoff": 86.13076952225833,
+          "pass": false
+        }
+      ]
+    },
+    "exported": false,
+    "receiptSha256": "c36be5528f3f6f20395954695853ee630f9d27b77480c180bd0db7a312f626a9"
+  },
+  {
+    "case": "three-d",
+    "status": "EXPORTED",
+    "revision": "8a925d1e2bc6b7607cab5fbc0c0ba5c18528be500eef0b918a764469735f3d1f",
+    "tools": [
+      "plan_design",
+      "search_parts",
+      "simulate_design",
+      "simulate_design",
+      "simulate_design",
+      "route_and_export"
+    ],
+    "spice": {
+      "zero": 0,
+      "full": 2.9641632661126986,
+      "cutoff": 97.89708295021282,
+      "pass": true,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.9641632661126986,
+          "cutoff": 97.89708295021282,
+          "pass": true,
+          "cornerFullV": [
+            2.9403364160665135,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            92.32699471017092,
+            104.07246806535382
+          ]
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.9641632661126986,
+          "cutoff": 80.23698481052071,
+          "pass": true,
+          "cornerFullV": [
+            2.9403364160665135,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            75.67022136688597,
+            85.30064082349917
+          ]
+        },
+        {
+          "net": "out3",
+          "zero": 0,
+          "full": 2.9641632661126978,
+          "cutoff": 97.89708295021276,
+          "pass": true,
+          "cornerFullV": [
+            2.940336416066513,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            92.32699471017088,
+            104.07246806535376
+          ]
+        }
+      ]
+    },
+    "exported": true,
+    "receiptSha256": "f14470402699e8cc2db5745b8fcadd5cd73bdf30f8b2dd57542786f7be42b6b2"
+  }
+]

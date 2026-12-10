@@ -47,6 +47,7 @@ class BoardTools(
     private var targets = JSONArray()
     private var circuitType = "rc"
     private val foundKinds = mutableSetOf<String>()
+    private val resistanceOhms = mutableMapOf<String,Double>()
     private val official by lazy { LcscCatalog(catalogKey) }
     val hasSearchResults: Boolean
         get() = "resistor" in foundKinds && "pinheader" in foundKinds &&
@@ -113,6 +114,7 @@ class BoardTools(
             val kind = group.getString("kind")
             val parts = group.getJSONArray("candidates").objects()
             if (parts.isNotEmpty()) foundKinds.add(kind)
+            if (kind=="resistor") for (part in parts) resistanceOhms[part.getString("code")]=part.getDouble("value")
             kind + ": " + parts.joinToString(" | ") { part ->
                 "${part.getString("code")} ${part.getString("mpn")} ${part.getString("parameters")} ${part.getString("footprint")} pins=${part.getJSONArray("pins")} roles=${part.optJSONArray("pinRoles") ?: ""}"
             }.ifEmpty {
@@ -130,7 +132,8 @@ class BoardTools(
     suspend fun simulate_design(partsJson: String): String {
         check(attempts < 3) { "Two repairs exhausted" }
         attempts++
-        last = invokeLocal("simulate_design",JSONObject().put("parts",JSONArray(partsJson)))
+        val submitted=JSONArray(partsJson)
+        last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
         if (last.getBoolean("pass")) return last.toString()
         if (circuitType=="switch_led" && last.getDouble("indicatorForwardV")<=0)
             return "Status LED is reverse-biased while GPIO is ON. Measurement and actual physical pin/net assignment: "+last+
@@ -138,10 +141,19 @@ class BoardTools(
         if (circuitType!="rc") return "Measured operating point failed: "+last+". Check the physical pin order and resistor value before submitting a repair."
         val feedback = last.getJSONArray("outputs").objects().zip(targets.objects()).joinToString("\n") { (actual, goal) ->
             val targetV=goal.getDouble("volts")
-            if (targetV<5 && kotlin.math.abs(actual.getDouble("full")-targetV)>0.05*targetV)
-                return@joinToString actual.toString()+" target "+goal+
-                    ". DC is out of range. Change the divider resistors first: choose lower/upper near "+
-                    targetV/(5-targetV)+". Changing capacitance cannot fix DC gain. Then select C for the new Rth."
+            if (targetV<5 && kotlin.math.abs(actual.getDouble("full")-targetV)>0.05*targetV) {
+                val net=goal.getString("net")
+                val upper=submitted.objects().singleOrNull { p ->
+                    val pins=p.getJSONArray("pins")
+                    p.getString("code") in resistanceOhms && (0 until pins.length()).map { pins.getString(it) }.toSet()==setOf("in",net)
+                }
+                val targetLower=upper?.let { resistanceOhms.getValue(it.getString("code"))*targetV/(5-targetV) }
+                val choice=targetLower?.let { ohms -> resistanceOhms.minByOrNull { kotlin.math.abs(it.value-ohms) } }
+                val hint=if (choice==null) "" else " With "+upper.getString("ref")+" between in and "+net+
+                    " held fixed, the nearest lower resistor between "+net+" and ground is "+choice.key+" ("+choice.value+" ohms)."
+                return@joinToString actual.toString()+" target "+goal+". DC is out of range."+hint+
+                    " Changing capacitance cannot fix DC gain. Then select C for the new Rth and rerun simulation."
+            }
             val scale = if (goal.getDouble("hz") > 0 && !actual.isNull("cutoff"))
                 " To reach target, multiply this pole's Rth*C by " + actual.getDouble("cutoff")/goal.getDouble("hz") else ""
             actual.toString() + " target " + goal.toString() + scale
