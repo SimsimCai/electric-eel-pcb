@@ -205,7 +205,7 @@ class BoardTools(
 
 internal suspend fun runBoardAgent(
     provider: String, modelId: String, key: String, wish: String, firstCap330: Boolean,
-    receipt: JSONObject, chatContext: String? = null, catalogKey: String = "",
+    receipt: JSONObject, maxParts: Int, chatContext: String? = null, catalogKey: String = "",
     invokeLocal: suspend (String, JSONObject) -> JSONObject
 ): String = HttpClient(OkHttp).use { http ->
     val deepSeek = provider == "deepseek"
@@ -234,7 +234,7 @@ internal suspend fun runBoardAgent(
     """.trimMargin() + if (firstCap330) " Test condition: the first design must use 330 nF. After measurement either capacitor is available." else ""
     val systemPrompt = if (chatContext == null) instruction else """
         |You design small circuits by selecting real library components and specifying their physical pin nets.
-        |Maximum 12 physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
+        |Maximum $maxParts physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
         |For wishes expressed as DC voltage and frequency-point gain limits, select measurements. Copy the stated source, loads, nodes and bounds into the contract. Ask for missing essential numeric information via supported=false.
         |In measurements mode choose your own topology, search appropriate component categories without numeric filters first, then submit all physical pins. Keep ideal sources and loads outside the PCB. Use the local readings to revise your design when necessary. The divider design guidance below applies only to rc.
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
@@ -253,7 +253,7 @@ internal suspend fun runBoardAgent(
         |For a loaded passive divider G=Rb/(Ra+Rb), Rth=Ra parallel Rb approximately, C=1/(2*pi*Rth*fc).
         |Two branches can share the low-impedance input and ground. A shared high-impedance INTERNAL divider introduces coupling;
         |prefer independent dividers for separately specified gains and poles. Do not assume an ideal buffer exists.
-        |Budget two resistors, one capacitor and one header per independent low-pass divider output (up to three such channels).
+        |Budget two resistors, one capacitor and one header per independent low-pass divider output. Count every header in the board budget.
         |Choose the nearest actually available R and C using these calculations before the first measurement.
         |Prefer tighter tolerance when the value matches. The corner measurements also must pass. At 80 Hz use the 330 nF +/-5% part when available.
         |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.

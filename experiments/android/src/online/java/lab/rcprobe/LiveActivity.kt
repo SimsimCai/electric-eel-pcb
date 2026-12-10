@@ -17,9 +17,10 @@ class LiveActivity : ProbeActivity() {
     private val scope = CoroutineScope(SupervisorJob() + ui)
     private val history by lazy { ChatHistory(filesDir) }
     private val models by lazy { ModelSettings(this) }
+    private val maxParts by lazy { assets.open("design-limits.json").bufferedReader().use { JSONObject(it.readText()).getInt("maxParts") } }
     private val priceMessages = mutableMapOf<String,String>()
     private val screen: ChatScreen by lazy {
-        ChatScreen(this,history,::send,::settings,::saveArtifact,::requestPrice,priceMessages) { models.model }
+        ChatScreen(this,history,::send,::settings,::saveArtifact,::requestPrice,priceMessages,maxParts) { models.model }
     }
     private lateinit var page: WebView
     private var nextId = 0
@@ -120,7 +121,7 @@ class LiveActivity : ProbeActivity() {
             try {
                 val rev = withTimeout(240_000L) { withContext(Dispatchers.IO) {
                     runBoardAgent(provider,turn.getString("model"),key,turn.getString("wish"),
-                        turn.optBoolean("firstCap330"),receipt,context,models.key("lcsc")) { name,args ->
+                        turn.optBoolean("firstCap330"),receipt,maxParts,context,models.key("lcsc")) { name,args ->
                         withContext(ui) {
                             progress(when(name) {
                                 "apply_and_simulate","simulate_design" -> "正在本机运行电路仿真…"

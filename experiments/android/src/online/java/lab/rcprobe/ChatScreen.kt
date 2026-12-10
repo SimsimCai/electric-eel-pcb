@@ -24,7 +24,7 @@ internal class ChatScreen(
     private val host: Activity, private val history: ChatHistory,
     private val send: (JSONObject?, String) -> Boolean, private val settings: () -> Unit,
     private val export: (JSONObject, String) -> Unit, private val price: (JSONObject) -> Unit,
-    private val priceMessages: Map<String,String>, private val model: () -> String
+    private val priceMessages: Map<String,String>, private val maxParts: Int, private val model: () -> String
 ) {
     private val dark = host.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     private fun color(light: String, night: String) = Color.parseColor(if (dark) night else light)
@@ -157,7 +157,7 @@ internal class ChatScreen(
                 if (dark) setColorFilter(accent)
             },lp(96,96))
             feed.addView(label("鳗！What can I do！",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
-            feed.addView(label("查库选料，设计最多 8 个器件的小电路",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
+            feed.addView(label("每块板最多 ${maxParts} 个器件，含接口",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
             feed.addView(textButton("试试 100 Hz 低通  ↗") {
                 composer.setText("把 0–5 V 信号缩到约 0–3 V，低通截止约 100 Hz")
                 composer.setSelection(composer.length()); composer.requestFocus()
