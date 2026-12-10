@@ -50,6 +50,7 @@ with tempfile.TemporaryDirectory() as work:
             ("D1","150060RS75000","C3030991","led",0),
             ("Q1","CSD13381F4","C179868","mosfet",0),
             ("R5","0603WAF1001T5E","C21190","resistor",1000),
+            ("C5","C0805C334J4RAC7800","C599915","capacitor",330e-9),
         ]:
             rows = invoke("return (await eda.lib_Device.search(" + json.dumps(query) +
                           ",undefined,undefined,undefined,100,1)).map(x=>({name:x.name,code:x.supplierId,"

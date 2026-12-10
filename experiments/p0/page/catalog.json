@@ -1127,5 +1127,98 @@
       }
     ],
     "search": "0603WAF1001T5E"
+  },
+  {
+    "code": "C599915",
+    "kind": "capacitor",
+    "value": 3.3e-07,
+    "mpn": "C0805C334J4RAC7800",
+    "sample": "C5",
+    "footprint": "0805",
+    "parameters": "330nF ±5% 16V",
+    "datasheet": "https://item.szlcsc.com/datasheet/C0805C334J4RAC7800/628413.html",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 16,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 39.37,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 55.512,
+          "height": 53.15,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.001,
+        "padOffsetY": 0,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 15,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "C0805C334J4RAC7800"
   }
 ]
