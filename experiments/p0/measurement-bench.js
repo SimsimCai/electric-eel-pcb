@@ -13,9 +13,10 @@ export function validateContract({source, loads, checks, requiredParts=[]}, vali
     throw Error("每个指标须提供测量节点、类型、对应频点和有效上下限")
   if (!Array.isArray(requiredParts) || requiredParts.some(p=>
     !["led","mosfet","resistor","capacitor","pinheader"].includes(p.kind) || !Number.isInteger(p.count) || p.count<1 ||
-    (p.net!==undefined && !validNet(p.net)) || (p.value!==undefined && !positive(p.value))))
+    (p.net!==undefined && !validNet(p.net)) || (p.value!==undefined && !positive(p.value)) ||
+    (p.exact!==undefined && typeof p.exact!=="boolean")))
     throw Error("requiredParts 需要目录类别和整数 count。可选 net 是单个节点。电阻电容的 value 须填欧姆或法拉数值，例如 100 nF 填 1e-7。红灯用 kind=led，省略 value。")
-  return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value})=>({kind,count,net,value}))} : {}),
+  return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value,exact})=>({kind,count,net,value,exact}))} : {}),
     source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
     loads:loads.map(({net,ohms})=>({net,ohms})),checks:checks.map(({kind,net,hz,min,max})=>({kind,net,hz,min,max}))}
 }

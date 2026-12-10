@@ -76,7 +76,8 @@ export function catalogDesign(list, plan, discovered, limit=limits.maxParts) {
   for (const req of plan.contract?.requiredParts ?? []) {
     const found=parts.filter(p=>p.kind===req.kind && (!req.net || p.pins.includes(req.net)) &&
       (req.value===undefined || Math.abs(p.value/req.value-1)<1e-9))
-    if (found.length!==req.count) throw Error("未满足用户锁定的实物要求："+JSON.stringify(req)+"，当前匹配 "+found.length+" 件")
+    if (req.exact ? found.length!==req.count : found.length<req.count)
+      throw Error("未满足用户锁定的实物要求："+JSON.stringify(req)+"，当前匹配 "+found.length+" 件")
   }
   for (const kind of mixed ? ["mosfet","led"] : active ? [plan.circuitType] : [])
     if (parts.filter(p=>p.kind===kind).length!==1) throw Error("本测试台需一颗 "+kind)
