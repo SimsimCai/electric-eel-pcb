@@ -1,0 +1,8 @@
+150060RS75000 200
+{"components":[{"lcsc":3030991,"mfr":"150060RS75000","package":"0603","is_basic":false,"is_preferred":false,"description":"-40℃~+85℃ 140° 20mA 250mcd 2V 625nm 630nm Discrete Diode Red Water Clear 0603 LED Indication - Discrete ROHS","stock":3560,"price":0.2356}]}
+CSD13381F4 200
+{"components":[{"lcsc":179868,"mfr":"CSD13381F4","package":"PicoStar-3","is_basic":false,"is_preferred":false,"description":"-55℃~+150℃ 1 N-channel 1.1V 1.4nC@4.5V 12V 2.1A 200pF 3.3pF 400mΩ@1.8V 500mW 62pF N-Channel PicoStar-3 MOSFETs ROHS","stock":18459,"price":0.0769},{"lcsc":2863536,"mfr":"CSD13381F4T","package":"PicoStar-3","is_basic":false,"is_preferred":false,"description":"-55℃~+150℃ 1 N-channel 1.1V 1.4nC@4.5V 12V 2.1A 200pF 3.3pF 400mΩ@1.8V 500mW 62pF N-Channel PicoStar-3 MOSFETs ROHS","stock":100,"price":0.5581}]}
+NE555DR 200
+{"components":[{"lcsc":7593,"mfr":"NE555DR","package":"SOIC-8","is_basic":false,"is_preferred":true,"description":"0℃~+70℃ 10mA 4.5V~16V SOIC-8 555 Timers / Counters ROHS","stock":177063,"price":0.1204},{"lcsc":695838,"mfr":"NE555DR","package":"SOP-8","is_basic":false,"is_preferred":false,"description":"0℃~+70℃ 100kHz 4.5V~16V SOP-8 555 Timers / Counters ROHS","stock":88405,"price":0.0677},{"lcsc":7529466,"mfr":"NE555DR-JSM","package":"SOP-8","is_basic":false,"is_preferred":false,"description":"-20℃~+70℃ 1 1.5mA 200mA 4.5V~15V Adjustable duty cycle oscillation、Reset function SOP-8 555 Timers / Counters ROHS","stock":78296,"price":0.0423},{"lcsc":41431778,"mfr":"NE555DR","package":"SOP-8","is_basic":false,"is_preferred":false,"description":"","stock":4185,"price":0.0502}]}
+NO_SUCH_EEL_4BT91 200
+{"components":[]}

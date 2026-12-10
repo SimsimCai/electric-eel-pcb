@@ -1,0 +1,108 @@
+[
+  {
+    "ref": "D1",
+    "name": "150060RS75000",
+    "code": "C3030991",
+    "footprint": "LED0603-RD_RED",
+    "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+    "symbolPins": [
+      [
+        "1",
+        "K"
+      ],
+      [
+        "2",
+        "A"
+      ]
+    ],
+    "pads": [
+      {
+        "number": "1",
+        "xMil": -29.488,
+        "yMil": -0.135,
+        "shape": "RECT"
+      },
+      {
+        "number": "2",
+        "xMil": 29.488,
+        "yMil": 0.135,
+        "shape": "RECT"
+      }
+    ],
+    "deviceIdentityMatch": true
+  },
+  {
+    "ref": "Q1",
+    "name": "CSD13381F4",
+    "code": "C179868",
+    "footprint": "PICOSTAR-3_L1.0-W0.6-P0.40-S0.65-BL-1",
+    "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+    "symbolPins": [
+      [
+        "3",
+        "D"
+      ],
+      [
+        "2",
+        "S"
+      ],
+      [
+        "1",
+        "G"
+      ]
+    ],
+    "pads": [
+      {
+        "number": "3",
+        "xMil": 0.007,
+        "yMil": 12.792,
+        "shape": "RECT"
+      },
+      {
+        "number": "1",
+        "xMil": -6.893,
+        "yMil": -12.788,
+        "shape": "RECT"
+      },
+      {
+        "number": "2",
+        "xMil": 6.887,
+        "yMil": -12.788,
+        "shape": "RECT"
+      }
+    ],
+    "deviceIdentityMatch": true
+  },
+  {
+    "ref": "R5",
+    "name": "0603WAF1001T5E",
+    "code": "C21190",
+    "footprint": "R0603",
+    "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+    "symbolPins": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "pads": [
+      {
+        "number": "2",
+        "xMil": 29.66,
+        "yMil": 0,
+        "shape": "RECT"
+      },
+      {
+        "number": "1",
+        "xMil": -29.66,
+        "yMil": 0,
+        "shape": "RECT"
+      }
+    ],
+    "deviceIdentityMatch": true
+  }
+]
