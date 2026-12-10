@@ -1,0 +1,106 @@
+{
+  "revision": "53aed1ae9b7c5546d8ec22403e36caa13193d2130acc8920ee527a6863ae7c32",
+  "plan": {
+    "circuitType": "mosfet",
+    "fullScale": 5,
+    "temperature": 25,
+    "gateVolts": 3.3,
+    "loadOhm": 1000,
+    "maxDropV": 0.1,
+    "maxLeakA": 1e-06,
+    "outputs": [],
+    "lockedCapNf": 0,
+    "r1Xmm": 0
+  },
+  "design": {
+    "parts": [
+      {
+        "ref": "Q1",
+        "code": "C179868",
+        "pins": [
+          "gpio",
+          "0",
+          "drain"
+        ]
+      },
+      {
+        "ref": "R1",
+        "code": "C21190",
+        "pins": [
+          "in",
+          "drain"
+        ]
+      },
+      {
+        "ref": "J1",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "gpio"
+        ]
+      }
+    ]
+  },
+  "searches": [
+    {
+      "queries": [
+        {
+          "kind": "mosfet",
+          "online": {
+            "source": "agent.szlcsc.com/mcp",
+            "keyword": "CSD13381F4",
+            "hits": [
+              {
+                "code": "C179868",
+                "mpn": "CSD13381F4",
+                "stockStatus": "充足",
+                "productGradePlateName": "TI(德州仪器)",
+                "encapsulationModel": "PicoStar-3"
+              },
+              {
+                "code": "C2863536",
+                "mpn": "CSD13381F4T",
+                "stockStatus": "有货",
+                "productGradePlateName": "TI(德州仪器)",
+                "encapsulationModel": "PicoStar-3"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "resistor",
+          "online": {
+            "source": "agent.szlcsc.com/mcp",
+            "keyword": "C21190",
+            "hits": [
+              {
+                "code": "C21190",
+                "mpn": "0603WAF1001T5E",
+                "stockStatus": "充足",
+                "productGradePlateName": "UNI-ROYAL(厚声)",
+                "encapsulationModel": "0603"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "pinheader",
+          "online": {
+            "source": "agent.szlcsc.com/mcp",
+            "keyword": "C49257",
+            "hits": [
+              {
+                "code": "C49257",
+                "mpn": "2.54-1*3P针",
+                "stockStatus": "充足",
+                "productGradePlateName": "BOOMELE(博穆精密)",
+                "encapsulationModel": "插件,P=2.54mm"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

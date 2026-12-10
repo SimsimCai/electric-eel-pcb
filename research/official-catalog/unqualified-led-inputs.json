@@ -1,0 +1,144 @@
+{
+  "revision": "f85e480af33124617369a7ddc1e60b1a8908735d9518419aab7b40a690ffc9a5",
+  "plan": {
+    "circuitType": "led",
+    "fullScale": 5,
+    "temperature": 25,
+    "targetMa": 3,
+    "outputs": [],
+    "lockedCapNf": 0,
+    "r1Xmm": 0
+  },
+  "design": {
+    "parts": [
+      {
+        "ref": "R1",
+        "code": "C21190",
+        "pins": [
+          "in",
+          "led_a"
+        ]
+      },
+      {
+        "ref": "D1",
+        "code": "C3030991",
+        "pins": [
+          "0",
+          "led_a"
+        ]
+      },
+      {
+        "ref": "J1",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "led_a"
+        ]
+      }
+    ]
+  },
+  "searches": [
+    {
+      "queries": [
+        {
+          "kind": "led",
+          "online": {
+            "source": "agent.szlcsc.com/mcp",
+            "keyword": "0603 红色 发光二极管",
+            "hits": [
+              {
+                "code": "C51933292",
+                "mpn": "GL0603UR01",
+                "stockStatus": "充足",
+                "productGradePlateName": "Guiguang light(桂光光电)",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C965799",
+                "mpn": "XL-1608SURC-06",
+                "stockStatus": "充足",
+                "productGradePlateName": "XINGLIGHT(成兴光)",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C84263",
+                "mpn": "NCD0603R1",
+                "stockStatus": "充足",
+                "productGradePlateName": "国星光电",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C2286",
+                "mpn": "KT-0603R",
+                "stockStatus": "充足",
+                "productGradePlateName": "KENTO",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C2986060",
+                "mpn": "19-217/R6C-AL1M2VY/6T",
+                "stockStatus": "充足",
+                "productGradePlateName": "EVERLIGHT(亿光)",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C125099",
+                "mpn": "LTST-C191KRKT",
+                "stockStatus": "充足",
+                "productGradePlateName": "LITEON(光宝)",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C7371900",
+                "mpn": "XL-1608SURC-06FJ",
+                "stockStatus": "充足",
+                "productGradePlateName": "XINGLIGHT(成兴光)",
+                "encapsulationModel": "0603"
+              },
+              {
+                "code": "C7496820",
+                "mpn": "F.0603.00139/P2-0603R1TS2-06T-002",
+                "stockStatus": "充足",
+                "productGradePlateName": "TUOZHAN(拓展光电)",
+                "encapsulationModel": "0603"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "resistor",
+          "online": {
+            "source": "agent.szlcsc.com/mcp",
+            "keyword": "C21190",
+            "hits": [
+              {
+                "code": "C21190",
+                "mpn": "0603WAF1001T5E",
+                "stockStatus": "充足",
+                "productGradePlateName": "UNI-ROYAL(厚声)",
+                "encapsulationModel": "0603"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "pinheader",
+          "online": {
+            "source": "agent.szlcsc.com/mcp",
+            "keyword": "C49257",
+            "hits": [
+              {
+                "code": "C49257",
+                "mpn": "2.54-1*3P针",
+                "stockStatus": "充足",
+                "productGradePlateName": "BOOMELE(博穆精密)",
+                "encapsulationModel": "插件,P=2.54mm"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

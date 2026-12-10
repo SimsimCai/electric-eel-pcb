@@ -1,0 +1,62 @@
+{
+  "network": {
+    "airplane": "1",
+    "wifi": "0",
+    "route": "RTNETLINK answers: Network is unreachable"
+  },
+  "led": {
+    "revision": "f85e480af33124617369a7ddc1e60b1a8908735d9518419aab7b40a690ffc9a5",
+    "mode": "offline-replay",
+    "qualified": [
+      "C3030991",
+      "C21190",
+      "C49257"
+    ],
+    "spice": {
+      "type": "led",
+      "currentMa": 3.1518746854727167,
+      "forwardV": 1.8481253145272833,
+      "powers": [
+        {
+          "ref": "R1",
+          "mW": 9.934314032923737
+        }
+      ],
+      "pass": true
+    },
+    "boardErrors": 0,
+    "cutErrors": 2,
+    "designPhysicalAndSamplesMatch": true,
+    "allNativeMembersMatch": true,
+    "allManufacturingMembersMatchExceptDate": true
+  },
+  "mosfet": {
+    "revision": "53aed1ae9b7c5546d8ec22403e36caa13193d2130acc8920ee527a6863ae7c32",
+    "mode": "offline-replay",
+    "qualified": [
+      "C179868",
+      "C21190",
+      "C49257"
+    ],
+    "spice": {
+      "type": "mosfet",
+      "dropV": 0.0007229693771872,
+      "onMa": 4.999277030622813,
+      "leakA": 8.008307457174624e-10,
+      "offSupplyA": 8.008307454676622e-10,
+      "gpioInjectedA": 5.679510473252189e-12,
+      "pass": true
+    },
+    "boardErrors": 0,
+    "cutErrors": 2,
+    "designPhysicalAndSamplesMatch": true,
+    "allNativeMembersMatch": true,
+    "allManufacturingMembersMatchExceptDate": true
+  },
+  "unqualified-led": {
+    "error": "Error: 须先检索并选择真实料号：C3030991",
+    "hasEvidencePackage": false,
+    "hasNativePackage": false,
+    "hasManufacturingPackage": false
+  }
+}
