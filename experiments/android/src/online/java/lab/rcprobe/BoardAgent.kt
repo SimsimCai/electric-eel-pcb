@@ -46,6 +46,7 @@ class BoardTools(
         private set
     private var targets = JSONArray()
     private var circuitType = "rc"
+    val usesMeasurements get() = circuitType=="measurements"
     private val foundKinds = mutableSetOf<String>()
     private val resistanceOhms = mutableMapOf<String,Double>()
     private val catalogParts = mutableMapOf<String,JSONObject>()
@@ -59,6 +60,7 @@ class BoardTools(
     @Tool
     @LLMDescription("Freeze the acceptance criteria before choosing parts. For explicit DC voltage and/or AC gain bounds use circuitType=measurements, outputsJson=[], zero lockedCapNf/r1Xmm, and contractJson={source:{net,dcV,resistanceOhm},loads:[{net,ohms}],checks:[{kind,net,hz?,min?,max?}]}. Kinds: dc_voltage (signed volts), ac_gain (linear magnitude relative to ideal source at hz). Preserve all requested bounds, including both signs for magnitude of DC. Legacy modes: rc outputsJson=[{net,volts,hz}], led or switch_led with targetMa, mosfet. For unsupported requests give a specific Chinese reason.")
     suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String,
+                            @LLMDescription("Required JSON array of explicitly requested hardware. Each object has kind, count, optional net and optional SI value. Count is local to that one net. Use [] when no specific hardware was requested.") requiredPartsJson: String,
                             circuitType: String="rc", targetMa: Double=0.0, contractJson: String="{}"): String {
         this.supported = supported
         this.reason = reason
@@ -66,7 +68,7 @@ class BoardTools(
         targets = JSONArray(outputsJson)
         val plan = JSONObject().put("outputs", targets).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
             .put("circuitType",circuitType).put("targetMa",targetMa)
-        if (circuitType=="measurements") plan.put("contract",JSONObject(contractJson))
+        if (circuitType=="measurements") plan.put("contract",JSONObject(contractJson).put("requiredParts",JSONArray(requiredPartsJson)))
         val frozen = invokeLocal("plan_design", plan)
         this.circuitType = circuitType
         lockedCap = lockedCapNf
@@ -128,7 +130,7 @@ class BoardTools(
                     hits.objects().joinToString { it.getString("code")+" "+it.getString("mpn") } +
                     ". Omit keyword and bounds to request the validated category."
             }
-        }
+        } + if (usesMeasurements) "\nBefore submitting a circuit, list a concise proposed BOM by output, including passives, requested hardware, pin roles and predicted DC/AC readings. Use catalog part numbers. Count the complete board." else ""
     }
 
     @Tool
@@ -240,7 +242,7 @@ internal suspend fun runBoardAgent(
         |Maximum $maxParts physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
         |For wishes expressed as DC voltage and frequency-point gain limits, select measurements. Copy the stated source, loads, nodes and bounds into the contract. Ask for missing essential numeric information via supported=false.
         |Encode only the bounds the user gave. For "at most" omit the min field; for "at least" omit the max field. Never add a placeholder ceiling or a zero floor to an AC magnitude specification.
-        |In contractJson include requiredParts:[{kind,count,net?,value?}] for explicitly requested physical devices. A rule with net counts ONLY that node. For one component per output write count=1 in each individual node rule; never repeat the summed count on every node. A rule without net counts the whole board. Values are SI. A red indicator means a real LED on that branch. Include explicitly requested headers. Do not lock freely chosen parts.
+        |In the tool parameter requiredPartsJson list explicitly requested hardware as [{kind,count,net?,value?}]. A rule with net counts ONLY that node. For one component per output write count=1 in each individual node rule. A rule without net counts the whole board. Values are SI. A red indicator means a real LED on that branch. Include explicitly requested headers. Do not lock freely chosen parts.
         |Size each independent branch using its own DC and AC requirements. A purely resistive branch has the same linear gain at DC and AC. Include the effect of bias on nonlinear devices and the source shared by all branches. Component searches provide the physical pin order.
         |Planning determines whether we can MEASURE the request. For explicit supported metrics freeze the contract before choosing devices or predicting feasibility. A nonlinear device has a DC operating point and a small-signal AC gain around it. Different outputs may perform different functions; count each branch separately. Confirm electrical feasibility by searching and simulating the design.
         |In measurements mode choose your own topology, search appropriate component categories without numeric filters first, then submit all physical pins. Keep ideal sources and loads outside the PCB. Use the local readings to revise your design when necessary. The divider design guidance below applies only to rc.
@@ -295,6 +297,7 @@ internal suspend fun runBoardAgent(
                     val rawArgs=JSONObject(call.args)
                     val array=field?.let { rawArgs.optJSONArray(it) }
                     if (array!=null) rawArgs.put(field,array.toString())
+                    rawArgs.optJSONArray("requiredPartsJson")?.let { rawArgs.put("requiredPartsJson",it.toString()) }
                     rawArgs.optJSONObject("contractJson")?.let { rawArgs.put("contractJson",it.toString()) }
                     val executable = call.copy(args=rawArgs.toString())
                     val results = executeTools(listOf(executable))
@@ -318,6 +321,14 @@ internal suspend fun runBoardAgent(
                     }
                     if (expected == search) {
                         expected = if (board.hasSearchResults) apply else search
+                        if (expected==apply && board.usesMeasurements) {
+                            llm.writeSession { this.tools = emptyList() }
+                            val proposal=sendToolResults(results)
+                            receipt.put("candidateProposal",proposal.textContent("\n"))
+                            llm.writeSession { this.tools = listOf(apply) }
+                            response=requestLLMForceOneTool("Submit the whole proposed circuit. Include all locked physical items. Measured results decide acceptance.",apply)
+                            continue
+                        }
                         llm.writeSession { this.tools = listOf(expected) }
                         response = sendToolResultsForceOneTool(results, expected)
                         continue
