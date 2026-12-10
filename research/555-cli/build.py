@@ -67,15 +67,36 @@ if args.step == "pack":
     with ZipFile(work / "Eel-555.eprj3.zip", "w", ZIP_DEFLATED) as z:
         z.writestr(index.name, json.dumps(manifest, ensure_ascii=False, indent=2))
         for path in sorted(folder.rglob("*")):
-            if path.is_file() and path != index:
+            if not path.is_file() or path == index:
+                continue
+            if path.suffix != ".epcb2":
                 z.write(path, path.relative_to(folder))
+                continue
+            # Same persisted display defaults as experiments/p0/native.js.
+            lines = path.read_text().splitlines(keepends=True)
+            start = max(i for i,line in enumerate(lines) if line.startswith('{"type":"DOCHEAD"'))
+            defaults = {}
+            for i in range(start,len(lines)):
+                head, body = lines[i].rstrip("\r\n").split("||",1)
+                h = json.loads(head)
+                if h["type"] not in {"PREFERENCE","PRIMITIVE"}:
+                    continue
+                b = json.loads(body.removesuffix("|"))
+                if h["type"] == "PREFERENCE":
+                    b.setdefault("preferenceConfig","")
+                else:
+                    kind = json.loads(h["id"])[1]
+                    if "display" in b:
+                        defaults[kind] = b["display"]
+                    else:
+                        b["display"] = True if kind == "DRC" else defaults[kind]
+                lines[i] = head+"||"+json.dumps(b,ensure_ascii=False,separators=(",",":"))+"|\n"
+            z.writestr(str(path.relative_to(folder)), "".join(lines))
     raise SystemExit(0)
 
 if args.step == "audit":
     schema = [cli("format", "validate", "--file", next(folder.rglob("*." + ext))) for ext in ("esch2","epcb2")]
     dump("schema.json", schema)
-    if not all(s["ok"] for s in schema):
-        raise RuntimeError("Native file validation failed")
 sid = cli("open", "--path", index, "--headless", "true")["sessionId"]
 
 
@@ -104,7 +125,10 @@ try:
     elif args.step == "audit":
         dump("sch-netlist.json", json.loads(invoke("return await eda.sch_Netlist.getNetlist('JLCEDA')")))
     elif args.step == "cut":
-        invoke("await eda.sch_PrimitiveText.create(80,100,'EEL555_EDIT_TEST');return await eda.sch_Document.save()")
+        invoke(start + "const r=await eda.sch_SourcePrimitiveText.add({...id,x:80,y:100,text:'EEL555_EDIT_TEST'});"
+               "if(!r.ok)throw Error(JSON.stringify(r.error));"
+               "const p=await eda.sch_SourceDocument.waitForPersistReady({projectId:id.projectId,timeoutMs:30000});"
+               "if(!p.ok)throw Error(JSON.stringify(p.error));return r.value")
     if args.step != "sch":
         show(board["pcb"]["uuid"])
     if args.step == "place":

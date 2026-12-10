@@ -1,0 +1,74 @@
+[
+  {
+    "change": "初版",
+    "ratlines": 0,
+    "violations": [
+      {
+        "rule": "SMD Pad to TH Pad",
+        "a": "(VBUS): C1_1",
+        "b": "(GND): J1_1",
+        "actual": "0mil",
+        "required": ">= 6mil"
+      },
+      {
+        "rule": "Hole to SMD Pad",
+        "a": "(VBUS): C1_1",
+        "b": "(GND): J1_1",
+        "actual": "0mil",
+        "required": ">= 6.9mil"
+      },
+      {
+        "rule": "Slot Region to Track",
+        "a": "(VBUS): e201",
+        "b": ": e7e55",
+        "actual": "2.9mil",
+        "required": ">= 11.8mil"
+      },
+      {
+        "rule": "Slot Region to Track",
+        "a": "(VBUS): e195",
+        "b": ": e7e56",
+        "actual": "2.9mil",
+        "required": ">= 11.8mil"
+      }
+    ]
+  },
+  {
+    "change": "移开 C1，USB 触点后侧增加连接",
+    "ratlines": 0,
+    "violations": [
+      {
+        "rule": "Slot Region to Track",
+        "a": "(VBUS): e219",
+        "b": ": e7e55",
+        "actual": "2.9mil",
+        "required": ">= 11.8mil"
+      },
+      {
+        "rule": "Slot Region to Track",
+        "a": "(VBUS): e209",
+        "b": ": e7e56",
+        "actual": "2.9mil",
+        "required": ">= 11.8mil"
+      }
+    ]
+  },
+  {
+    "change": "固定 VBUS，余下网络自动布线",
+    "ratlines": 0,
+    "violations": [
+      {
+        "rule": "TH Pad to Track",
+        "a": "(VBUS): e11",
+        "b": "(GND): J1_1",
+        "actual": "4.9mil",
+        "required": ">= 6mil"
+      }
+    ]
+  },
+  {
+    "change": "VBUS 底层分支绕开外壳固定脚",
+    "ratlines": 0,
+    "violations": []
+  }
+]

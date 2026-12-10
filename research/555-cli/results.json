@@ -1,0 +1,114 @@
+{
+  "projectSHA256": "b8391380f92e377ed0e2c55e6729de8b7318a876d569f53853055ee00f1f5eba",
+  "parts": 20,
+  "bomLines": 16,
+  "physicalPins": 65,
+  "intentionalNC": 8,
+  "connectedNets": 13,
+  "pinDifferences": [],
+  "nativeDrc": [],
+  "unrouted": 0,
+  "editMarkerPersisted": true,
+  "negativeCut": {
+    "removed": 4
+  },
+  "negativeRatlines": 3,
+  "boardMm": [
+    46,
+    32
+  ],
+  "camCopperObjects": {
+    "GTL": 265,
+    "GBL": 57
+  },
+  "tracksMatched": 205,
+  "viasMatched": 23,
+  "platedHolesAndSlots": 29,
+  "nonplatedHoles": 2,
+  "transient": [
+    {
+      "batteryV": 3,
+      "usbV": 0,
+      "points": 9032,
+      "minLedMA": 2.0616358154689146e-09,
+      "maxLedMA": 3.2596432362196026,
+      "cycles": [
+        {
+          "periodS": 3.0495163995529566,
+          "riseS": 0.5887294500702023,
+          "fallS": 0.23241572306076108
+        },
+        {
+          "periodS": 3.053564100528236,
+          "riseS": 0.5888401696471242,
+          "fallS": 0.23242966622211547
+        },
+        {
+          "periodS": 3.05173753168871,
+          "riseS": 0.5888452020305053,
+          "fallS": 0.2324303330838795
+        }
+      ],
+      "pass": true
+    },
+    {
+      "batteryV": 3.7,
+      "usbV": 0,
+      "points": 9035,
+      "minLedMA": 2.748043669065023e-09,
+      "maxLedMA": 5.181804415349794,
+      "cycles": [
+        {
+          "periodS": 3.0498930090246237,
+          "riseS": 0.6797308150061889,
+          "fallS": 0.3101894672845109
+        },
+        {
+          "periodS": 3.051730783057076,
+          "riseS": 0.6797250129606418,
+          "fallS": 0.3101888345876098
+        },
+        {
+          "periodS": 3.0499266130445246,
+          "riseS": 0.6797326673906028,
+          "fallS": 0.3101896595554976
+        }
+      ],
+      "pass": true
+    },
+    {
+      "batteryV": 4.2,
+      "usbV": 0,
+      "points": 9038,
+      "minLedMA": 3.249961996265373e-09,
+      "maxLedMA": 6.571844855807638,
+      "cycles": [
+        {
+          "periodS": 3.0528924773178083,
+          "riseS": 0.72407539579965,
+          "fallS": 0.355560792109225
+        },
+        {
+          "periodS": 3.052893792764399,
+          "riseS": 0.724075397046672,
+          "fallS": 0.3555607764242943
+        },
+        {
+          "periodS": 3.0528938008625666,
+          "riseS": 0.7240754091881012,
+          "fallS": 0.35556077378244133
+        }
+      ],
+      "pass": true
+    },
+    {
+      "batteryV": 3.7,
+      "usbV": 5,
+      "points": 9016,
+      "minLedMA": 5.688858470559517e-17,
+      "maxLedMA": 5.688936434289416e-17,
+      "cycles": [],
+      "pass": true
+    }
+  ]
+}
