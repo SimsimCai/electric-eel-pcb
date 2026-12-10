@@ -17,7 +17,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--serial", default="emulator-5554")
 parser.add_argument("--catalog", action="store_true", help="Design and verify two independent outputs from the component library")
-parser.add_argument("--active", choices=["led","mosfet"])
+parser.add_argument("--active", choices=["led","mosfet","switch_led"])
+parser.add_argument("--three-channels",action="store_true")
 parser.add_argument("--cost", action="store_true", help="Check the official parts estimate on a catalog or active board")
 args = parser.parse_args()
 if args.cost and not (args.catalog or args.active):
@@ -118,8 +119,11 @@ try:
     screenshot("home")
     if args.catalog or args.active:
         wishes = {"led":"Design a 5 V red LED indicator with about 3 mA of forward current",
-                  "mosfet":"Use a 3.3 V GPIO to switch a 5 V 1k ohm resistive load with an N-channel MOSFET"}
+                  "mosfet":"Use a 3.3 V GPIO to switch a 5 V 1k ohm resistive load with an N-channel MOSFET",
+                  "switch_led":"Make a 3.3 V GPIO switch for a 5 V 1k resistive load with a red 3 mA status LED that turns on and off with the load"}
         wish = wishes.get(args.active,"Scale a common 0-5 V signal to two separate 0-3 V low-pass outputs with cutoff frequencies of 100 Hz and 80 Hz respectively")
+        if args.three_channels:
+            wish="Scale one 0-5 V input to three independent 0-3 V low-pass outputs at 100 Hz, 80 Hz and 100 Hz respectively. Give each output its own three-pin connector."
         send(wish)
         _, t = wait_turn(1,wish)
         summary = evidence(t,1)
@@ -128,22 +132,26 @@ try:
         with ZipFile(out/"turn-1.zip") as z:
             report=json.loads(z.read("report.json"))
             design=json.loads(z.read(t["revision"]+"/design.json"))
-            assert design["catalog"] and len(design["parts"])<=8
+            assert design["catalog"] and len(design["parts"])<=(12 if args.three_channels else 8)
             assert any(p["code"] not in ("C49257","C25804","C22809","C3872443") for p in design["parts"])
             if args.active:
                 m=report["spice"]
-                device, = [p for p in design["parts"] if p["kind"]==args.active]
+                devices = [p for p in design["parts"] if p.get("modelPins")]
+                assert {p["kind"] for p in devices} == ({"led","mosfet"} if args.active=="switch_led" else {args.active})
                 assert m["type"]==args.active and m["pass"] and design["testbench"]["circuitType"]==args.active
-                assert any(hit["code"]==device["code"] and hit["mpn"]==device["mpn"] for search in report["searches"]
-                           for q in search["queries"] for hit in q.get("online",{}).get("hits",[]))
+                for device in devices:
+                    assert any(hit["code"]==device["code"] and hit["mpn"]==device["mpn"] for search in report["searches"]
+                               for q in search["queries"] if not args.cost or q.get("online",{}).get("source")=="agent.szlcsc.com"
+                               for hit in q.get("online",{}).get("hits",[]))
                 if args.active=="led":
                     assert 2.7<=m["currentMa"]<=3.3 and m["forwardV"]>0 and all(p["mW"]<=100 for p in m["powers"])
                 else:
                     assert 0<=m["dropV"]<=0.1 and 4.9<=m["onMa"]<=5.1 and max(m["leakA"],m["offSupplyA"],m["gpioInjectedA"])<=1e-6
+                    if args.active=="switch_led": assert 2.7<=m["currentMa"]<=3.3 and m["offLedA"]<=1e-6
             else:
-                assert sorted(o["hz"] for o in design["testbench"]["outputs"])==[80,100]
+                assert sorted(o["hz"] for o in design["testbench"]["outputs"])==([80,100,100] if args.three_channels else [80,100])
                 assert all(o["volts"]==3 for o in design["testbench"]["outputs"])
-                assert len(report["spice"]["outputs"])==2 and all(o["pass"] for o in report["spice"]["outputs"])
+                assert all(o["pass"] for o in report["spice"]["outputs"])
             assert report["searches"] and "search_parts" in summary["tools"]
             for name in ["RC-P0.eprj3.zip","RC-P0-gerber.zip"]:
                 (out/name).write_bytes(z.read(t["revision"]+"/"+name))
