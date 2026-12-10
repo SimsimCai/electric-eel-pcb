@@ -37,3 +37,29 @@ export function physicalNets(circuit, design) {
   }
   return {errors, pins}
 }
+
+// The native 1 oz rule measures copper edge to copper edge (6 mil).
+export function viaToSmdErrors(circuit, pins) {
+  const byPort = new Map(pins.map(p=>[p.portId,p]))
+  const bySource = new Map(circuit.filter(e=>e.type==="pcb_port").map(p=>[p.source_port_id,byPort.get(p.pcb_port_id)]))
+  const netBySourceTrace = new Map(circuit.filter(e=>e.type==="source_trace").map(t=>
+    [t.source_trace_id,bySource.get(t.connected_source_port_ids[0]).net]))
+  const netByTrace = new Map(circuit.filter(e=>e.type==="pcb_trace").map(t=>[t.pcb_trace_id,netBySourceTrace.get(t.source_trace_id)]))
+  const pads = circuit.filter(e=>e.type==="pcb_smtpad")
+  const errors = []
+  for (const via of circuit.filter(e=>e.type==="pcb_via")) {
+    const net = netByTrace.get(via.pcb_trace_id)
+    if (net===undefined) throw Error("过孔缺少走线网络："+via.pcb_via_id)
+    for (const pad of pads) {
+      const pin = byPort.get(pad.pcb_port_id)
+      if (pin.net===net || !via.layers.includes(pad.layer)) continue
+      if (pad.shape!=="rect") throw Error("未验证的 SMD 焊盘形状："+pad.shape)
+      const dx = Math.max(0,Math.abs(via.x-pad.x)-pad.width/2)
+      const dy = Math.max(0,Math.abs(via.y-pad.y)-pad.height/2)
+      const gap = Math.hypot(dx,dy)-via.outer_diameter/2
+      if (gap+1e-9<0.1524) errors.push({type:"via_smd_clearance_error",via:via.pcb_via_id,viaNet:net,
+        pin:pin.pin,padNet:pin.net,actualMm:gap,minimumMm:0.1524})
+    }
+  }
+  return errors
+}

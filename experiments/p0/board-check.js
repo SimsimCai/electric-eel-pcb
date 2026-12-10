@@ -2,7 +2,7 @@ import {checkEachPcbPortConnectedToPcbTraces, checkEachPcbTraceNonOverlapping,
   checkPadPadClearance, checkPadTraceClearance, checkViaPadClearance,
   checkViaTraceClearance, checkCopperToBoardEdgeClearance} from "@tscircuit/checks"
 import {convertCircuitJsonToGerberFiles} from "circuit-json-to-gerber"
-import {physicalNets} from "./physical.js"
+import {physicalNets, viaToSmdErrors} from "./physical.js"
 
 function check(circuit) {
   const errors = circuit.filter(e => e.type.endsWith("_error"))
@@ -16,7 +16,7 @@ self.onmessage = ({data: {circuit, design}}) => {
     const trace = circuit.find(e => e.type === "pcb_trace" && e.route.length >= 2)
     if (!trace) throw Error("Router produced no copper tracks")
     const physical = physicalNets(circuit, design)
-    const checks = [...check(circuit), ...physical.errors]
+    const checks = [...check(circuit), ...physical.errors, ...viaToSmdErrors(circuit,physical.pins)]
     const cut = circuit.filter(e => e !== trace)
     const errors = [...check(cut), ...physicalNets(cut, design).errors]
     self.postMessage({checks, physical, broken: {removedTrace: trace.pcb_trace_id, errors},
