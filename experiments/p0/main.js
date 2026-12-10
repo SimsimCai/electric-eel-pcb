@@ -4,6 +4,7 @@ import {boardElement, snapshot, spice} from "./design.js"
 import {instantiateLibrary, manufacturingLayers, nativeProject} from "./native.js"
 import {catalogDesign, measurementPlan, searchParts} from "./catalog.js"
 import {activeBench} from "./operating-point.js"
+import {measurementBench} from "./measurement-bench.js"
 
 let evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -38,7 +39,8 @@ function request(worker, data) {
 async function simulate(design, dir, targetHz = 100) {
   if (design.testbench.circuitType) {
     const models = await (await fetch("vendor-models.json")).json()
-    const {decks,measure} = activeBench(design,models)
+    const bench = design.testbench.circuitType==="measurements" ? measurementBench : activeBench
+    const {decks,measure} = bench(design,models)
     decks.forEach((deck,i)=>evidence.file(dir+"/op-"+i+".cir",deck))
     const {runs}=await request(new Worker("sim-worker.js",{type:"module"}),decks)
     json(dir+"/op.json",runs)
@@ -232,6 +234,7 @@ async function live() {
         result = plan
       } else if (name === "apply_and_simulate" || name === "simulate_design") {
         if (report.simulations.length >= 3 || report.board) throw Error("Design attempts exhausted")
+        report.spice = report.revision = undefined
         design = name==="simulate_design" ? catalogDesign(args.parts,plan,discovered,
           location.search==="?replay" && args.scaleProbe ? 196 : undefined) : snapshot(args)
         if (plan && !design.catalog) {
@@ -265,7 +268,9 @@ async function live() {
         if (report.board.errors || !report.board.brokenErrors) throw Error("板级检查失败，请查看 checks.json")
         result = {revision: report.revision, ...report.board}
       } else if (name === "finish") {
-        if (!args.error && !args.hold && (!report.board || args.revision !== report.revision)) throw Error("Incomplete run")
+        if (!args.error && !args.hold && (!report.spice?.pass || !report.board || report.board.errors ||
+            !report.board.brokenErrors || !evidence.file(report.revision+"/RC-P0.eprj3.zip") ||
+            args.revision !== report.revision)) throw Error("Incomplete run")
         if (args.error || args.hold) {
           evidence.remove(report.revision + "/RC-P0.eprj3.zip")
           evidence.remove(report.revision + "/RC-P0-gerber.zip")

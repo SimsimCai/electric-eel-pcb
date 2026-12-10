@@ -50,24 +50,26 @@ class BoardTools(
     private val resistanceOhms = mutableMapOf<String,Double>()
     private val official by lazy { LcscCatalog(catalogKey) }
     val hasSearchResults: Boolean
-        get() = "resistor" in foundKinds && "pinheader" in foundKinds &&
+        get() = if (circuitType=="measurements") "pinheader" in foundKinds && foundKinds.size>1
+        else "resistor" in foundKinds && "pinheader" in foundKinds &&
             (if (circuitType=="rc") targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds
              else if (circuitType=="switch_led") "led" in foundKinds && "mosfet" in foundKinds else circuitType in foundKinds)
 
     @Tool
-    @LLMDescription("Freeze circuitType=rc, led, mosfet, or switch_led. For RC send outputsJson=[{net,volts,hz}], lockedCapNf (0=free) and r1Xmm (-4..4). For LED indicate targetMa. For a 3.3 V GPIO switch controlling a 5 V/1k load with a switched LED indicator use switch_led and targetMa (3 if unspecified). Active benches use outputsJson=[] and zero RC options. For unsupported requests give a specific Chinese reason.")
+    @LLMDescription("Freeze the acceptance criteria before choosing parts. For explicit DC voltage and/or AC gain bounds use circuitType=measurements, outputsJson=[], zero lockedCapNf/r1Xmm, and contractJson={source:{net,dcV,resistanceOhm},loads:[{net,ohms}],checks:[{kind,net,hz?,min?,max?}]}. Kinds: dc_voltage (signed volts), ac_gain (linear magnitude relative to ideal source at hz). Preserve all requested bounds, including both signs for magnitude of DC. Legacy modes: rc outputsJson=[{net,volts,hz}], led or switch_led with targetMa, mosfet. For unsupported requests give a specific Chinese reason.")
     suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String,
-                            circuitType: String="rc", targetMa: Double=0.0): String {
+                            circuitType: String="rc", targetMa: Double=0.0, contractJson: String="{}"): String {
         this.supported = supported
         this.reason = reason
         if (!supported) return reason
         targets = JSONArray(outputsJson)
         val plan = JSONObject().put("outputs", targets).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
             .put("circuitType",circuitType).put("targetMa",targetMa)
-        invokeLocal("plan_design", plan)
+        if (circuitType=="measurements") plan.put("contract",JSONObject(contractJson))
+        val frozen = invokeLocal("plan_design", plan)
         this.circuitType = circuitType
         lockedCap = lockedCapNf
-        return plan.toString()
+        return frozen.toString()
     }
 
     @Tool
@@ -133,8 +135,11 @@ class BoardTools(
         check(attempts < 3) { "Two repairs exhausted" }
         attempts++
         val submitted=JSONArray(partsJson)
+        last = JSONObject()
         last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
         if (last.getBoolean("pass")) return last.toString()
+        if (circuitType=="measurements") return "Local ngspice readings with the frozen bounds: "+last+
+            ". Revise your parts or physical pin connections and resubmit the complete design."
         if (circuitType=="switch_led" && last.getDouble("indicatorForwardV")<=0)
             return "Status LED is reverse-biased while GPIO is ON. Measurement and actual physical pin/net assignment: "+last+
                 ". Connect its cathode pin to the drain and its anode pin to the series resistor from 5 V. Submit the corrected physical pin array."
@@ -219,6 +224,8 @@ internal suspend fun runBoardAgent(
     val systemPrompt = if (chatContext == null) instruction else """
         |You design small circuits by selecting real library components and specifying their physical pin nets.
         |Maximum 12 physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
+        |For wishes expressed as DC voltage and frequency-point gain limits, select measurements. Copy the stated source, loads, nodes and bounds into the contract. Ask for missing essential numeric information via supported=false.
+        |In measurements mode choose your own topology, search appropriate component categories without numeric filters first, then submit all physical pins. Keep ideal sources and loads outside the PCB. Use the local readings to revise your design when necessary. The divider design guidance below applies only to rc.
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
         |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
         |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio. The off-state supply current and current injected into the GPIO must each be <=1 uA.
@@ -260,7 +267,7 @@ internal suspend fun runBoardAgent(
                         .put("arguments", JSONObject(call.args)).put("responseModel", response.metaInfo.modelId)
                         .put("tokens", response.metaInfo.totalTokensCount)
                     calls.put(entry)
-                    // These three reflected tool parameters carry a JSON array as a Kotlin String.
+                    // These reflected tool parameters carry structured JSON as Kotlin strings.
                     val field = when (call.tool) {
                         "plan_design" -> "outputsJson"
                         "search_parts" -> "queriesJson"
@@ -269,7 +276,9 @@ internal suspend fun runBoardAgent(
                     }
                     val rawArgs=JSONObject(call.args)
                     val array=field?.let { rawArgs.optJSONArray(it) }
-                    val executable = if (array==null) call else call.copy(args=rawArgs.put(field,array.toString()).toString())
+                    if (array!=null) rawArgs.put(field,array.toString())
+                    rawArgs.optJSONObject("contractJson")?.let { rawArgs.put("contractJson",it.toString()) }
+                    val executable = call.copy(args=rawArgs.toString())
                     val results = executeTools(listOf(executable))
                     val result = results.single()
                     entry.put("result", result.output)
