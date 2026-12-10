@@ -48,6 +48,14 @@ internal class ModelSettings(private val host: Activity) {
         }
         fun hint(id: String) = if (key(id).isEmpty()) "输入 API Key" else "已配置，留空保留"
         secret.hint=hint(provider); form.addView(secret)
+        title("立创商城 Key · 本次启动有效")
+        val catalogKey = EditText(context).apply {
+            setSingleLine(); inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            isSaveEnabled=false; importantForAutofill=android.view.View.IMPORTANT_FOR_AUTOFILL_NO
+            minHeight=dp(48); contentDescription="立创商城 Key"
+            hint=if (key("lcsc").isEmpty()) "用于元件估价" else "已配置，留空保留"
+        }
+        form.addView(catalogKey)
         group.setOnCheckedChangeListener { _, checked ->
             val id=options[checked-1].first
             modelField.setText(modelFor(id)); secret.text.clear(); secret.hint=hint(id)
@@ -68,11 +76,13 @@ internal class ModelSettings(private val host: Activity) {
                 if(name.isBlank()) { modelField.error="请输入模型 ID"; return@setOnClickListener }
                 val value=secret.text.toString().trim()
                 if(value.isNotEmpty()) sessionKey(id,value)
+                val catalogValue=catalogKey.text.toString().trim()
+                if(catalogValue.isNotEmpty()) sessionKey("lcsc",catalogValue)
                 prefs.edit().putString("provider",id).putString("model/$id",name).apply()
                 dialog.dismiss(); saved()
             }
         }
-        dialog.setOnDismissListener { secret.text.clear() }
+        dialog.setOnDismissListener { secret.text.clear(); catalogKey.text.clear() }
         dialog.show()
     }
 }
