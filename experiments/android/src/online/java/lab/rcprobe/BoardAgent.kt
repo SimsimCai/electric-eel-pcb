@@ -137,6 +137,11 @@ class BoardTools(
                 ". Connect its cathode pin to the drain and its anode pin to the series resistor from 5 V. Submit the corrected physical pin array."
         if (circuitType!="rc") return "Measured operating point failed: "+last+". Check the physical pin order and resistor value before submitting a repair."
         val feedback = last.getJSONArray("outputs").objects().zip(targets.objects()).joinToString("\n") { (actual, goal) ->
+            val targetV=goal.getDouble("volts")
+            if (targetV<5 && kotlin.math.abs(actual.getDouble("full")-targetV)>0.05*targetV)
+                return@joinToString actual.toString()+" target "+goal+
+                    ". DC is out of range. Change the divider resistors first: choose lower/upper near "+
+                    targetV/(5-targetV)+". Changing capacitance cannot fix DC gain. Then select C for the new Rth."
             val scale = if (goal.getDouble("hz") > 0 && !actual.isNull("cutoff"))
                 " To reach target, multiply this pole's Rth*C by " + actual.getDouble("cutoff")/goal.getDouble("hz") else ""
             actual.toString() + " target " + goal.toString() + scale
@@ -212,6 +217,7 @@ internal suspend fun runBoardAgent(
         |Freeze the user's requested DC output at 5V input (5% tolerance, zero at 0V) and optional low-pass cutoff (10%) for EACH output.
         |If an essential numeric target is missing, request clarification via supported=false. Never silently drop an output.
         |Net names are lowercase letters/digits/underscore. Match exactly across the targets, connectors and components.
+        |Use sequential integer reference numbers for each kind: R1, R2, R3, R4, C1, C2, J1, J2. Letter suffixes are invalid.
         |Search the available categories before selecting. Work out component ratios and RC time constants from actual catalog values.
         |For separately specified outputs, design each branch from its own Thevenin equivalent at its output.
         |For a loaded passive divider G=Rb/(Ra+Rb), Rth=Ra parallel Rb approximately, C=1/(2*pi*Rth*fc).
