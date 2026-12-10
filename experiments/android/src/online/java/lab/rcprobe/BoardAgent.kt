@@ -60,7 +60,7 @@ class BoardTools(
     @Tool
     @LLMDescription("Freeze the acceptance criteria before choosing parts. For explicit DC voltage and/or AC gain bounds use circuitType=measurements, outputsJson=[], zero lockedCapNf/r1Xmm, and contractJson={source:{net,dcV,resistanceOhm},loads:[{net,ohms}],checks:[{kind,net,hz?,min?,max?}]}. Kinds: dc_voltage (signed volts), ac_gain (linear magnitude relative to ideal source at hz). Preserve all requested bounds, including both signs for magnitude of DC. Legacy modes: rc outputsJson=[{net,volts,hz}], led or switch_led with targetMa, mosfet. For unsupported requests give a specific Chinese reason.")
     suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String,
-                            @LLMDescription("Required JSON array of explicitly requested hardware. Each object has kind, count, optional net and optional SI value. Count is local to that one net. Use [] when no specific hardware was requested.") requiredPartsJson: String,
+                            @LLMDescription("Required JSON array of explicitly requested hardware. Object fields: kind (pinheader, led, mosfet, resistor, capacitor), integer count, optional net, optional NUMERIC value in ohms or farads for resistors/capacitors only. 100 nF is 1e-7. Use kind led for the catalog red LED and omit its value. Count is local to that one net. Use [] when no specific hardware was requested.") requiredPartsJson: String,
                             circuitType: String="rc", targetMa: Double=0.0, contractJson: String="{}"): String {
         this.supported = supported
         this.reason = reason
@@ -277,6 +277,7 @@ internal suspend fun runBoardAgent(
             toolRegistry = ToolRegistry { tools(tools) }, strategy = functionalStrategy { input ->
                 var expected = if (chatContext == null) apply else plan
                 var searches = 0
+                var planCorrection = false
                 llm.writeSession { this.tools = listOf(expected) }
                 var response = requestLLMForceOneTool(input, expected)
                 while (true) {
@@ -303,6 +304,11 @@ internal suspend fun runBoardAgent(
                     val results = executeTools(listOf(executable))
                     val result = results.single()
                     entry.put("result", result.output)
+                    if (result.resultKind != ToolResultKind.Success && expected==plan && !planCorrection) {
+                        planCorrection=true
+                        response=sendToolResultsForceOneTool(results,plan)
+                        continue
+                    }
                     if (result.resultKind != ToolResultKind.Success && chatContext!=null && expected==apply && board.attempts in 1..2) {
                         response=sendToolResultsForceOneTool(results,apply)
                         continue

@@ -14,7 +14,7 @@ export function validateContract({source, loads, checks, requiredParts=[]}, vali
   if (!Array.isArray(requiredParts) || requiredParts.some(p=>
     !["led","mosfet","resistor","capacitor","pinheader"].includes(p.kind) || !Number.isInteger(p.count) || p.count<1 ||
     (p.net!==undefined && !validNet(p.net)) || (p.value!==undefined && !positive(p.value))))
-    throw Error("指定的实物需要器件类别、数量、可选节点和 SI 料值")
+    throw Error("requiredParts 需要目录类别和整数 count。可选 net 是单个节点。电阻电容的 value 须填欧姆或法拉数值，例如 100 nF 填 1e-7。红灯用 kind=led，省略 value。")
   return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value})=>({kind,count,net,value}))} : {}),
     source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
     loads:loads.map(({net,ohms})=>({net,ohms})),checks:checks.map(({kind,net,hz,min,max})=>({kind,net,hz,min,max}))}
