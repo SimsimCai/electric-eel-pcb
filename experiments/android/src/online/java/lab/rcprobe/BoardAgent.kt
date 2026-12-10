@@ -134,7 +134,7 @@ class BoardTools(
                     hits.objects().joinToString { it.getString("code")+" "+it.getString("mpn") } +
                     ". Omit keyword and bounds to request the validated category."
             }
-        } + if (usesMeasurements) "\nBefore submitting a circuit, list a concise proposed BOM by output, including passives, requested hardware, pin roles and predicted DC/AC readings. Use catalog part numbers. Count the complete board." else ""
+        } + if (groupedOutputs) "\nSend separate groups for outputs of different functions. Expand the full BOM within the part budget." else if (usesMeasurements) "\nBefore submitting a circuit, list a concise proposed BOM, pin roles and predicted DC/AC readings. Use catalog part numbers." else ""
     }
 
     @Tool
@@ -177,9 +177,12 @@ class BoardTools(
         last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
         if (last.getBoolean("pass")) return last.toString()
         if (circuitType=="measurements") {
+            val reverse=last.optJSONArray("ledBias")?.objects().orEmpty().filter { it.getDouble("forwardV")<=0 }
+            val polarity=if (reverse.isEmpty()) "" else " Local DC found these LEDs reverse biased: "+reverse+
+                ". For an indicator requested ON, correct its physical pin orientation and check series current limiting."
             if ((last.optJSONArray("estimatedOptions")?.length() ?: 0)>0)
-                return "Measured failing design and candidate estimates for YOUR submitted pin graph: "+last+
-                    ". Choose an estimated option, submit its component codes at the listed refs, keep the same pin graph, and verify the full design with ngspice."
+                return "Local readings and estimated replacements for individual passive branches: "+last+polarity+
+                    ". Choose one option for each failing passive branch and keep those branch connections. Estimates omit sibling loading. Fix other failing branches too; resubmit ALL groups for full ngspice verification."
             val choices = submitted.objects().map { row ->
                 val p = catalogParts.getValue(row.getString("code"))
                 val kind = p.getString("kind")
@@ -187,7 +190,7 @@ class BoardTools(
                     .put("current",p.getString("parameters")).put("options",JSONArray(catalogParts.values
                         .filter { it.getString("kind")==kind }.map { it.getString("code")+" "+it.getString("parameters") }))
             }
-            return "Local ngspice readings and frozen bounds: "+last+". Design and available replacements: "+JSONArray(choices)+
+            return "Local ngspice readings and frozen bounds: "+last+polarity+". Design and available replacements: "+JSONArray(choices)+
                 ". Estimate all measured quantities for your revised design, including source and load effects. Consider changing multiple values together if changing one part cannot meet all bounds. Submit the complete design."
         }
         if (circuitType=="switch_led" && last.getDouble("indicatorForwardV")<=0)
