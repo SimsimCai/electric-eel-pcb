@@ -1,0 +1,310 @@
+{
+  "revision": "126f2dadde9447d5262e6cbc4f6536b234778faec20913b849adf94e6546b137",
+  "plan": {
+    "circuitType": "measurements",
+    "contract": {
+      "requiredParts": [
+        {
+          "kind": "pinheader",
+          "count": 5
+        },
+        {
+          "kind": "led",
+          "count": 2
+        },
+        {
+          "kind": "capacitor",
+          "count": 2,
+          "value": 1e-07
+        }
+      ],
+      "source": {
+        "net": "in",
+        "dcV": 5,
+        "resistanceOhm": 10
+      },
+      "loads": [
+        {
+          "net": "out1",
+          "ohms": 1000000
+        },
+        {
+          "net": "out2",
+          "ohms": 1000000
+        },
+        {
+          "net": "out3",
+          "ohms": 1000000
+        },
+        {
+          "net": "out4",
+          "ohms": 1000000
+        },
+        {
+          "net": "out5",
+          "ohms": 1000000
+        }
+      ],
+      "checks": [
+        {
+          "kind": "dc_voltage",
+          "net": "out1",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "out3",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "out5",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "out2",
+          "min": 1.5,
+          "max": 2.4
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "out4",
+          "min": 1.5,
+          "max": 2.4
+        },
+        {
+          "kind": "ac_gain",
+          "net": "out1",
+          "hz": 1000,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "out2",
+          "hz": 1000,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "out3",
+          "hz": 1000,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "out4",
+          "hz": 1000,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "out5",
+          "hz": 1000,
+          "max": 0.12
+        }
+      ]
+    }
+  },
+  "design": {
+    "parts": [
+      {
+        "ref": "R1",
+        "code": "C25804",
+        "pins": [
+          "in",
+          "out1"
+        ]
+      },
+      {
+        "ref": "R2",
+        "code": "C22809",
+        "pins": [
+          "out1",
+          "0"
+        ]
+      },
+      {
+        "ref": "C1",
+        "code": "C597414",
+        "pins": [
+          "out1",
+          "0"
+        ]
+      },
+      {
+        "ref": "J1",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out1"
+        ]
+      },
+      {
+        "ref": "R3",
+        "code": "C25804",
+        "pins": [
+          "in",
+          "out3"
+        ]
+      },
+      {
+        "ref": "R4",
+        "code": "C22809",
+        "pins": [
+          "out3",
+          "0"
+        ]
+      },
+      {
+        "ref": "C2",
+        "code": "C597414",
+        "pins": [
+          "out3",
+          "0"
+        ]
+      },
+      {
+        "ref": "J2",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out3"
+        ]
+      },
+      {
+        "ref": "R5",
+        "code": "C25804",
+        "pins": [
+          "in",
+          "out5"
+        ]
+      },
+      {
+        "ref": "R6",
+        "code": "C22809",
+        "pins": [
+          "out5",
+          "0"
+        ]
+      },
+      {
+        "ref": "C3",
+        "code": "C597414",
+        "pins": [
+          "out5",
+          "0"
+        ]
+      },
+      {
+        "ref": "J3",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out5"
+        ]
+      },
+      {
+        "ref": "R7",
+        "code": "C21190",
+        "pins": [
+          "in",
+          "out2"
+        ]
+      },
+      {
+        "ref": "D1",
+        "code": "C3030991",
+        "pins": [
+          "0",
+          "out2"
+        ]
+      },
+      {
+        "ref": "C4",
+        "code": "C2174064",
+        "pins": [
+          "out2",
+          "0"
+        ]
+      },
+      {
+        "ref": "J4",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out2"
+        ]
+      },
+      {
+        "ref": "R8",
+        "code": "C21190",
+        "pins": [
+          "in",
+          "out4"
+        ]
+      },
+      {
+        "ref": "D2",
+        "code": "C3030991",
+        "pins": [
+          "0",
+          "out4"
+        ]
+      },
+      {
+        "ref": "C5",
+        "code": "C2174064",
+        "pins": [
+          "out4",
+          "0"
+        ]
+      },
+      {
+        "ref": "J5",
+        "code": "C49257",
+        "pins": [
+          "in",
+          "0",
+          "out4"
+        ]
+      }
+    ]
+  },
+  "searches": [
+    {
+      "queries": [
+        {
+          "kind": "resistor"
+        },
+        {
+          "kind": "capacitor"
+        },
+        {
+          "kind": "led",
+          "online": {
+            "source": "agent.szlcsc.com",
+            "keyword": "150060RS75000",
+            "hits": [
+              {
+                "code": "C3030991",
+                "mpn": "150060RS75000",
+                "package": "0603"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "pinheader"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "wish": "Make a 5 V signal monitor with a 10 ohm source and five separate three-pin connectors each exposing input ground and one output with its own 1 megohm external load. The three low-pass outputs out1 out3 out5 each need 2.85 to 3.15 V DC. Each of the two other outputs out2 and out4 needs one red LED indicator lit at 1.5 to 2.4 V DC and one 100 nF bypass capacitor. At 1 kHz the gain relative to the source at each of all five outputs must be at most 0.12",
+  "error": "Tool with name 'simulate_branches' failed to execute due to the error: Each group consumes 4+4+4+5+5 parts, total 22 exceeds budget 1..20. Preserve mandatory parts when revising.!",
+  "toolOutcomes": [
+    {
+      "tool": "plan_design",
+      "result": "\"{\\\"circuitType\\\":\\\"measurements\\\",\\\"contract\\\":{\\\"requiredParts\\\":[{\\\"kind\\\":\\\"pinheader\\\",\\\"count\\\":5},{\\\"kind\\\":\\\"led\\\",\\\"count\\\":2},{\\\"kind\\\":\\\"capacitor\\\",\\\"count\\\":2,\\\"value\\\":1.0E-7}],\\\"source\\\":{\\\"net\\\":\\\"in\\\",\\\"dcV\\\":5,\\\"resistanceOhm\\\":10},\\\"loads\\\":[{\\\"net\\\":\\\"out1\\\",\\\"ohms\\\":1000000},{\\\"net\\\":\\\"out2\\\",\\\"ohm"
+    },
+    {
+      "tool": "search_parts",
+      "result": "\"resistor: C25804 0603WAF1002T5E 厚膜电阻 10kΩ ±1% 100mW 0603 pins=[\\\"1\\\",\\\"2\\\"] roles= | C22809 0603WAF1502T5E 15kΩ ±1% 100mW 厚膜电阻 0603 pins=[\\\"1\\\",\\\"2\\\"] roles= | C126297 TC0325F2202T5E 22kΩ ±1% 166.667mW 薄膜电阻 0603 pins=[\\\"1\\\",\\\"2\\\"] roles= | C21190 0603WAF1001T5E 1kΩ ±1% 100mW 厚膜电阻 0603 pins=[\\\"1\\\",\\\"2\\\"] roles=\\ncapaci"
+    },
+    {
+      "tool": "simulate_branches",
+      "result": "Tool with name 'simulate_branches' failed to execute due to the error: Each group consumes 4+4+4+6+6 parts, total 24 exceeds budget 1..20. Preserve mandatory parts when revising.!"
+    },
+    {
+      "tool": "simulate_branches",
+      "result": "Tool with name 'simulate_branches' failed to execute due to the error: Each group consumes 4+4+4+5+5 parts, total 22 exceeds budget 1..20. Preserve mandatory parts when revising.!"
+    },
+    {
+      "tool": "simulate_branches",
+      "result": "Tool with name 'simulate_branches' failed to execute due to the error: Each group consumes 4+4+4+5+5 parts, total 22 exceeds budget 1..20. Preserve mandatory parts when revising.!"
+    }
+  ],
+  "hasDelivery": false
+}
