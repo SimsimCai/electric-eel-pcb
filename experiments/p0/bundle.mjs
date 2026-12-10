@@ -3,6 +3,7 @@ import {createHash} from "node:crypto"
 import {execFileSync} from "node:child_process"
 import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from "node:fs"
 import {fileURLToPath} from "node:url"
+import {packageVendorModels} from "./vendor-models.mjs"
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)))
 const output = "../android/build/eda-assets"
@@ -18,7 +19,8 @@ if (hash(readFileSync(router)) !== "360b933639f257668b96009bd7529699c29ed01237a7
 copyFileSync("node_modules/eecircuit-engine/dist/eecircuit-engine.mjs", output + "/spice.mjs")
 copyFileSync("sim-worker.js", output + "/sim-worker.js")
 await build({absWorkingDir: process.cwd(), entryPoints: ["main.js", "board-check.js"], bundle: true, platform: "browser", outdir: output})
-const inputs = ["route-worker.js", "spice.mjs", "sim-worker.js", "main.js", "board-check.js"]
+await packageVendorModels(output)
+const inputs = ["route-worker.js", "spice.mjs", "sim-worker.js", "main.js", "board-check.js", "vendor-models.json"]
 const hashes = Object.fromEntries(inputs.map(n => [n, hash(readFileSync(output + "/" + n))]))
 hashes["blank.zip"] = hash(readFileSync("page/blank.zip"))
 hashes["catalog-library.zip"] = hash(readFileSync("page/catalog-library.zip"))

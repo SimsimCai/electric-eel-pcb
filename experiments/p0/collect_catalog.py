@@ -42,19 +42,21 @@ with tempfile.TemporaryDirectory() as work:
         b = boards[0]
         pins = {"J1": ("pinheader",0), "R1": ("resistor",10000), "R2": ("resistor",15000), "C1": ("capacitor",270e-9)}
         source = {}
-        for ref, query, fp, kind, value in [
-            ("C2","330nF","C0805","capacitor",330e-9),
-            ("C3","100nF","C0805","capacitor",100e-9),
-            ("C4","470nF","C0805","capacitor",470e-9),
-            ("R3","22kΩ","R0603","resistor",22000),
+        for ref, query, code, kind, value in [
+            ("C2","08055C334KAT2A","C597414","capacitor",330e-9),
+            ("C3","08053C104KAT4A","C2174064","capacitor",100e-9),
+            ("C4","C2012X7R1C474KT000N","C694187","capacitor",470e-9),
+            ("R3","TC0325F2202T5E","C126297","resistor",22000),
+            ("D1","150060RS75000","C3030991","led",0),
+            ("Q1","CSD13381F4","C179868","mosfet",0),
+            ("R5","0603WAF1001T5E","C21190","resistor",1000),
         ]:
             rows = invoke("return (await eda.lib_Device.search(" + json.dumps(query) +
                           ",undefined,undefined,undefined,100,1)).map(x=>({name:x.name,code:x.supplierId,"
                           "footprint:x.footprint?.name,libraryUuid:x.libraryUuid,description:x.description}))")
-            field = ("容值:" if kind == "capacitor" else "阻值:") + query + ";"
-            match = next((x for x in rows if x.get("footprint") == fp and field in (x.get("description") or "")),None)
+            match = next((x for x in rows if x.get("code") == code and x["name"] == query),None)
             if not match:
-                raise ValueError(f"No matching component for {query} / {fp}")
+                raise ValueError(f"No matching component for {query} / {code}")
             opts = dict(projectId=b["pcb"]["parentProjectUuid"], schematicName=b["schematic"]["name"],
                         pageName=b["schematic"]["page"][0]["name"], designator=ref, name=match["name"],
                         libraryUuid=match["libraryUuid"], x=200 + len(source)*110, y=420)
@@ -97,11 +99,13 @@ with tempfile.TemporaryDirectory() as work:
         device = next(b for h,b in sch[sa["Device"]] if h["type"]=="META")
         props = device["attributes"]
         anchors = []
+        pin_names = {}
         symbol = sch[sa["Symbol"]]
         for h,b in symbol:
             if h["type"]=="PIN":
                 num = next(p["value"] for a,p in symbol if a["type"]=="ATTR" and p.get("parentId")==h["id"] and p["key"]=="Pin Number")
                 anchors.append([int(num), b["x"], b["y"], b["rotation"]])
+                pin_names[num] = next(p["value"] for a,p in symbol if a["type"]=="ATTR" and p.get("parentId")==h["id"] and p["key"]=="Pin Name")
         pads = [b for h,b in pcb[pa["Footprint"]] if h["type"]=="PAD"]
         anchors.sort()
         pads.sort(key=lambda b:int(b["num"]))
@@ -113,6 +117,11 @@ with tempfile.TemporaryDirectory() as work:
                             footprint=props["Supplier Footprint"], parameters=props["LCSC Part Name"],
                             datasheet=props.get("Datasheet"), anchors=anchors, pads=pads,
                             search=source.get(ref,{}).get("query","P0")))
+        if kind in ("led","mosfet"):
+            roles = [pin_names[p["num"]] for p in pads]
+            model_ports = {"led":["A","K"], "mosfet":["D","G","S"]}[kind]
+            assert sorted(roles) == sorted(model_ports)
+            entries[-1].update(pinRoles=roles, modelPins=[roles.index(role)+1 for role in model_ports])
     assert not any(h["type"]=="WIRE" for h,_ in sheet)
     assert not any(h["type"] in ("LINE","VIA") for h,_ in board)
     (output/"catalog.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2)+"\n")

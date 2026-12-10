@@ -511,7 +511,7 @@
         "padLen": 0
       }
     ],
-    "search": "330nF"
+    "search": "08055C334KAT2A"
   },
   {
     "code": "C2174064",
@@ -604,7 +604,7 @@
         "padLen": 0
       }
     ],
-    "search": "100nF"
+    "search": "08053C104KAT4A"
   },
   {
     "code": "C694187",
@@ -697,7 +697,7 @@
         "padLen": 0
       }
     ],
-    "search": "470nF"
+    "search": "C2012X7R1C474KT000N"
   },
   {
     "code": "C126297",
@@ -790,6 +790,342 @@
         "padLen": 0
       }
     ],
-    "search": "22kΩ"
+    "search": "TC0325F2202T5E"
+  },
+  {
+    "code": "C3030991",
+    "kind": "led",
+    "value": 0,
+    "mpn": "150060RS75000",
+    "sample": "D1",
+    "footprint": "0603",
+    "parameters": "单色芯片LED",
+    "datasheet": "https://www.we-online.com/components/products/datasheet/150060RS75000.pdf",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -29.488,
+        "centerY": -0.135,
+        "padAngle": 90,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.496,
+          "height": 31.496,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.004,
+        "padOffsetY": -0.008,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": null,
+        "bottomSolderExpansion": null,
+        "topPasteExpansion": null,
+        "bottomPasteExpansion": null,
+        "locked": false,
+        "zIndex": 21,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 29.488,
+        "centerY": 0.135,
+        "padAngle": 90,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.496,
+          "height": 31.496,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.002,
+        "padOffsetY": 0.001,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": null,
+        "bottomSolderExpansion": null,
+        "topPasteExpansion": null,
+        "bottomPasteExpansion": null,
+        "locked": false,
+        "zIndex": 22,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "150060RS75000",
+    "pinRoles": [
+      "K",
+      "A"
+    ],
+    "modelPins": [
+      2,
+      1
+    ]
+  },
+  {
+    "code": "C179868",
+    "kind": "mosfet",
+    "value": 0,
+    "mpn": "CSD13381F4",
+    "sample": "Q1",
+    "footprint": "PicoStar-3",
+    "parameters": "1个N沟道 耐压:12V 电流:2.1A",
+    "datasheet": "https://www.ti.com/cn/lit/ds/symlink/csd13381f4.pdf",
+    "anchors": [
+      [
+        1,
+        -10,
+        0,
+        0
+      ],
+      [
+        2,
+        10,
+        -20,
+        90
+      ],
+      [
+        3,
+        10,
+        20,
+        270
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -6.893,
+        "centerY": -12.788,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 5.91,
+          "height": 9.843,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.008,
+        "padOffsetY": -0.002,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 1.9689999999999999,
+        "bottomSolderExpansion": 1.9689999999999999,
+        "topPasteExpansion": 0,
+        "bottomPasteExpansion": 0,
+        "locked": false,
+        "zIndex": 8,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 6.887,
+        "centerY": -12.788,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 5.91,
+          "height": 9.843,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.008,
+        "padOffsetY": -0.002,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 1.9689999999999999,
+        "bottomSolderExpansion": 1.9689999999999999,
+        "topPasteExpansion": 0,
+        "bottomPasteExpansion": 0,
+        "locked": false,
+        "zIndex": 9,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "3",
+        "centerX": 0.007,
+        "centerY": 12.792,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 19.685,
+          "height": 9.843,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.003,
+        "padOffsetY": 0.008,
+        "relativeAngle": 0,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 1.9689999999999999,
+        "bottomSolderExpansion": 1.9689999999999999,
+        "topPasteExpansion": 0,
+        "bottomPasteExpansion": 0,
+        "locked": false,
+        "zIndex": 7,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "CSD13381F4",
+    "pinRoles": [
+      "G",
+      "S",
+      "D"
+    ],
+    "modelPins": [
+      3,
+      1,
+      2
+    ]
+  },
+  {
+    "code": "C21190",
+    "kind": "resistor",
+    "value": 1000,
+    "mpn": "0603WAF1001T5E",
+    "sample": "R5",
+    "footprint": "0603",
+    "parameters": "1kΩ ±1% 100mW 厚膜电阻",
+    "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1001T5E/21904.html",
+    "anchors": [
+      [
+        1,
+        -20,
+        0,
+        0
+      ],
+      [
+        2,
+        20,
+        0,
+        180
+      ]
+    ],
+    "pads": [
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "1",
+        "centerX": -29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": 0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 8,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      },
+      {
+        "groupId": 0,
+        "netName": "",
+        "layerId": 1,
+        "num": "2",
+        "centerX": 29.66,
+        "centerY": 0,
+        "padAngle": 0,
+        "hole": null,
+        "defaultPad": {
+          "padType": "RECT",
+          "width": 31.751,
+          "height": 34.016,
+          "radius": 0
+        },
+        "specialPad": [],
+        "padOffsetX": -0.005,
+        "padOffsetY": 0,
+        "relativeAngle": 90,
+        "plated": true,
+        "padType": "NORMAL",
+        "topSolderExpansion": 2,
+        "bottomSolderExpansion": 2,
+        "topPasteExpansion": -3937.0080000000003,
+        "bottomPasteExpansion": -3937.0080000000003,
+        "locked": false,
+        "zIndex": 7,
+        "connectMode": null,
+        "spokeSpace": null,
+        "spokeWidth": null,
+        "spokeAngle": null,
+        "padLen": 0
+      }
+    ],
+    "search": "0603WAF1001T5E"
   }
 ]
