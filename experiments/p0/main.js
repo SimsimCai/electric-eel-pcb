@@ -249,7 +249,7 @@ async function live() {
         if (!result.pass && result.type==="measurements") {
           const candidates=searchParts([{kind:"resistor"},{kind:"capacitor"}])
             .flatMap(group=>group.candidates).filter(p=>discovered.has(p.code))
-          result.estimatedOptions=passiveChoices(design,candidates)
+          result.estimatedOptions=passiveChoices(design,candidates,result.readings)
         }
         if (design.catalog && !design.testbench.circuitType && !result.pass) {
           result.tuning = result.outputs.flatMap((o,i) => {

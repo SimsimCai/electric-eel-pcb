@@ -54,26 +54,43 @@ export function measurementBench(design, models) {
       if (!Number.isFinite(value)) throw Error("仿真未返回有效的 "+check.kind+"："+check.net)
       return {...check,value,pass:(check.min===undefined || value>=check.min) && (check.max===undefined || value<=check.max)}
     })
-    return {type:"measurements",readings,pass:readings.every(r=>r.pass)}
+    const op=runs[unique.indexOf(".op")]
+    const ledBias=op && design.parts.filter(p=>p.kind==="led").map(p=>{
+      const [anode,cathode]=p.modelPins.map(i=>p.pins[i-1])
+      const volts=n=>n==="0" ? 0 : op.data.find(col=>col.name.toLowerCase()==="v("+n+")")?.values[0]
+      const forwardV=volts(anode)-volts(cathode)
+      if (!Number.isFinite(forwardV)) throw Error("缺少 LED 工作点："+p.ref)
+      return {ref:p.ref,anode,cathode,forwardV}
+    })
+    return {type:"measurements",readings,...(ledBias?.length ? {ledBias} : {}),pass:readings.every(r=>r.pass)}
   }
   return {decks,measure}
 }
 
 // Two-node nodal admittance estimate for small passive networks. The submitted
 // pin graph decides which branch a part belongs to. ngspice still decides pass.
-export function passiveChoices(design, candidates) {
+export function passiveChoices(design, candidates, readings) {
   const {source,loads,checks} = design.testbench.contract
-  const nodes = [...new Set(checks.map(c=>c.net))]
-  const parts = design.parts.filter(p=>p.kind!=="pinheader")
-  if (nodes.length!==1 || nodes[0]===source.net || parts.length!==2 ||
-      parts.some(p=>!["resistor","capacitor"].includes(p.kind) ||
-        p.pins.some(n=>!["0",source.net,nodes[0]].includes(n))) ||
-      loads.some(l=>l.net!==nodes[0])) return []
+  const results=[]
+  for (const net of new Set(readings.filter(r=>!r.pass).map(r=>r.net))) {
+    const parts=design.parts.filter(p=>p.kind!=="pinheader" && p.pins.includes(net))
+    if (net===source.net || parts.length<1 || parts.length>3 || parts.some(p=>
+      !["resistor","capacitor"].includes(p.kind) || p.pins.some(n=>!["0",source.net,net].includes(n)))) continue
+    const options=twoNodeChoices(parts,source,loads.filter(l=>l.net===net),checks.filter(c=>c.net===net),candidates)
+    if (options.length) results.push({net,options})
+  }
+  return results
+}
+
+function twoNodeChoices(parts,source,loads,checks,candidates) {
   const loadG = loads.reduce((s,l)=>s+1/l.ohms,0)
-  const options = parts.map(p=>candidates.filter(c=>c.kind===p.kind))
+  let combinations=[[]]
+  for (const part of parts) {
+    const options=candidates.filter(c=>c.kind===part.kind)
+    combinations=combinations.flatMap(combo=>options.map(p=>[...combo,p]))
+  }
   const choices = []
-  for (const first of options[0]) for (const second of options[1]) {
-    const pair=[first,second]
+  for (const pair of combinations) {
     const values=checks.map(c=>{
       // A is the input shunt, B the output shunt and X the coupling branch.
       const g=[0,loadG,0], b=[0,0,0]
@@ -95,5 +112,6 @@ export function passiveChoices(design, candidates) {
       choices.push({parts:parts.map((p,i)=>({ref:p.ref,code:pair[i].code,value:pair[i].value})),predicted:values})
     }
   }
-  return choices.slice(0,3)
+  const changes=c=>c.parts.filter((p,i)=>p.code!==parts[i].code).length
+  return choices.filter(c=>changes(c)>0).sort((a,b)=>changes(a)-changes(b)).slice(0,3)
 }
