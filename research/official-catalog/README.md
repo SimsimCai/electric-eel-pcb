@@ -23,7 +23,7 @@
 sdk="${ANDROID_HOME}"
 compiler="/Applications/Android Studio.app/Contents/plugins/Kotlin/kotlinc"
 work=$(mktemp -d)
-"$compiler/bin/kotlinc" -language-version 2.2 -classpath "$sdk/platforms/android-36/android.jar" experiments/p0/OfficialCatalogProbe.kt -d "$work/probe.jar"
+"$compiler/bin/kotlinc" -language-version 2.2 -classpath "$sdk/platforms/android-36/android.jar" experiments/android/src/online/java/lab/rcprobe/LcscCatalog.kt experiments/p0/OfficialCatalogProbe.kt -d "$work/probe.jar"
 "$sdk/build-tools/36.1.0/d8" --min-api 26 --lib "$sdk/platforms/android-36/android.jar" --classpath "$compiler/lib/kotlin-stdlib.jar" --output "$work/client.jar" "$work/probe.jar"
 pkg=lab.rcprobe.online
 app_path=$(adb -s emulator-5554 shell pm path "$pkg" | sed 's/^package://;s/\r$//')
