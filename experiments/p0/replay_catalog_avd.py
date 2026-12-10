@@ -72,6 +72,8 @@ with ZipFile(args.live) as live:
         assert actual["spice"] == original["spice"] and actual["board"] == original["board"]
         active = actual["spice"].get("type")
         analyses = (["op-0.cir","op-1.cir"] if active in ("mosfet","switch_led") else ["op-0.cir"]) if active else ["dc.cir","ac.cir"]
+        if active=="measurements":
+            analyses=[n.split("/")[1] for n in live.namelist() if n.startswith(rev+"/op-") and n.endswith(".cir")]
         files = ["design.json", "physical.json", "checks.json", *analyses]
         if rev+"/tolerance.json" in live.namelist():
             files.append("tolerance.json")
