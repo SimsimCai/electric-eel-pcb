@@ -1,0 +1,91 @@
+[
+  {
+    "name": "red-1k",
+    "points": 1,
+    "dc": [
+      {
+        "name": "v(a)",
+        "type": "voltage",
+        "values": [
+          1.8481253109449183
+        ]
+      },
+      {
+        "name": "i(vsup)",
+        "type": "current",
+        "values": [
+          -0.003151874689055082
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  {
+    "name": "red-1k1",
+    "points": 1,
+    "dc": [
+      {
+        "name": "v(a)",
+        "type": "voltage",
+        "values": [
+          1.8423769965470347
+        ]
+      },
+      {
+        "name": "i(vsup)",
+        "type": "current",
+        "values": [
+          -0.0028705663667754227
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  {
+    "name": "red-reversed",
+    "points": 1,
+    "dc": [
+      {
+        "name": "v(a)",
+        "type": "voltage",
+        "values": [
+          4.999999994999967
+        ]
+      },
+      {
+        "name": "i(vsup)",
+        "type": "current",
+        "values": [
+          -5.0000333734478986e-12
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  {
+    "name": "off",
+    "points": 1,
+    "dc": [],
+    "diagnostics": [
+      "Error on line 63 or its substitute:",
+      "  d.xq.dbd 0 d xq.dbd   7.142857142857142e-02    ",
+      "could not find a valid modelname",
+      "    Simulation interrupted due to error!",
+      "",
+      "Error: circuit not parsed."
+    ]
+  },
+  {
+    "name": "on",
+    "points": 1,
+    "dc": [],
+    "diagnostics": [
+      "Error on line 63 or its substitute:",
+      "  d.xq.dbd 0 d xq.dbd   7.142857142857142e-02    ",
+      "could not find a valid modelname",
+      "    Simulation interrupted due to error!",
+      "",
+      "Error: circuit not parsed."
+    ]
+  }
+]

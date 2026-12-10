@@ -1,0 +1,26 @@
+[
+  {
+    "name": "succeeded",
+    "count": 8,
+    "accepted": true,
+    "placements": 8
+  },
+  {
+    "name": "failed-turn-1",
+    "count": 8,
+    "accepted": false,
+    "reason": "悬空网络 out1 只接到 J1.3。同一节点用完全相同的名字连接，直接改引脚网络名即可，无需增加器件。输出目标：out1, out2"
+  },
+  {
+    "name": "failed-turn-2",
+    "count": 8,
+    "accepted": false,
+    "reason": "接口上缺少 out1。若分支节点使用了别名，把接口和分支各引脚统一改为冻结的目标名称：out1, out2"
+  },
+  {
+    "name": "failed-turn-3",
+    "count": 10,
+    "accepted": false,
+    "reason": "单板最多 8 个实物器件，含接口"
+  }
+]

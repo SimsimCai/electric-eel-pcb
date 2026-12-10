@@ -1,0 +1,106 @@
+{
+  "source": "https://appassets.androidplatform.net/assets/index.html?replay",
+  "userAgent": "Mozilla/5.0 (Linux; Android 17; sdk_gphone64_arm64 Build/CE2A.260420.051.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.7632.218 Mobile Safari/537.36",
+  "results": [
+    {
+      "name": "led-ok",
+      "points": 1,
+      "data": [
+        {
+          "name": "v(a)",
+          "type": "voltage",
+          "values": [
+            1.8481253109449183
+          ]
+        },
+        {
+          "name": "i(vsup)",
+          "type": "current",
+          "values": [
+            -0.003151874689055082
+          ]
+        }
+      ]
+    },
+    {
+      "name": "led-reversed",
+      "points": 1,
+      "data": [
+        {
+          "name": "v(a)",
+          "type": "voltage",
+          "values": [
+            4.999999994999967
+          ]
+        },
+        {
+          "name": "i(vsup)",
+          "type": "current",
+          "values": [
+            -5.0000333734478986e-12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "switch-off",
+      "points": 1,
+      "data": [
+        {
+          "name": "v(d)",
+          "type": "voltage",
+          "values": [
+            4.999999199169382
+          ]
+        },
+        {
+          "name": "i(vsup)",
+          "type": "current",
+          "values": [
+            -8.008306179654867e-10
+          ]
+        }
+      ]
+    },
+    {
+      "name": "switch-on",
+      "points": 1,
+      "data": [
+        {
+          "name": "v(d)",
+          "type": "voltage",
+          "values": [
+            0.0007229693771872002
+          ]
+        },
+        {
+          "name": "i(vsup)",
+          "type": "current",
+          "values": [
+            -0.004999277030622813
+          ]
+        }
+      ]
+    },
+    {
+      "name": "switch-reversed",
+      "points": 1,
+      "data": [
+        {
+          "name": "v(d)",
+          "type": "voltage",
+          "values": [
+            0.5462799594722747
+          ]
+        },
+        {
+          "name": "i(vsup)",
+          "type": "current",
+          "values": [
+            -0.004453720040527726
+          ]
+        }
+      ]
+    }
+  ]
+}

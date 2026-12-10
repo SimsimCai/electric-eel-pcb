@@ -1,0 +1,65 @@
+[
+  {
+    "name": "off",
+    "points": 1,
+    "dc": [
+      {
+        "name": "v(d)",
+        "type": "voltage",
+        "values": [
+          4.999999199169382
+        ]
+      },
+      {
+        "name": "i(vsup)",
+        "type": "current",
+        "values": [
+          -8.008306179654867e-10
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  {
+    "name": "on",
+    "points": 1,
+    "dc": [
+      {
+        "name": "v(d)",
+        "type": "voltage",
+        "values": [
+          0.0007229693771872002
+        ]
+      },
+      {
+        "name": "i(vsup)",
+        "type": "current",
+        "values": [
+          -0.004999277030622813
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  {
+    "name": "swap-off",
+    "points": 1,
+    "dc": [
+      {
+        "name": "v(d)",
+        "type": "voltage",
+        "values": [
+          0.5462799594722747
+        ]
+      },
+      {
+        "name": "i(vsup)",
+        "type": "current",
+        "values": [
+          -0.004453720040527726
+        ]
+      }
+    ],
+    "diagnostics": []
+  }
+]
