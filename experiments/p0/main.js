@@ -53,20 +53,20 @@ async function simulate(design, dir, targetHz = 100) {
   function readings(dc,ac) {
     const freq = ac.data.find(col => col.type === "frequency").values.map(f => f.real ?? f)
     return goals.map(({net,volts,hz}) => {
-    const out = run => run.data.find(col => ["v("+net+")",net].includes(col.name.toLowerCase())).values
-    const zero = out(dc)[0], full = out(dc).at(-1)
-    let cutoff = null
-    if (hz) {
-      const mag = out(ac).map(p => Math.hypot(p.real, p.img))
-      const target = mag[0]/Math.sqrt(2)
-      const hi = mag.findIndex(g => g <= target), lo = hi-1
-      if (hi>0) {
-        const ratio = Math.log(target/mag[lo])/Math.log(mag[hi]/mag[lo])
-        cutoff = freq[lo]*(freq[hi]/freq[lo])**ratio
+      const out = run => run.data.find(col => ["v("+net+")",net].includes(col.name.toLowerCase())).values
+      const zero = out(dc)[0], full = out(dc).at(-1)
+      let cutoff = null
+      if (hz) {
+        const mag = out(ac).map(p => Math.hypot(p.real, p.img))
+        const target = mag[0]/Math.sqrt(2)
+        const hi = mag.findIndex(g => g <= target), lo = hi-1
+        if (hi>0) {
+          const ratio = Math.log(target/mag[lo])/Math.log(mag[hi]/mag[lo])
+          cutoff = freq[lo]*(freq[hi]/freq[lo])**ratio
+        }
       }
-    }
-    return {net,zero,full,cutoff,pass:Math.abs(zero)<=0.001 && Math.abs(full-volts)<=volts*0.05 &&
-      (!hz || (Number.isFinite(cutoff) && Math.abs(cutoff-hz)<=hz*0.1))}
+      return {net,zero,full,cutoff,pass:Math.abs(zero)<=0.001 && Math.abs(full-volts)<=volts*0.05 &&
+        (!hz || (Number.isFinite(cutoff) && Math.abs(cutoff-hz)<=hz*0.1))}
     })
   }
   const outputs = readings(dc,ac)
@@ -252,14 +252,15 @@ async function live() {
             const choices = searchParts([{kind:"capacitor"}])[0].candidates.filter(p=>discovered.has(p.code))
               .sort((a,b)=>Math.abs(a.value-estimate)-Math.abs(b.value-estimate)).slice(0,2)
             return [{net:o.net,ref:cap.ref,currentNf:cap.value*1e9,estimatedNf:estimate*1e9,
-              choices:choices.map(p=>({code:p.code,nF:p.value*1e9}))}]
+              choices:choices.map(p=>({code:p.code,nF:p.value*1e9,parameters:p.parameters}))}]
           })
         }
         if (plan) result.canExport = design.catalog || (args.upperOhm === 10000 && args.lowerOhm === 15000 && args.capNf === 270)
         report.simulations.push({arguments: args, ...result})
       } else if (name === "route_and_export" || name === "preview_board") {
         const exporting = name === "route_and_export"
-        if (!report.spice || (exporting && !report.spice.pass) || args.revision !== report.revision) throw Error("Unverified design revision")
+        if (!report.spice || args.revision !== report.revision) throw Error("Unverified design revision")
+        if (exporting && !report.spice.pass) throw Error("仿真指标未通过，已阻止导出")
         report.board = await route(design, report.revision, exporting)
         if (report.board.errors || !report.board.brokenErrors) throw Error("板级检查失败，请查看 checks.json")
         result = {revision: report.revision, ...report.board}
