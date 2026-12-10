@@ -32,6 +32,7 @@ import javax.net.ssl.HttpsURLConnection
 class BoardTools(
     private val firstCap330: Boolean,
     private val catalogKey: String,
+    private val maxParts: Int,
     private val invokeLocal: suspend (String, JSONObject) -> JSONObject
 ) : ToolSet {
     var last = JSONObject()
@@ -47,6 +48,8 @@ class BoardTools(
     private var targets = JSONArray()
     private var circuitType = "rc"
     val usesMeasurements get() = circuitType=="measurements"
+    var groupedOutputs = false
+        private set
     private val foundKinds = mutableSetOf<String>()
     private val resistanceOhms = mutableMapOf<String,Double>()
     private val catalogParts = mutableMapOf<String,JSONObject>()
@@ -70,6 +73,7 @@ class BoardTools(
             .put("circuitType",circuitType).put("targetMa",targetMa)
         if (circuitType=="measurements") plan.put("contract",JSONObject(contractJson).put("requiredParts",JSONArray(requiredPartsJson)))
         val frozen = invokeLocal("plan_design", plan)
+        groupedOutputs = (frozen.optJSONObject("contract")?.optJSONArray("loads")?.length() ?: 0)>1
         this.circuitType = circuitType
         lockedCap = lockedCapNf
         return frozen.toString()
@@ -135,11 +139,41 @@ class BoardTools(
 
     @Tool
     @LLMDescription("Submit the design and run ngspice. partsJson is an array of objects {ref,code,pins}; use only C codes returned by search, with pins as net names in physical pin order from 1 upwards. Use 'in' for the single signal source, '0' for ground. All external nets need connector pins.")
-    suspend fun simulate_design(partsJson: String): String {
+    suspend fun simulate_design(partsJson: String): String = submitDesign { JSONArray(partsJson) }
+
+    @Tool
+    @LLMDescription("Design and simulate multiple outputs. branchesJson is an array of {outputs:[net names],parts:[{code,pins:[physical pin nets]}]}. For each output make ONE copy of the parts you choose for its function. Use @out in pins for that output, in and 0 for shared supply and ground. Give different functions their own groups. Include each output's connector and required real parts. No refs needed. Check sum of outputs.length times parts.length before submitting. Send all groups on a repair. No prewired circuit is provided.")
+    suspend fun simulate_branches(branchesJson: String): String = submitDesign {
+        val groups=JSONArray(branchesJson).objects()
+        val counts=groups.map { g -> g.getJSONArray("outputs").length().toLong()*g.getJSONArray("parts").length() }
+        require(counts.sum() in 1..maxParts.toLong()) { "Each group consumes ${counts.joinToString("+")} parts, total ${counts.sum()} exceeds budget 1..$maxParts. Preserve mandatory parts when revising." }
+        val refs=mutableMapOf<String,Int>()
+        val prefixes=mapOf("resistor" to "R","capacitor" to "C","led" to "D","mosfet" to "Q","pinheader" to "J")
+        val parts=JSONArray()
+        for (group in groups) {
+            val outputs=group.getJSONArray("outputs")
+            for (i in 0 until outputs.length()) for (p in group.getJSONArray("parts").objects()) {
+                val code=p.getString("code")
+                val item=requireNotNull(catalogParts[code]) { "Search and select an eligible catalog code: $code" }
+                val prefix=prefixes.getValue(item.getString("kind"))
+                val seq=(refs[prefix] ?: 0)+1
+                refs[prefix]=seq
+                val pins=p.getJSONArray("pins")
+                val expanded=JSONArray((0 until pins.length()).map { j ->
+                    val net=pins.getString(j)
+                    if (net=="@out") outputs.getString(i) else net
+                })
+                parts.put(JSONObject().put("ref",prefix+seq).put("code",code).put("pins",expanded))
+            }
+        }
+        parts
+    }
+
+    private suspend fun submitDesign(expand: ()->JSONArray): String {
         check(attempts < 3) { "Two repairs exhausted" }
         attempts++
-        val submitted=JSONArray(partsJson)
         last = JSONObject()
+        val submitted=expand()
         last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
         if (last.getBoolean("pass")) return last.toString()
         if (circuitType=="measurements") {
@@ -222,9 +256,9 @@ internal suspend fun runBoardAgent(
     val params = if (deepSeek) DeepSeekParams(temperature = 0.0, additionalProperties = mapOf(
         "thinking" to buildJsonObject { put("type", "disabled") }
     )) else LLMParams()
-    val board = BoardTools(firstCap330,catalogKey,invokeLocal)
+    val board = BoardTools(firstCap330,catalogKey,maxParts,invokeLocal)
     val tools = board.asTools()
-    val apply = tools.single { it.descriptor.name == if(chatContext==null) "apply_and_simulate" else "simulate_design" }.descriptor
+    var apply = tools.single { it.descriptor.name == if(chatContext==null) "apply_and_simulate" else "simulate_design" }.descriptor
     val export = tools.single { it.descriptor.name == "route_and_export" }.descriptor
     val plan = tools.single { it.descriptor.name == "plan_design" }.descriptor
     val search = tools.single { it.descriptor.name == "search_parts" }.descriptor
@@ -293,6 +327,7 @@ internal suspend fun runBoardAgent(
                         "plan_design" -> "outputsJson"
                         "search_parts" -> "queriesJson"
                         "simulate_design" -> "partsJson"
+                        "simulate_branches" -> "branchesJson"
                         else -> null
                     }
                     val rawArgs=JSONObject(call.args)
@@ -326,8 +361,9 @@ internal suspend fun runBoardAgent(
                         continue
                     }
                     if (expected == search) {
+                        if (board.groupedOutputs) apply=tools.single { it.descriptor.name=="simulate_branches" }.descriptor
                         expected = if (board.hasSearchResults) apply else search
-                        if (expected==apply && board.usesMeasurements) {
+                        if (expected==apply && board.usesMeasurements && !board.groupedOutputs) {
                             llm.writeSession { this.tools = emptyList() }
                             val proposal=sendToolResults(results)
                             receipt.put("candidateProposal",proposal.textContent("\n"))
