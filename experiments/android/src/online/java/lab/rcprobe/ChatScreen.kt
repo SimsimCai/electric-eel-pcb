@@ -183,7 +183,24 @@ internal class ChatScreen(
         result.addView(label("第 ${n} 轮  ·  " + t.getString("model"),12f,dim).apply { pad(0,0,0,7) })
         result.addView(label(eelReply(state),17f,ink,true))
         val outputs = measured?.optJSONArray("outputs")
-        if (measured != null && measured.has("type")) {
+        val contract = t.optJSONObject("plan")?.optJSONObject("contract")
+        if (contract!=null) {
+            val source = contract.getJSONObject("source")
+            val loads = contract.getJSONArray("loads").objects().joinToString { it.getString("net")+" "+it.getDouble("ohms")+" Ω" }
+            result.addView(label("锁定条件　"+source.getDouble("dcV")+" V · "+source.getDouble("resistanceOhm")+" Ω　负载 "+loads,13f,dim))
+            for ((i,c) in contract.getJSONArray("checks").objects().withIndex()) {
+                val metric = if (c.getString("kind")=="dc_voltage") "直流电压 (V)" else c.getDouble("hz").toString()+" Hz 增益"
+                val bounds = listOfNotNull(if (c.has("min")) "≥ "+c.getDouble("min") else null,
+                    if (c.has("max")) "≤ "+c.getDouble("max") else null).joinToString("，")
+                val values = t.optJSONArray("simulations")?.objects()?.mapNotNull { sim ->
+                    sim.optJSONArray("readings")?.optJSONObject(i)?.let { reading ->
+                        String.format(Locale.ROOT,"%.5g",reading.getDouble("value"))+if (reading.getBoolean("pass")) " ✓" else " ×"
+                    }
+                }.orEmpty()
+                result.addView(label(c.getString("net")+" · "+metric+" "+bounds+
+                    (if (values.isEmpty()) "" else "\n"+values.joinToString(" → ")),15f).apply { pad(0,6,0,2) })
+            }
+        } else if (measured != null && measured.has("type")) {
             val reading = if (measured.getString("type")=="led") {
                 val powers = measured.getJSONArray("powers").objects().joinToString("  ") {
                     String.format(Locale.ROOT,"%s %.2f mW",it.getString("ref"),it.getDouble("mW"))

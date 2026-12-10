@@ -6,6 +6,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Toast
 import kotlinx.coroutines.*
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.ArrayDeque
@@ -128,7 +129,18 @@ class LiveActivity : ProbeActivity() {
                                 else -> "正在选择器件…"
                             })
                         }
-                        local(name,args)
+                        val answer = local(name,args)
+                        withContext(ui) {
+                            if (name=="plan_design" && answer.has("contract")) {
+                                turn.put("plan",answer)
+                                progress("已锁定验收指标，正在选料…")
+                            } else if (name=="simulate_design" && answer.has("readings")) {
+                                val attempts = turn.optJSONArray("simulations") ?: JSONArray().also { turn.put("simulations",it) }
+                                attempts.put(JSONObject(answer.toString()).put("arguments",args))
+                                progress(if (answer.getBoolean("pass")) "本机仿真达标，准备布线…" else "已将未达标读数交给模型改板…")
+                            }
+                        }
+                        answer
                     }
                 } }
                 receipt.put("revision",rev)
