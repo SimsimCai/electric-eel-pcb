@@ -70,12 +70,18 @@ with ZipFile(args.live) as live:
         actual = json.loads(replay.read("report.json"))
         assert actual["mode"] == "offline-replay" and actual["revision"] == rev
         assert actual["spice"] == original["spice"] and actual["board"] == original["board"]
-        files = ["design.json", "dc.cir", "ac.cir", "physical.json", "checks.json"]
+        active = actual["spice"].get("type")
+        analyses = (["op-0.cir","op-1.cir"] if active=="mosfet" else ["op-0.cir"]) if active else ["dc.cir","ac.cir"]
+        files = ["design.json", "physical.json", "checks.json", *analyses]
         for name in files:
             assert live.read(rev+"/"+name) == replay.read(rev+"/"+name), name
-        waves = ["dc.json", "ac.json"]
+        waves = ["op.json"] if active else ["dc.json", "ac.json"]
         for name in waves:
-            assert json.loads(live.read(rev+"/"+name))["data"] == json.loads(replay.read(rev+"/"+name))["data"], name
+            left,right = (json.loads(z.read(rev+"/"+name)) for z in [live,replay])
+            if active:
+                assert [r["data"] for r in left] == [r["data"] for r in right], name
+            else:
+                assert left["data"] == right["data"], name
         native = rev+"/RC-P0.eprj3.zip"
         with ZipFile(io.BytesIO(live.read(native))) as a, ZipFile(io.BytesIO(replay.read(native))) as b:
             assert set(a.namelist()) == set(b.namelist())

@@ -16,6 +16,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--serial", default="emulator-5554")
 parser.add_argument("--catalog", action="store_true", help="Design and verify two independent outputs from the component library")
+parser.add_argument("--active", choices=["led","mosfet"])
 args = parser.parse_args()
 out = args.output
 out.mkdir(parents=True, exist_ok=False)
@@ -65,12 +66,15 @@ def send(wish):
     tap("发送需求")
 
 
-def wait_turn(number):
+def wait_turn(number, wish):
     for _ in range(260):
         chats = json.loads(private("files/chats.json"))
-        chat = chats[-1]
-        if len(chat["turns"]) >= number and chat["turns"][number-1]["status"] not in ["RUNNING", "QUEUED"]:
+        for chat in reversed(chats):
+            if chat["id"] in previous_chats or len(chat["turns"]) < number:
+                continue
             t = chat["turns"][number-1]
+            if t["wish"] != wish or t["status"] in ["RUNNING", "QUEUED"]:
+                continue
             print(number, t["status"], t.get("message"), t.get("revision"), flush=True)
             return chat, t
         time.sleep(1)
@@ -102,10 +106,15 @@ try:
             data=json.dumps({"provider":"deepseek", "key":key}).encode())
     launch()
     find("鳗！What can I do！")
+    exists = subprocess.run(adb + ["shell","run-as",package,"test","-f","files/chats.json"]).returncode == 0
+    previous_chats = {c["id"] for c in json.loads(private("files/chats.json"))} if exists else set()
     screenshot("home")
-    if args.catalog:
-        send("Scale a common 0-5 V signal to two separate 0-3 V low-pass outputs with cutoff frequencies of 100 Hz and 80 Hz respectively")
-        _, t = wait_turn(1)
+    if args.catalog or args.active:
+        wishes = {"led":"Design a 5 V red LED indicator with about 3 mA of forward current",
+                  "mosfet":"Use a 3.3 V GPIO to switch a 5 V 1k ohm resistive load with an N-channel MOSFET"}
+        wish = wishes.get(args.active,"Scale a common 0-5 V signal to two separate 0-3 V low-pass outputs with cutoff frequencies of 100 Hz and 80 Hz respectively")
+        send(wish)
+        _, t = wait_turn(1,wish)
         summary = evidence(t,1)
         (out/"results.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
         assert t["status"]=="EXPORTED", t.get("message")
@@ -114,9 +123,20 @@ try:
             design=json.loads(z.read(t["revision"]+"/design.json"))
             assert design["catalog"] and len(design["parts"])<=8
             assert any(p["code"] not in ("C49257","C25804","C22809","C3872443") for p in design["parts"])
-            assert sorted(o["hz"] for o in design["testbench"]["outputs"])==[80,100]
-            assert all(o["volts"]==3 for o in design["testbench"]["outputs"])
-            assert len(report["spice"]["outputs"])==2 and all(o["pass"] for o in report["spice"]["outputs"])
+            if args.active:
+                m=report["spice"]
+                device, = [p for p in design["parts"] if p["kind"]==args.active]
+                assert m["type"]==args.active and m["pass"] and design["testbench"]["circuitType"]==args.active
+                assert any(hit["code"]==device["code"] and hit["mpn"]==device["mpn"] for search in report["searches"]
+                           for q in search["queries"] for hit in q.get("online",{}).get("hits",[]))
+                if args.active=="led":
+                    assert 2.7<=m["currentMa"]<=3.3 and m["forwardV"]>0 and all(p["mW"]<=100 for p in m["powers"])
+                else:
+                    assert 0<=m["dropV"]<=0.1 and 4.9<=m["onMa"]<=5.1 and m["leakA"]<=1e-6
+            else:
+                assert sorted(o["hz"] for o in design["testbench"]["outputs"])==[80,100]
+                assert all(o["volts"]==3 for o in design["testbench"]["outputs"])
+                assert len(report["spice"]["outputs"])==2 and all(o["pass"] for o in report["spice"]["outputs"])
             assert report["searches"] and "search_parts" in summary["tools"]
             for name in ["RC-P0.eprj3.zip","RC-P0-gerber.zip"]:
                 (out/name).write_bytes(z.read(t["revision"]+"/"+name))
@@ -124,22 +144,25 @@ try:
         raise SystemExit(0)
     tap("试试 100 Hz 低通  ↗")
     tap("发送需求")
-    send("Keep the same target and lock C1 to 330 nF")
-    _, first = wait_turn(1)
+    locked = "Keep the same target and lock C1 to 330 nF"
+    send(locked)
+    _, first = wait_turn(1,"把 0–5 V 信号缩到约 0–3 V，低通截止约 100 Hz")
     assert first["status"] == "EXPORTED" and first["preview"]["segments"]
-    _, second = wait_turn(2)
+    _, second = wait_turn(2,locked)
     parts = second["simulations"][-1]["arguments"]["parts"]
     assert second["status"] == "HELD" and any(p["ref"]=="C1" and p["code"]=="C597414" for p in parts)
     assert not second["simulations"][-1]["pass"] and second["preview"]["segments"]
-    send("Change C1 back to 270 nF and move R1 right by 2 mm")
-    chat, third = wait_turn(3)
+    moved = "Change C1 back to 270 nF and move R1 right by 2 mm"
+    send(moved)
+    chat, third = wait_turn(3,moved)
     assert third["status"] == "EXPORTED" and third["plan"]["r1Xmm"] == 2
     assert len({t["revision"] for t in [first,second,third]}) == 3
     assert third["preview"]["segments"] != first["preview"]["segments"]
     find("鳗！仿真与板级检查通过")
     screenshot("board")
-    send("Design an LED driver instead")
-    _, fourth = wait_turn(4)
+    unsupported = "Design a Wi-Fi router instead"
+    send(unsupported)
+    _, fourth = wait_turn(4,unsupported)
     assert fourth["status"] == "HELD" and not fourth["simulations"]
     rounds = [evidence(t, n) for n,t in enumerate([first,second,third,fourth], 1)]
     tap("历史会话")
