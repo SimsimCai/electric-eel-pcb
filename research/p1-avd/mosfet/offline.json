@@ -1,0 +1,58 @@
+{
+  "sourceRevision": "53aed1ae9b7c5546d8ec22403e36caa13193d2130acc8920ee527a6863ae7c32",
+  "mode": "offline-replay",
+  "network": {
+    "airplaneMode": "1",
+    "wifi": "0",
+    "route": "RTNETLINK answers: Network is unreachable"
+  },
+  "identicalArtifacts": [
+    "design.json",
+    "physical.json",
+    "checks.json",
+    "op-0.cir",
+    "op-1.cir"
+  ],
+  "identicalWaveSamples": [
+    "op.json"
+  ],
+  "identicalNativeContents": true,
+  "identicalCamExceptCreationDates": [
+    "F_Cu.gbr",
+    "F_SilkScreen.gbr",
+    "F_Mask.gbr",
+    "F_Paste.gbr",
+    "B_Cu.gbr",
+    "B_SilkScreen.gbr",
+    "B_Mask.gbr",
+    "B_Paste.gbr",
+    "Edge_Cuts.gbr",
+    "drill-L1-L2.drl"
+  ],
+  "spice": {
+    "type": "mosfet",
+    "dropV": 0.0007229693771872,
+    "onMa": 4.999277030622813,
+    "leakA": 8.008307457174624e-10,
+    "offSupplyA": 8.008307454676622e-10,
+    "gpioInjectedA": 5.679510473252189e-12,
+    "pass": true
+  },
+  "board": {
+    "errors": 0,
+    "brokenErrors": 2,
+    "removedTrace": "source_trace_3_0",
+    "layers": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ]
+  }
+}

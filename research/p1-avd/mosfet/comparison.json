@@ -1,0 +1,83 @@
+{
+  "revision": "53aed1ae9b7c5546d8ec22403e36caa13193d2130acc8920ee527a6863ae7c32",
+  "expected": [
+    [
+      "J1.1",
+      "R1.1"
+    ],
+    [
+      "J1.2",
+      "Q1.2"
+    ],
+    [
+      "J1.3",
+      "Q1.1"
+    ],
+    [
+      "Q1.3",
+      "R1.2"
+    ]
+  ],
+  "schematic": [
+    [
+      "J1.1",
+      "R1.1"
+    ],
+    [
+      "J1.2",
+      "Q1.2"
+    ],
+    [
+      "J1.3",
+      "Q1.1"
+    ],
+    [
+      "Q1.3",
+      "R1.2"
+    ]
+  ],
+  "pcb": [
+    [
+      "J1.1",
+      "R1.1"
+    ],
+    [
+      "J1.2",
+      "Q1.2"
+    ],
+    [
+      "J1.3",
+      "Q1.1"
+    ],
+    [
+      "Q1.3",
+      "R1.2"
+    ]
+  ],
+  "netlistsMatch": true,
+  "schemaPass": true,
+  "drcPass": true,
+  "parts": {
+    "Q1": [
+      "C179868",
+      "CSD13381F4",
+      "gge501",
+      "$1I502"
+    ],
+    "R1": [
+      "C21190",
+      "0603WAF1001T5E",
+      "gge101",
+      "$1I102"
+    ],
+    "J1": [
+      "C49257",
+      "2.54-1*3P针",
+      "gge301",
+      "$1I302"
+    ]
+  },
+  "partsMatch": true,
+  "schematicEditPersisted": true,
+  "cutDetected": true
+}
