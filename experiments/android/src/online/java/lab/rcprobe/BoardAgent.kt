@@ -23,6 +23,11 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.URL
+import java.net.URLEncoder
+import javax.net.ssl.HttpsURLConnection
 
 class BoardTools(
     private val firstCap330: Boolean,
@@ -39,34 +44,64 @@ class BoardTools(
     var reason = ""
         private set
     private var targets = JSONArray()
+    private var circuitType = "rc"
     private val foundKinds = mutableSetOf<String>()
     val hasSearchResults: Boolean
         get() = "resistor" in foundKinds && "pinheader" in foundKinds &&
-            (targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds)
+            (if (circuitType=="rc") targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds
+             else circuitType in foundKinds)
 
     @Tool
-    @LLMDescription("Freeze independent acceptance targets before selecting parts. outputsJson is a JSON array of {net,volts,hz}; hz=0 means DC only. lockedCapNf=0 selects automatically, otherwise locks C1. r1Xmm is horizontal offset from its default position (-4..4). For unsupported requests give a specific Chinese reason.")
-    suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String): String {
+    @LLMDescription("Freeze circuitType=rc, led, or mosfet. For RC send outputsJson=[{net,volts,hz}], lockedCapNf (0=free) and r1Xmm (-4..4). For red LED at 5 V send targetMa; for 3.3 V GPIO and 5 V/1k load use mosfet. Both active benches use outputsJson=[] and zero RC options. For unsupported requests give a specific Chinese reason.")
+    suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String,
+                            circuitType: String="rc", targetMa: Double=0.0): String {
         this.supported = supported
         this.reason = reason
         if (!supported) return reason
         targets = JSONArray(outputsJson)
         val plan = JSONObject().put("outputs", targets).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
+            .put("circuitType",circuitType).put("targetMa",targetMa)
         invokeLocal("plan_design", plan)
+        this.circuitType = circuitType
         lockedCap = lockedCapNf
         return plan.toString()
     }
 
     @Tool
-    @LLMDescription("Search the local JLC component library. queriesJson is an array of {kind, min?, max?, code?}; kind is resistor, capacitor or pinheader. Numerical limits use ohms or farads; omit limits to see available choices. Include the required connector category.")
+    @LLMDescription("Search components. queriesJson is an array of {kind,min?,max?,code?,keyword?}. Kinds: led, mosfet, resistor, capacitor, pinheader. Active components query the live public index. Omit keyword to look up the validated MPN, or give a search string. Include needed passives and connector. Use only eligible matches in designs. min/max are ohms or farads.")
     suspend fun search_parts(queriesJson: String): String {
-        val groups = invokeLocal("search_parts",JSONObject().put("queries",JSONArray(queriesJson))).getJSONArray("groups")
+        val queries = JSONArray(queriesJson)
+        for (q in queries.objects()) {
+            val term = q.optString("keyword").ifBlank { when(q.getString("kind")) {
+                "led" -> "150060RS75000"
+                "mosfet" -> "CSD13381F4"
+                else -> ""
+            } }
+            q.remove("online")
+            if (term.isEmpty()) continue
+            require(term.length<=80) { "器件关键词过长" }
+            val hits = withContext(Dispatchers.IO) {
+                val url = URL("https://jlcsearch.tscircuit.com/api/search?q="+URLEncoder.encode(term,"UTF-8")+"&limit=8")
+                val connection = url.openConnection() as HttpsURLConnection
+                connection.connectTimeout=12000
+                connection.readTimeout=12000
+                try {
+                    check(connection.responseCode==200) { "在线器件索引 HTTP "+connection.responseCode }
+                    val body=connection.inputStream.bufferedReader().use { it.readText() }
+                    JSONArray(JSONObject(body).getJSONArray("components").objects().map {
+                        JSONObject().put("code","C"+it.getLong("lcsc")).put("mpn",it.getString("mfr")).put("package",it.optString("package"))
+                    })
+                } finally { connection.disconnect() }
+            }
+            q.put("online",JSONObject().put("source","jlcsearch.tscircuit.com").put("keyword",term).put("hits",hits))
+        }
+        val groups = invokeLocal("search_parts",JSONObject().put("queries",queries)).getJSONArray("groups")
         return groups.objects().joinToString("\n") { group ->
             val kind = group.getString("kind")
             val parts = group.getJSONArray("candidates").objects()
             if (parts.isNotEmpty()) foundKinds.add(kind)
             kind + ": " + parts.joinToString(" | ") { part ->
-                "${part.getString("code")} ${part.getString("parameters")} ${part.getString("footprint")} pins=${part.getJSONArray("pins")}"
+                "${part.getString("code")} ${part.getString("mpn")} ${part.getString("parameters")} ${part.getString("footprint")} pins=${part.getJSONArray("pins")} roles=${part.optJSONArray("pinRoles") ?: ""}"
             }.ifEmpty { "no matches; omit numeric bounds to list this category" }
         }
     }
@@ -78,6 +113,7 @@ class BoardTools(
         attempts++
         last = invokeLocal("simulate_design",JSONObject().put("parts",JSONArray(partsJson)))
         if (last.getBoolean("pass")) return last.toString()
+        if (circuitType!="rc") return "Measured operating point failed: "+last+". Check the physical pin order and resistor value before submitting a repair."
         val feedback = last.getJSONArray("outputs").objects().zip(targets.objects()).joinToString("\n") { (actual, goal) ->
             val scale = if (goal.getDouble("hz") > 0 && !actual.isNull("cutoff"))
                 " To reach target, multiply this pole's Rth*C by " + actual.getDouble("cutoff")/goal.getDouble("hz") else ""
@@ -142,7 +178,12 @@ internal suspend fun runBoardAgent(
     """.trimMargin() + if (firstCap330) " Test condition: the first design must use 330 nF. After measurement either capacitor is available." else ""
     val systemPrompt = if (chatContext == null) instruction else """
         |You design small circuits by selecting real library components and specifying their physical pin nets.
-        |No predefined BOM or topology. Maximum 8 physical parts including connectors. Current catalog models: linear R, C and headers.
+        |Maximum 8 physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
+        |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
+        |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
+        |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio.
+        |For both active modes search all three kinds together: the active device, resistor and pinheader. Omit keyword to query qualified vendor MPNs online.
+        |The following divider instructions apply only to circuitType=rc.
         |One 0..5 V source with 50 ohms in series; each designated output sees a separate 1 Mohm load to ground.
         |Freeze the user's requested DC output at 5V input (5% tolerance, zero at 0V) and optional low-pass cutoff (10%) for EACH output.
         |If an essential numeric target is missing, request clarification via supported=false. Never silently drop an output.
@@ -186,7 +227,7 @@ internal suspend fun runBoardAgent(
                     if (expected == export) break
                     if (expected == plan) {
                         if (!board.supported) {
-                            receipt.put("hold", board.reason.ifBlank { "当前仅支持无源 RC 分压低通。" })
+                            receipt.put("hold", board.reason.ifBlank { "请求超出当前器件及测试台范围。" })
                             return@functionalStrategy ""
                         }
                         expected = search

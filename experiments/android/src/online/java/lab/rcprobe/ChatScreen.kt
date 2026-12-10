@@ -182,20 +182,31 @@ internal class ChatScreen(
         result.addView(label("第 ${n} 轮  ·  " + t.getString("model"),12f,dim).apply { pad(0,0,0,7) })
         result.addView(label(eelReply(state),17f,ink,true))
         val outputs = measured?.optJSONArray("outputs")
-        if (outputs != null) {
+        if (measured != null && measured.has("type")) {
+            val reading = if (measured.getString("type")=="led") {
+                val powers = measured.getJSONArray("powers").objects().joinToString("  ") {
+                    String.format(Locale.ROOT,"%s %.2f mW",it.getString("ref"),it.getDouble("mW"))
+                }
+                String.format(Locale.ROOT,"LED 电流 %.3f mA  ·  正向压降 %.3f V\n%s",
+                    measured.getDouble("currentMa"),measured.getDouble("forwardV"),powers)
+            } else String.format(Locale.ROOT,"导通压降 %.3f mV  ·  负载 %.3f mA\n关断电流 %.3f nA",
+                measured.getDouble("dropV")*1000,measured.getDouble("onMa"),measured.getDouble("leakA")*1e9)
+            result.addView(label(reading,16f).apply { pad(0,8,0,4) })
+        } else if (outputs != null) {
             for (o in outputs.objects()) {
                 val dc = String.format(Locale.ROOT,"%.3f V",o.getDouble("full"))
                 val cutoff = if (o.isNull("cutoff")) "" else String.format(Locale.ROOT,"  ·  %.2f Hz",o.getDouble("cutoff"))
                 result.addView(label(o.getString("net") + "  " + dc + cutoff,16f).apply { pad(0,8,0,4) })
             }
-            val parts = measured.getJSONObject("arguments").getJSONArray("parts").objects()
-            result.addView(label(parts.joinToString("   ") { it.getString("ref") + " " + it.getString("code") },13f,dim))
         } else if (measured != null) {
             val values = measured.getJSONObject("arguments")
             val dc = String.format(Locale.ROOT,"%.3f V",measured.getDouble("full"))
             val hz = String.format(Locale.ROOT,"%.2f Hz",measured.getDouble("cutoff"))
             result.addView(label("5 V 输入时输出  $dc\n低通截止频率  $hz",16f).apply { pad(0,10,0,6); setLineSpacing(dp(3).toFloat(),1f) })
             result.addView(label("R1 ${values.getInt("upperOhm")/1000} kΩ   R2 ${values.getInt("lowerOhm")/1000} kΩ   C1 ${values.getInt("capNf")} nF",13f,dim))
+        }
+        measured?.getJSONObject("arguments")?.optJSONArray("parts")?.let { parts ->
+            result.addView(label(parts.objects().joinToString("   ") { it.getString("ref")+" "+it.getString("code") },13f,dim))
         }
         t.optJSONObject("preview")?.let {
             result.addView(BoardPreview(host,it), lp(fill,166).apply { topMargin=dp(8) })
