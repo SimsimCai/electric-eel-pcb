@@ -141,6 +141,9 @@ class BoardTools(
         last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
         if (last.getBoolean("pass")) return last.toString()
         if (circuitType=="measurements") {
+            if ((last.optJSONArray("estimatedOptions")?.length() ?: 0)>0)
+                return "Measured failing design and candidate estimates for YOUR submitted pin graph: "+last+
+                    ". Choose an estimated option, submit its component codes at the listed refs, keep the same pin graph, and verify the full design with ngspice."
             val choices = submitted.objects().map { row ->
                 val p = catalogParts.getValue(row.getString("code"))
                 val kind = p.getString("kind")
@@ -236,6 +239,7 @@ internal suspend fun runBoardAgent(
         |You design small circuits by selecting real library components and specifying their physical pin nets.
         |Maximum $maxParts physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
         |For wishes expressed as DC voltage and frequency-point gain limits, select measurements. Copy the stated source, loads, nodes and bounds into the contract. Ask for missing essential numeric information via supported=false.
+        |Planning determines whether we can MEASURE the request. For explicit supported metrics freeze the contract before choosing devices or predicting feasibility. A nonlinear device has a DC operating point and a small-signal AC gain around it. Different outputs may perform different functions; count each branch separately. Confirm electrical feasibility by searching and simulating the design.
         |In measurements mode choose your own topology, search appropriate component categories without numeric filters first, then submit all physical pins. Keep ideal sources and loads outside the PCB. Use the local readings to revise your design when necessary. The divider design guidance below applies only to rc.
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
         |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
