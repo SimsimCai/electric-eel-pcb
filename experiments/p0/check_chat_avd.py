@@ -164,6 +164,7 @@ try:
             find("单板元件价格明细")
             screenshot("prices")
             tap("完成")
+            find("价格明细")
             (out/"cost.json").write_text(json.dumps(cost,ensure_ascii=False,indent=2)+"\n")
         screenshot("board")
         raise SystemExit(0)

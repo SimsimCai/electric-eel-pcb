@@ -248,12 +248,15 @@ internal class ChatScreen(
                 if (!line.has("unitCny")) "$part\n缺价" else {
                     val end = line.getInt("to")
                     val tier = if (end<0) "${line.getInt("from")} 个起" else "${line.getInt("from")}–$end 个"
+                    val step = line.getInt("multiple")
+                    val firstOrder = ((line.getInt("minimum")-1)/step+1)*step
                     "$part\n¥${line.getString("unitCny")}/个 × ${line.getInt("quantity")} = ¥${line.getString("amountCny")}\n" +
-                        "价格档 $tier，购买倍数 ${line.getInt("multiple")}，最少 ${line.getInt("minimum")} 个"
+                        "价格档 $tier\n起订 $firstOrder 个，按 $step 个购买"
                 }
             }
+            val basis = if (cost.getBoolean("bulkReference")) "\n批量档折算，单块采购价待报价" else ""
             android.app.AlertDialog.Builder(host).setTitle("单板元件价格明细")
-                .setMessage("立创商城 · $stamp\n\n$details").setPositiveButton("完成",null).show()
+                .setMessage("立创商城 · $stamp$basis\n\n$details").setPositiveButton("完成",null).show()
         },lp(wrap,48))
         actions.addView(textButton(if (cost==null) "查询元件成本" else "刷新价格") { price(turn) },lp(wrap,48))
         result.addView(actions)
