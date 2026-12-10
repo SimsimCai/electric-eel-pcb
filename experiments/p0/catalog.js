@@ -1,4 +1,5 @@
 import library from "./page/catalog.json"
+import {validateContract} from "./measurement-bench.js"
 
 export function searchParts(queries) {
   if (!Array.isArray(queries) || !queries.length) throw Error("请提供器件类别和可选的 SI 数值范围")
@@ -13,7 +14,8 @@ export function searchParts(queries) {
 
 const validNet = n => typeof n === "string" && (n === "0" || (/^[a-z][a-z0-9_]{0,15}$/.test(n) && !["src","gnd"].includes(n)))
 
-export function measurementPlan({outputs, lockedCapNf, r1Xmm, circuitType="rc", targetMa}) {
+export function measurementPlan({outputs, lockedCapNf, r1Xmm, circuitType="rc", targetMa, contract}) {
+  if (circuitType==="measurements") return {circuitType, contract:validateContract(contract,validNet)}
   if (["led","mosfet","switch_led"].includes(circuitType)) {
     if (circuitType!=="mosfet" && !(targetMa>0 && targetMa<=30)) throw Error("LED 目标电流须在 0 至 30 mA 范围内")
     return {circuitType,fullScale:5,temperature:25,...(circuitType==="led" ? {targetMa} :
@@ -35,12 +37,14 @@ export function catalogDesign(list, plan, discovered, limit=12) {
   const slots = new Map()
   const mixed = plan.circuitType==="switch_led"
   const active = mixed || ["led","mosfet"].includes(plan.circuitType)
-  const groupNets = plan.outputs.map(o => o.net)
+  const general = plan.circuitType==="measurements"
+  const groupNets = general ? plan.contract.loads.map(l=>l.net) : plan.outputs.map(o => o.net)
+  let connectors = 0, components = 0
   const parts = list.map(({ref, code, pins}) => {
     const p = library.find(row => row.code === code)
     if (!p || !discovered.has(code)) throw Error("须先检索并选择真实料号：" + code)
     const prefix = {resistor:"R", capacitor:"C", pinheader:"J",led:"D",mosfet:"Q"}[p.kind]
-    if (p.modelPins && !mixed && p.kind!==plan.circuitType) throw Error("所选有源器件与测试台不符")
+    if (p.modelPins && !general && !mixed && p.kind!==plan.circuitType) throw Error("所选有源器件与测试台不符")
     if (!new RegExp("^" + prefix + "[1-9][0-9]?$").test(ref) || refs.has(ref)) throw Error("无效或重复的位号：" + ref)
     refs.add(ref)
     if (!Array.isArray(pins) || pins.length !== p.pads.length || !pins.every(validNet)) throw Error("物理脚号映射无效：" + ref)
@@ -55,26 +59,28 @@ export function catalogDesign(list, plan, discovered, limit=12) {
     const slot = slots.get(key) ?? 0
     slots.set(key,slot+1)
     const column = active ? 0 : (group - (groupNets.length-1)/2)*16
-    const [dx,dy] = (active ? {pinheader:[-5,0],led:mixed?[9,-3]:[4,-2],mosfet:[4,-2],"input resistor":[3,4],"other resistor":[0,4]} :
+    const index = general && (p.kind==="pinheader" ? connectors++ : components++)
+    const [dx,dy] = general ? (p.kind==="pinheader" ? [-5-8*index,0] : [2+5*Math.floor(index/3),[3,-3,0][index%3]]) : (active ? {pinheader:[-5,0],led:mixed?[9,-3]:[4,-2],mosfet:[4,-2],"input resistor":[3,4],"other resistor":[0,4]} :
       {pinheader:[0,0],capacitor:[1.27,-5],"input resistor":[0,4],"other resistor":[1.27,-2.5]})[role] ?? []
     if (!Number.isFinite(dx)) throw Error("测试台尚未验证此类器件："+p.kind)
-    const x = column + dx + slot*5 + (ref==="R1" ? plan.r1Xmm : 0)
+    const x = general ? dx : column + dx + slot*5 + (ref==="R1" ? plan.r1Xmm : 0)
     return {ref, code, kind:p.kind, model:prefix==="J"?undefined:prefix, value:p.value, mpn:p.mpn,
       ...(["resistor","capacitor"].includes(p.kind) ? {tolerance:Number(p.parameters.match(/±([\d.]+)%/)[1])/100} : {}),
       footprint:p.footprint, pads:p.pads, sample:p.sample, anchors:p.anchors, pins, x, y:dy,
       ...(p.modelPins ? {modelPins:p.modelPins} : {}),
-      angle:active || p.kind === "pinheader" || pins[0] === "in" ? 0 : 180}
+      angle:general || active || p.kind === "pinheader" || pins[0] === "in" ? 0 : 180}
   })
   if (plan.lockedCapNf && !parts.some(p => p.ref==="C1" && Math.abs(p.value*1e9-plan.lockedCapNf)<0.001))
     throw Error("C1 必须保留用户指定的容值")
   for (const kind of mixed ? ["mosfet","led"] : active ? [plan.circuitType] : [])
     if (parts.filter(p=>p.kind===kind).length!==1) throw Error("本测试台需一颗 "+kind)
-  for (const net of ["in","0",...groupNets,...(active && plan.circuitType!=="led"?["gpio"]:[])]) if (!external.has(net))
+  if (general) for (const {net} of plan.contract.checks) if (!nets.has(net)) throw Error("缺少测量节点："+net)
+  for (const net of [general ? plan.contract.source.net : "in","0",...groupNets,...(active && plan.circuitType!=="led"?["gpio"]:[])]) if (!external.has(net))
     throw Error("接口上缺少 " + net + "。若分支节点使用了别名，把接口和分支各引脚统一改为冻结的目标名称：" + groupNets.join(", "))
   for (const [net,count] of nets) if (count < 2) {
     const pin = parts.find(p => p.pins.includes(net))
     throw Error("悬空网络 " + net + " 只接到 " + pin.ref + "." + (pin.pins.indexOf(net)+1) +
       "。同一节点用完全相同的名字连接，直接改引脚网络名即可，无需增加器件。输出目标：" + groupNets.join(", "))
   }
-  return {catalog:true, testbench:active ? plan : {sourceOhm:50,loadOhm:1e6,fullScale:5,outputs:plan.outputs}, parts}
+  return {catalog:true, testbench:active || general ? plan : {sourceOhm:50,loadOhm:1e6,fullScale:5,outputs:plan.outputs}, parts}
 }

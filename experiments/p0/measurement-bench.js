@@ -1,0 +1,54 @@
+export function validateContract({source, loads, checks}, validNet) {
+  const signal = net => validNet(net) && net !== "0"
+  const positive = value => Number.isFinite(value) && value > 0
+  if (!signal(source.net) || !Number.isFinite(source.dcV) || !Number.isFinite(source.resistanceOhm) || source.resistanceOhm < 0)
+    throw Error("信号源需要节点、直流电压和非负串联阻抗")
+  if (!Array.isArray(loads) || loads.some(l=>!signal(l.net) || !positive(l.ohms)))
+    throw Error("测试台负载需要节点和正电阻值")
+  if (!Array.isArray(checks) || !checks.length || checks.some(c=>
+    !signal(c.net) || !["dc_voltage","ac_gain"].includes(c.kind) ||
+    (c.kind==="ac_gain" ? !positive(c.hz) : c.hz!==undefined) ||
+    (c.min===undefined && c.max===undefined) || (c.min!==undefined && !Number.isFinite(c.min)) ||
+    (c.max!==undefined && !Number.isFinite(c.max)) || c.min>c.max))
+    throw Error("每个指标须提供测量节点、类型、对应频点和有效上下限")
+  return {source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
+    loads:loads.map(({net,ohms})=>({net,ohms})),checks:checks.map(({kind,net,hz,min,max})=>({kind,net,hz,min,max}))}
+}
+
+export function measurementBench(design, models) {
+  const {source,loads,checks} = design.testbench.contract
+  const lines = ["Measured design", "Vstim "+(source.resistanceOhm ? "src" : source.net)+" 0 DC "+source.dcV+" AC 1"]
+  if (source.resistanceOhm) lines.push("Rsource src "+source.net+" "+source.resistanceOhm)
+  loads.forEach((load,i)=>lines.push("Rload"+i+" "+load.net+" 0 "+load.ohms))
+  const definitions = new Set()
+  for (const p of design.parts) {
+    if (p.kind==="pinheader") continue
+    if (p.kind==="resistor" || p.kind==="capacitor") {
+      lines.push([p.ref,...p.pins,p.value].join(" "))
+    } else {
+      const model = models[p.code]
+      if (!model || !p.modelPins) throw Error("缺少已核准的模型或脚号："+p.ref)
+      lines.push(["X"+p.ref,...p.modelPins.map(i=>p.pins[i-1]),model.entry].join(" "))
+      definitions.add(model.text)
+    }
+  }
+  const analyses = checks.map(c=>c.kind==="dc_voltage" ? ".op" : ".ac lin 2 "+c.hz+" "+(c.hz*1.01))
+  const unique = [...new Set(analyses)]
+  const decks = unique.map(a=>[...lines,...definitions,a,".end"].join("\n"))
+  function measure(runs) {
+    const readings = checks.map((check,i)=>{
+      const data = runs[unique.indexOf(analyses[i])].data
+      const first = data.find(col=>col.name.toLowerCase()==="v("+check.net+")")?.values[0]
+      let value = first
+      if (check.kind==="ac_gain") {
+        const f = data.find(col=>col.type==="frequency")?.values[0]
+        if (Math.abs((f?.real ?? f)/check.hz-1)>1e-8 || !Number.isFinite(f?.real ?? f)) throw Error("AC 频点不匹配")
+        value = Math.hypot(first?.real,first?.img)
+      }
+      if (!Number.isFinite(value)) throw Error("仿真未返回有效的 "+check.kind+"："+check.net)
+      return {...check,value,pass:(check.min===undefined || value>=check.min) && (check.max===undefined || value<=check.max)}
+    })
+    return {type:"measurements",readings,pass:readings.every(r=>r.pass)}
+  }
+  return {decks,measure}
+}
