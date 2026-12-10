@@ -1,0 +1,12 @@
+{
+  "measured": {
+    "type": "mosfet",
+    "dropV": 0.0007229693771872,
+    "onMa": 4.999277030622813,
+    "leakA": 8.008307457174624e-10,
+    "offSupplyA": 0.005000000800830746,
+    "gpioInjectedA": 0.005000000005679511,
+    "pass": false
+  },
+  "missingModelRejected": true
+}
