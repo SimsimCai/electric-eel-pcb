@@ -64,8 +64,10 @@ export async function instantiateLibrary(bytes, design) {
         if (a.x!=null) a.x+=dx
         if (a.y!=null) a.y+=dy
         if (type==="PCB" && a.key==="Designator") {
-          a.x = body.x + mil(p.kind==="pinheader" ? -4 : 1.9)
-          a.y = body.y + mil(p.kind==="pinheader" ? 2.3 : 0.8)
+          const lowerRC = !design.testbench.circuitType && p.y < 0
+          const [labelX,labelY] = p.kind==="pinheader" ? [-4,2.3] : lowerRC ? [3.1,-0.4] : [1.9,0.8]
+          a.x = body.x + mil(labelX)
+          a.y = body.y + mil(labelY)
         }
         doc.append(r.header.type,a,type==="PCB" ? r.header.id.replace(sample,id) : undefined)
       }
