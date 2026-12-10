@@ -6,7 +6,7 @@
     {"ref":"R2","code":"C23186","name":"0603WAF5101T5E","value":"5.1k","sch":[350,670],"pcb":[11,11],"pins":{"1":"CC2","2":"GND"}},
     {"ref":"U1","code":"C424093","name":"MCP73831T-2ACI/OT","sch":[590,710],"pcb":[18,10],"pins":{"1":null,"2":"GND","3":"BAT","4":"VBUS","5":"PROG"}},
     {"ref":"R3","code":"C25804","name":"0603WAF1002T5E","value":"10k","sch":[825,745],"pcb":[20.5,13.2],"pins":{"1":"PROG","2":"GND"}},
-    {"ref":"C1","code":"C9807","name":"CL31A106KAHNNNE","value":"10u","sch":[825,670],"pcb":[15,6.6],"pins":{"1":"VBUS","2":"GND"}},
+    {"ref":"C1","code":"C9807","name":"CL31A106KAHNNNE","value":"10u","sch":[825,670],"pcb":[18,5],"pins":{"1":"VBUS","2":"GND"}},
     {"ref":"C2","code":"C9807","name":"CL31A106KAHNNNE","value":"10u","sch":[1000,670],"pcb":[18,16.5],"pins":{"1":"BAT","2":"GND"}},
     {"ref":"J2","code":"C131337","name":"B2B-PH-K-S(LF)(SN)","sch":[1000,745],"pcb":[8,25],"pins":{"1":"BAT","2":"GND"}},
     {"ref":"Q1","code":"C5122001","name":"AO3401A","sch":[170,510],"pcb":[19,22],"pins":{"1":"VBUS","2":"BAT","3":"RUN"}},
