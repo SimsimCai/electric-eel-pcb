@@ -132,8 +132,8 @@ try:
                   "and give each output a separate three-pin connector")
             if args.twenty=="mixed":
                 wish=("Make a 5 V signal monitor with a 10 ohm source and five separate three-pin connectors each exposing input ground and one output "
-                      "with its own 1 megohm external load. At 5 V DC out1 out3 out5 each need 2.85 to 3.15 V and "
-                      "out2 out4 each need a red indicator lit at 1.5 to 2.4 V and a separate 100 nF bypass capacitor. "
+                      "with its own 1 megohm external load. The three low-pass outputs out1 out3 out5 each need 2.85 to 3.15 V DC. "
+                      "Each of the two other outputs out2 and out4 needs one red LED indicator lit at 1.5 to 2.4 V DC and one 100 nF bypass capacitor. "
                       "At 1 kHz the gain relative to the source at each of all five outputs must be at most 0.12")
         if args.measurements:
             wish=("Design a high-pass signal board for a 50 ohm source at 5 V DC and a 1 megohm output load "
