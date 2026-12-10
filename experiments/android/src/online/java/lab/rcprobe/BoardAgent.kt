@@ -48,6 +48,7 @@ class BoardTools(
     private var circuitType = "rc"
     private val foundKinds = mutableSetOf<String>()
     private val resistanceOhms = mutableMapOf<String,Double>()
+    private val catalogParts = mutableMapOf<String,JSONObject>()
     private val official by lazy { LcscCatalog(catalogKey) }
     val hasSearchResults: Boolean
         get() = if (circuitType=="measurements") "pinheader" in foundKinds && foundKinds.size>1
@@ -115,6 +116,7 @@ class BoardTools(
         return groups.objects().zip(queries.objects()).joinToString("\n") { (group, query) ->
             val kind = group.getString("kind")
             val parts = group.getJSONArray("candidates").objects()
+            for (part in parts) catalogParts[part.getString("code")] = part
             if (parts.isNotEmpty()) foundKinds.add(kind)
             if (kind=="resistor") for (part in parts) resistanceOhms[part.getString("code")]=part.getDouble("value")
             kind + ": " + parts.joinToString(" | ") { part ->
@@ -138,8 +140,17 @@ class BoardTools(
         last = JSONObject()
         last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
         if (last.getBoolean("pass")) return last.toString()
-        if (circuitType=="measurements") return "Local ngspice readings with the frozen bounds: "+last+
-            ". Revise your parts or physical pin connections and resubmit the complete design."
+        if (circuitType=="measurements") {
+            val choices = submitted.objects().map { row ->
+                val p = catalogParts.getValue(row.getString("code"))
+                val kind = p.getString("kind")
+                JSONObject().put("ref",row.getString("ref")).put("pins",row.getJSONArray("pins"))
+                    .put("current",p.getString("parameters")).put("options",JSONArray(catalogParts.values
+                        .filter { it.getString("kind")==kind }.map { it.getString("code")+" "+it.getString("parameters") }))
+            }
+            return "Local ngspice readings and frozen bounds: "+last+". Design and available replacements: "+JSONArray(choices)+
+                ". Estimate all measured quantities for your revised design, including source and load effects. Consider changing multiple values together if changing one part cannot meet all bounds. Submit the complete design."
+        }
         if (circuitType=="switch_led" && last.getDouble("indicatorForwardV")<=0)
             return "Status LED is reverse-biased while GPIO is ON. Measurement and actual physical pin/net assignment: "+last+
                 ". Connect its cathode pin to the drain and its anode pin to the series resistor from 5 V. Submit the corrected physical pin array."
