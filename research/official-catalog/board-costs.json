@@ -1,0 +1,189 @@
+{
+  "led": {
+    "revision": "f85e480af33124617369a7ddc1e60b1a8908735d9518419aab7b40a690ffc9a5",
+    "queriedAt": 1796868636586,
+    "currency": "CNY",
+    "lines": [
+      {
+        "code": "C21190",
+        "refs": [
+          "R1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.004",
+        "amountCny": "0.004",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C3030991",
+        "refs": [
+          "D1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.7827",
+        "amountCny": "0.7827",
+        "from": 2500,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 5,
+        "bulkReference": true
+      },
+      {
+        "code": "C49257",
+        "refs": [
+          "J1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.0788",
+        "amountCny": "0.0788",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      }
+    ],
+    "priced": 3,
+    "bulkReference": true,
+    "subtotalCny": "0.8655"
+  },
+  "mosfet": {
+    "revision": "53aed1ae9b7c5546d8ec22403e36caa13193d2130acc8920ee527a6863ae7c32",
+    "queriedAt": 1796868714723,
+    "currency": "CNY",
+    "lines": [
+      {
+        "code": "C179868",
+        "refs": [
+          "Q1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.2895",
+        "amountCny": "0.2895",
+        "from": 6000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 5,
+        "bulkReference": true
+      },
+      {
+        "code": "C21190",
+        "refs": [
+          "R1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.004",
+        "amountCny": "0.004",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C49257",
+        "refs": [
+          "J1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.0788",
+        "amountCny": "0.0788",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      }
+    ],
+    "priced": 3,
+    "bulkReference": true,
+    "subtotalCny": "0.3723"
+  },
+  "dualRC": {
+    "revision": "abe4daa3c72836350ea54d48be684d910e3628e2b537c4214a4a5db0a65ebab8",
+    "queriedAt": 1796868961624,
+    "currency": "CNY",
+    "lines": [
+      {
+        "code": "C25804",
+        "refs": [
+          "R1",
+          "R3"
+        ],
+        "quantity": 2,
+        "unitCny": "0.0058",
+        "amountCny": "0.0116",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C22809",
+        "refs": [
+          "R2",
+          "R4"
+        ],
+        "quantity": 2,
+        "unitCny": "0.0095",
+        "amountCny": "0.0190",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C3872443",
+        "refs": [
+          "C1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.0745",
+        "amountCny": "0.0745",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      },
+      {
+        "code": "C49257",
+        "refs": [
+          "J1",
+          "J2"
+        ],
+        "quantity": 2,
+        "unitCny": "0.0788",
+        "amountCny": "0.1576",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      },
+      {
+        "code": "C597414",
+        "refs": [
+          "C2"
+        ],
+        "quantity": 1,
+        "unitCny": "0.6039",
+        "amountCny": "0.6039",
+        "from": 4000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 5,
+        "bulkReference": true
+      }
+    ],
+    "priced": 5,
+    "bulkReference": true,
+    "subtotalCny": "0.8666"
+  }
+}

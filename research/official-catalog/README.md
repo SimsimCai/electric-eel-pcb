@@ -1,5 +1,7 @@
 # 立创商城官方 MCP 安卓查料与独立重放
 
+联网聊天应用已复用这个客户端按已导出工程的物料查价。[单板元件估价与断网验证](成本.md)
+
 2026-12-10，Android 17、API 37、arm64 AVD。独立 Kotlin 探针在联网 App 的 UID 下使用 Android HTTPS，协商 MCP 2025-06-18。官方发布包版本 1.0.8，SHA-256 为 `6ca3c5c0d61faa3d841b261f5aaaefe002108f971779eaf34d24aba3a1dba19e`。握手后服务列出 13 个工具，本轮只调用商品搜索、详情和规格书信息。公开样板无需把工程发送给商城。[官方入口](https://www.szlcsc.com/lc_agent.html) · [官方接入包](https://agent.szlcsc.com/skills/lcsc-agent.zip) · [筛选后的 Android 回执](avd-search.json)
 
 | 搜索词 | 实测 |
