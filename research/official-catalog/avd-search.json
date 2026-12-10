@@ -1,0 +1,272 @@
+[
+  {
+    "protocol": "2025-06-18",
+    "toolNames": [
+      "convert_product_code",
+      "create_bom",
+      "find_alternatives",
+      "get_bom_page_url",
+      "get_bom_progress",
+      "get_component_detail",
+      "get_component_details_list",
+      "get_datasheet_info",
+      "get_more_channels",
+      "get_spot_pre_order_url",
+      "match_components",
+      "search_channel_products",
+      "search_components"
+    ],
+    "searchInputs": [
+      "keyword",
+      "search_scope",
+      "page_no",
+      "page_size",
+      "package",
+      "spot_only",
+      "on_sale_only",
+      "sort",
+      "price_from",
+      "price_to",
+      "demand_number",
+      "brand_origin",
+      "original_query"
+    ],
+    "required": [
+      "keyword"
+    ]
+  },
+  {
+    "keyword": "150060RS75000",
+    "hits": [
+      {
+        "code": "C3030991",
+        "mpn": "150060RS75000",
+        "stockStatus": "充足",
+        "productGradePlateName": "Wurth(伍尔特)",
+        "encapsulationModel": "0603"
+      }
+    ],
+    "total": 1
+  },
+  {
+    "keyword": "CSD13381F4",
+    "hits": [
+      {
+        "code": "C179868",
+        "mpn": "CSD13381F4",
+        "stockStatus": "充足",
+        "productGradePlateName": "TI(德州仪器)",
+        "encapsulationModel": "PicoStar-3"
+      },
+      {
+        "code": "C2863536",
+        "mpn": "CSD13381F4T",
+        "stockStatus": "有货",
+        "productGradePlateName": "TI(德州仪器)",
+        "encapsulationModel": "PicoStar-3"
+      }
+    ],
+    "total": 2
+  },
+  {
+    "keyword": "0603 红色 发光二极管",
+    "hits": [
+      {
+        "code": "C51933292",
+        "mpn": "GL0603UR01",
+        "stockStatus": "充足",
+        "productGradePlateName": "Guiguang light(桂光光电)",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C965799",
+        "mpn": "XL-1608SURC-06",
+        "stockStatus": "充足",
+        "productGradePlateName": "XINGLIGHT(成兴光)",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C84263",
+        "mpn": "NCD0603R1",
+        "stockStatus": "充足",
+        "productGradePlateName": "国星光电",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C2286",
+        "mpn": "KT-0603R",
+        "stockStatus": "充足",
+        "productGradePlateName": "KENTO",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C2986060",
+        "mpn": "19-217/R6C-AL1M2VY/6T",
+        "stockStatus": "充足",
+        "productGradePlateName": "EVERLIGHT(亿光)",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C125099",
+        "mpn": "LTST-C191KRKT",
+        "stockStatus": "充足",
+        "productGradePlateName": "LITEON(光宝)",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C7371900",
+        "mpn": "XL-1608SURC-06FJ",
+        "stockStatus": "充足",
+        "productGradePlateName": "XINGLIGHT(成兴光)",
+        "encapsulationModel": "0603"
+      },
+      {
+        "code": "C7496820",
+        "mpn": "F.0603.00139/P2-0603R1TS2-06T-002",
+        "stockStatus": "充足",
+        "productGradePlateName": "TUOZHAN(拓展光电)",
+        "encapsulationModel": "0603"
+      }
+    ],
+    "total": 1500
+  },
+  {
+    "keyword": "NE555DR",
+    "hits": [
+      {
+        "code": "C7593",
+        "mpn": "NE555DR",
+        "stockStatus": "充足",
+        "productGradePlateName": "TI(德州仪器)",
+        "encapsulationModel": "SOIC-8"
+      },
+      {
+        "code": "C695838",
+        "mpn": "NE555DR",
+        "stockStatus": "充足",
+        "productGradePlateName": "UMW(友台半导体)",
+        "encapsulationModel": "SOP-8"
+      },
+      {
+        "code": "C7529466",
+        "mpn": "NE555DR-JSM",
+        "stockStatus": "充足",
+        "productGradePlateName": "JSMSEMI(杰盛微)",
+        "encapsulationModel": "SOP-8"
+      },
+      {
+        "code": "C41431778",
+        "mpn": "NE555DR",
+        "stockStatus": "充足",
+        "productGradePlateName": "TECH PUBLIC(台舟)",
+        "encapsulationModel": "SOP-8"
+      },
+      {
+        "code": "C55533681",
+        "mpn": "NE555DR(AT)",
+        "stockStatus": "充足",
+        "productGradePlateName": "AOTE(奥特)",
+        "encapsulationModel": "SOP-8"
+      },
+      {
+        "code": "C7434189",
+        "mpn": "NE555DR-MS",
+        "stockStatus": "有货",
+        "productGradePlateName": "MSKSEMI(美森科)",
+        "encapsulationModel": "SOP-8"
+      },
+      {
+        "code": "C53049645",
+        "mpn": "NE555DR/HG",
+        "stockStatus": "有货",
+        "productGradePlateName": "HGSEMI(华冠)",
+        "encapsulationModel": "SOP-8"
+      },
+      {
+        "code": "C53284310",
+        "mpn": "NE555DR-HX",
+        "stockStatus": "有货",
+        "productGradePlateName": "ZHHXDZ(海芯电子)",
+        "encapsulationModel": "SOP-8"
+      }
+    ],
+    "total": 17
+  },
+  {
+    "keyword": "C21190",
+    "hits": [
+      {
+        "code": "C21190",
+        "mpn": "0603WAF1001T5E",
+        "stockStatus": "充足",
+        "productGradePlateName": "UNI-ROYAL(厚声)",
+        "encapsulationModel": "0603"
+      }
+    ],
+    "total": 1
+  },
+  {
+    "keyword": "C49257",
+    "hits": [
+      {
+        "code": "C49257",
+        "mpn": "2.54-1*3P针",
+        "stockStatus": "充足",
+        "productGradePlateName": "BOOMELE(博穆精密)",
+        "encapsulationModel": "插件,P=2.54mm"
+      }
+    ],
+    "total": 1
+  },
+  {
+    "keyword": "NO_SUCH_EEL_4BT91",
+    "hits": [],
+    "total": 0
+  },
+  {
+    "detail": "C3030991",
+    "mpn": "150060RS75000",
+    "parameterCount": 14,
+    "files": [
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      },
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      },
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      }
+    ]
+  },
+  {
+    "detail": "C179868",
+    "mpn": "CSD13381F4",
+    "parameterCount": 14,
+    "files": [
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      },
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      },
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      },
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      },
+      {
+        "suffix": "PDF",
+        "linkAvailable": true
+      }
+    ]
+  }
+]
