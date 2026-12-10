@@ -1,0 +1,56 @@
+{
+  "platform": "Mozilla/5.0 (Linux; Android 17; sdk_gphone64_arm64 Build/CE2A.260420.051.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.7632.218 Mobile Safari/537.36",
+  "goals": {
+    "dcAt5V": {
+      "absMaxV": 0.001
+    },
+    "gainAt10Hz": {
+      "max": 0.12
+    },
+    "gainAt1kHz": {
+      "min": 0.95
+    }
+  },
+  "circuits": {
+    "highPass1k": [
+      "C1 in out 100n",
+      "R1 out 0 1k"
+    ],
+    "highPass15k": [
+      "C1 in out 100n",
+      "R1 out 0 15k"
+    ],
+    "lowPass15k": [
+      "R1 in out 15k",
+      "C1 out 0 100n"
+    ]
+  },
+  "netlists": [
+    "Generic measurement probe\nVsrc src 0 DC 5 AC 1\nRsrc src in 50\nC1 in out 100n\nR1 out 0 1k\nRload out 0 1Meg\n.dc Vsrc 0 5 5\n.end",
+    "Generic measurement probe\nVsrc src 0 DC 5 AC 1\nRsrc src in 50\nC1 in out 100n\nR1 out 0 1k\nRload out 0 1Meg\n.ac dec 1 10 1000\n.end",
+    "Generic measurement probe\nVsrc src 0 DC 5 AC 1\nRsrc src in 50\nC1 in out 100n\nR1 out 0 15k\nRload out 0 1Meg\n.dc Vsrc 0 5 5\n.end",
+    "Generic measurement probe\nVsrc src 0 DC 5 AC 1\nRsrc src in 50\nC1 in out 100n\nR1 out 0 15k\nRload out 0 1Meg\n.ac dec 1 10 1000\n.end",
+    "Generic measurement probe\nVsrc src 0 DC 5 AC 1\nRsrc src in 50\nR1 in out 15k\nC1 out 0 100n\nRload out 0 1Meg\n.dc Vsrc 0 5 5\n.end",
+    "Generic measurement probe\nVsrc src 0 DC 5 AC 1\nRsrc src in 50\nR1 in out 15k\nC1 out 0 100n\nRload out 0 1Meg\n.ac dec 1 10 1000\n.end"
+  ],
+  "results": {
+    "highPass1k": {
+      "dcAt5V": 0,
+      "gainAt10Hz": 0.00627677206195273,
+      "gainAt1kHz": 0.524091798017865,
+      "pass": false
+    },
+    "highPass15k": {
+      "dcAt5V": 0,
+      "gainAt10Hz": 0.09245454723028593,
+      "gainAt1kHz": 0.9909365779192137,
+      "pass": true
+    },
+    "lowPass15k": {
+      "dcAt5V": 4.925865720900449,
+      "gainAt10Hz": 0.980925728531694,
+      "gainAt1kHz": 0.10514675738520508,
+      "pass": false
+    }
+  }
+}
