@@ -51,10 +51,10 @@ class BoardTools(
     val hasSearchResults: Boolean
         get() = "resistor" in foundKinds && "pinheader" in foundKinds &&
             (if (circuitType=="rc") targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds
-             else circuitType in foundKinds)
+             else if (circuitType=="switch_led") "led" in foundKinds && "mosfet" in foundKinds else circuitType in foundKinds)
 
     @Tool
-    @LLMDescription("Freeze circuitType=rc, led, or mosfet. For RC send outputsJson=[{net,volts,hz}], lockedCapNf (0=free) and r1Xmm (-4..4). For red LED at 5 V send targetMa; for 3.3 V GPIO and 5 V/1k load use mosfet. Both active benches use outputsJson=[] and zero RC options. For unsupported requests give a specific Chinese reason.")
+    @LLMDescription("Freeze circuitType=rc, led, mosfet, or switch_led. For RC send outputsJson=[{net,volts,hz}], lockedCapNf (0=free) and r1Xmm (-4..4). For LED indicate targetMa. For a 3.3 V GPIO switch controlling a 5 V/1k load with a switched LED indicator use switch_led and targetMa (3 if unspecified). Active benches use outputsJson=[] and zero RC options. For unsupported requests give a specific Chinese reason.")
     suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String,
                             circuitType: String="rc", targetMa: Double=0.0): String {
         this.supported = supported
@@ -202,6 +202,7 @@ internal suspend fun runBoardAgent(
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
         |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
         |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio. The off-state supply current and current injected into the GPIO must each be <=1 uA.
+        |For a load switch with a status light use switch_led. Search mosfet, led, resistor and pinheader. Connect one 1k from in to drain as the load. Add another 1k in series with the LED from in to the same drain, with its cathode toward the drain. Both branches must switch off together.
         |For both active modes search all three kinds together: the active device, resistor and pinheader. Omit keyword to query qualified vendor MPNs online.
         |The following divider instructions apply only to circuitType=rc.
         |One 0..5 V source with 50 ohms in series; each designated output sees a separate 1 Mohm load to ground.
@@ -215,6 +216,7 @@ internal suspend fun runBoardAgent(
         |prefer independent dividers for separately specified gains and poles. Do not assume an ideal buffer exists.
         |For two independent low-pass divider outputs, budget two resistors, one capacitor and one header per branch, eight parts in total.
         |Choose the nearest actually available R and C using these calculations before the first measurement.
+        |Prefer tighter tolerance when the value matches. The corner measurements also must pass. At 80 Hz use the 330 nF +/-5% part when available.
         |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.
         |Use measured outputs to repair values or connectivity without changing acceptance targets. Export only the passing revision.
         |In follow-ups inherit previous targets, graph and explicit locks unless changed. r1Xmm is a displacement from the default.

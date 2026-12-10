@@ -193,6 +193,8 @@ internal class ChatScreen(
             } else String.format(Locale.ROOT,"导通压降 %.3f mV  ·  负载 %.3f mA\n关断电流 %.3f nA",
                 measured.getDouble("dropV")*1000,measured.getDouble("onMa"),measured.getDouble("leakA")*1e9)
             result.addView(label(reading,16f).apply { pad(0,8,0,4) })
+            if (measured.getString("type")=="switch_led") result.addView(label(String.format(Locale.ROOT,
+                "状态灯　开 %.3f mA  ·  关 %.3f nA",measured.getDouble("currentMa"),measured.getDouble("offLedA")*1e9),16f))
         } else if (outputs != null) {
             for (o in outputs.objects()) {
                 val dc = String.format(Locale.ROOT,"%.3f V",o.getDouble("full"))
