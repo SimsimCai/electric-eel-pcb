@@ -71,8 +71,10 @@ with ZipFile(args.live) as live:
         assert actual["mode"] == "offline-replay" and actual["revision"] == rev
         assert actual["spice"] == original["spice"] and actual["board"] == original["board"]
         active = actual["spice"].get("type")
-        analyses = (["op-0.cir","op-1.cir"] if active=="mosfet" else ["op-0.cir"]) if active else ["dc.cir","ac.cir"]
+        analyses = (["op-0.cir","op-1.cir"] if active in ("mosfet","switch_led") else ["op-0.cir"]) if active else ["dc.cir","ac.cir"]
         files = ["design.json", "physical.json", "checks.json", *analyses]
+        if rev+"/tolerance.json" in live.namelist():
+            files.append("tolerance.json")
         for name in files:
             assert live.read(rev+"/"+name) == replay.read(rev+"/"+name), name
         waves = ["op.json"] if active else ["dc.json", "ac.json"]
