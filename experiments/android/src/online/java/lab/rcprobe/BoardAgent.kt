@@ -146,7 +146,10 @@ class BoardTools(
     suspend fun simulate_branches(branchesJson: String): String = submitDesign {
         val groups=JSONArray(branchesJson).objects()
         val counts=groups.map { g -> g.getJSONArray("outputs").length().toLong()*g.getJSONArray("parts").length() }
-        require(counts.sum() in 1..maxParts.toLong()) { "Each group consumes ${counts.joinToString("+")} parts, total ${counts.sum()} exceeds budget 1..$maxParts. Preserve mandatory parts when revising." }
+        require(counts.sum() in 1..maxParts.toLong()) {
+            val allocation=groups.zip(counts).joinToString { (g,count)->g.getJSONArray("outputs").toString()+"="+count }
+            "Branch allocation $allocation totals ${counts.sum()}, budget 1..$maxParts. Keep the required connector, capacitor and active device where requested. Check whether a biased nonlinear device already sets its node voltage before adding a separate divider."
+        }
         val refs=mutableMapOf<String,Int>()
         val prefixes=mapOf("resistor" to "R","capacitor" to "C","led" to "D","mosfet" to "Q","pinheader" to "J")
         val parts=JSONArray()
@@ -281,6 +284,7 @@ internal suspend fun runBoardAgent(
         |Encode only the bounds the user gave. For "at most" omit the min field; for "at least" omit the max field. Never add a placeholder ceiling or a zero floor to an AC magnitude specification.
         |In the tool parameter requiredPartsJson list explicitly requested hardware as [{kind,count,net?,value?}]. A rule with net counts ONLY that node. For one component per output write count=1 in each individual node rule. A rule without net counts the whole board. Values are SI. A red indicator means a real LED on that branch. Include explicitly requested headers. Do not lock freely chosen parts.
         |Size each independent branch using its own DC and AC requirements. A purely resistive branch has the same linear gain at DC and AC. Include the effect of bias on nonlinear devices and the source shared by all branches. Component searches provide the physical pin order.
+        |For an output intended to sit at a lit LED's forward voltage, the forward-biased LED itself establishes that voltage. A series current-limiting resistor sets the bias current (Vin minus Vf)/R. Use its small-signal impedance at that bias for AC. A separate supply divider isn't required to establish Vf. The anode is positive relative to the cathode; look up their physical pins.
         |Planning determines whether we can MEASURE the request. For explicit supported metrics freeze the contract before choosing devices or predicting feasibility. A nonlinear device has a DC operating point and a small-signal AC gain around it. Different outputs may perform different functions; count each branch separately. Confirm electrical feasibility by searching and simulating the design.
         |In measurements mode choose your own topology, search appropriate component categories without numeric filters first, then submit all physical pins. Keep ideal sources and loads outside the PCB. Use the local readings to revise your design when necessary. The divider design guidance below applies only to rc.
         |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
