@@ -1,4 +1,4 @@
-export function validateContract({source, loads, checks, requiredParts=[]}, validNet) {
+export function validateContract({source, loads, checks, requiredParts=[]}, validNet, wish="") {
   const signal = net => validNet(net) && net !== "0"
   const positive = value => Number.isFinite(value) && value > 0
   if (!signal(source.net) || !Number.isFinite(source.dcV) || !Number.isFinite(source.resistanceOhm) || source.resistanceOhm < 0)
@@ -16,9 +16,18 @@ export function validateContract({source, loads, checks, requiredParts=[]}, vali
     (p.net!==undefined && !validNet(p.net)) || (p.value!==undefined && !positive(p.value)) ||
     (p.exact!==undefined && typeof p.exact!=="boolean")))
     throw Error("requiredParts 需要目录类别和整数 count。可选 net 是单个节点。电阻电容的 value 须填欧姆或法拉数值，例如 100 nF 填 1e-7。红灯用 kind=led，省略 value。")
+  const limits=checks.map(({kind,net,hz,min,max})=>({kind,net,hz,min,max}))
+  const dc=limits.filter(c=>c.kind==="dc_voltage")
+  // A single explicitly bounded DC magnitude implies a signed two-sided interval.
+  const magnitude=wish.match(/(?:\bdc\s+(?:output\s+)?(?:voltage\s+)?magnitude\s*(?:at most|no more than|<=|≤)|直流(?:输出)?(?:电压)?(?:的)?绝对值\s*(?:不超过|至多|<=|≤))\s*(\d+(?:\.\d+)?)\s*(mV|V|毫伏|伏)(?![a-z])/i)
+  if (dc.length===1 && magnitude) {
+    const bound=Number(magnitude[1])*(/^(mv|毫伏)$/i.test(magnitude[2]) ? 0.001 : 1)
+    dc[0].min=-bound
+    dc[0].max=bound
+  }
   return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value,exact})=>({kind,count,net,value,exact}))} : {}),
     source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
-    loads:loads.map(({net,ohms})=>({net,ohms})),checks:checks.map(({kind,net,hz,min,max})=>({kind,net,hz,min,max}))}
+    loads:loads.map(({net,ohms})=>({net,ohms})),checks:limits}
 }
 
 export function measurementBench(design, models) {

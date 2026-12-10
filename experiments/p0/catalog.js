@@ -15,8 +15,8 @@ export function searchParts(queries) {
 
 const validNet = n => typeof n === "string" && (n === "0" || (/^[a-z][a-z0-9_]{0,15}$/.test(n) && !["src","gnd"].includes(n)))
 
-export function measurementPlan({outputs, lockedCapNf, r1Xmm, circuitType="rc", targetMa, contract}) {
-  if (circuitType==="measurements") return {circuitType, contract:validateContract(contract,validNet)}
+export function measurementPlan({outputs, lockedCapNf, r1Xmm, circuitType="rc", targetMa, contract, wish}) {
+  if (circuitType==="measurements") return {circuitType, contract:validateContract(contract,validNet,wish)}
   if (["led","mosfet","switch_led"].includes(circuitType)) {
     if (circuitType!=="mosfet" && !(targetMa>0 && targetMa<=30)) throw Error("LED 目标电流须在 0 至 30 mA 范围内")
     return {circuitType,fullScale:5,temperature:25,...(circuitType==="led" ? {targetMa} :

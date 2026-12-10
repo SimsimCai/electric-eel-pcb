@@ -33,6 +33,7 @@ class BoardTools(
     private val firstCap330: Boolean,
     private val catalogKey: String,
     private val maxParts: Int,
+    private val wish: String,
     private val invokeLocal: suspend (String, JSONObject) -> JSONObject
 ) : ToolSet {
     var last = JSONObject()
@@ -71,7 +72,7 @@ class BoardTools(
         targets = JSONArray(outputsJson)
         val plan = JSONObject().put("outputs", targets).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
             .put("circuitType",circuitType).put("targetMa",targetMa)
-        if (circuitType=="measurements") plan.put("contract",JSONObject(contractJson).put("requiredParts",JSONArray(requiredPartsJson)))
+        if (circuitType=="measurements") plan.put("wish",wish).put("contract",JSONObject(contractJson).put("requiredParts",JSONArray(requiredPartsJson)))
         val frozen = invokeLocal("plan_design", plan)
         groupedOutputs = (frozen.optJSONObject("contract")?.optJSONArray("loads")?.length() ?: 0)>1
         this.circuitType = circuitType
@@ -262,7 +263,7 @@ internal suspend fun runBoardAgent(
     val params = if (deepSeek) DeepSeekParams(temperature = 0.0, additionalProperties = mapOf(
         "thinking" to buildJsonObject { put("type", "disabled") }
     )) else LLMParams()
-    val board = BoardTools(firstCap330,catalogKey,maxParts,invokeLocal)
+    val board = BoardTools(firstCap330,catalogKey,maxParts,wish,invokeLocal)
     val tools = board.asTools()
     var apply = tools.single { it.descriptor.name == if(chatContext==null) "apply_and_simulate" else "simulate_design" }.descriptor
     val export = tools.single { it.descriptor.name == "route_and_export" }.descriptor
