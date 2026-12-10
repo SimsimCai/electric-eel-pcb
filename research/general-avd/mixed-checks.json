@@ -1,0 +1,295 @@
+{
+  "desktop": {
+    "revision": "76c2578d45fffb2af80a77448e7bb61c9e4efdb30fa13360945df152cebf56e3",
+    "expected": [
+      [
+        "D1.1",
+        "Q1.3",
+        "R1.2"
+      ],
+      [
+        "D1.2",
+        "R2.2"
+      ],
+      [
+        "J1.1",
+        "R1.1",
+        "R2.1"
+      ],
+      [
+        "J1.2",
+        "Q1.2"
+      ],
+      [
+        "J1.3",
+        "Q1.1"
+      ]
+    ],
+    "schematic": [
+      [
+        "D1.1",
+        "Q1.3",
+        "R1.2"
+      ],
+      [
+        "D1.2",
+        "R2.2"
+      ],
+      [
+        "J1.1",
+        "R1.1",
+        "R2.1"
+      ],
+      [
+        "J1.2",
+        "Q1.2"
+      ],
+      [
+        "J1.3",
+        "Q1.1"
+      ]
+    ],
+    "pcb": [
+      [
+        "D1.1",
+        "Q1.3",
+        "R1.2"
+      ],
+      [
+        "D1.2",
+        "R2.2"
+      ],
+      [
+        "J1.1",
+        "R1.1",
+        "R2.1"
+      ],
+      [
+        "J1.2",
+        "Q1.2"
+      ],
+      [
+        "J1.3",
+        "Q1.1"
+      ]
+    ],
+    "netlistsMatch": true,
+    "schemaPass": true,
+    "drcPass": true,
+    "parts": {
+      "Q1": [
+        "C179868",
+        "CSD13381F4",
+        "gge501",
+        "$1I502"
+      ],
+      "R1": [
+        "C21190",
+        "0603WAF1001T5E",
+        "gge101",
+        "$1I102"
+      ],
+      "R2": [
+        "C21190",
+        "0603WAF1001T5E",
+        "gge102",
+        "$1I103"
+      ],
+      "D1": [
+        "C3030991",
+        "150060RS75000",
+        "gge401",
+        "$1I402"
+      ],
+      "J1": [
+        "C49257",
+        "2.54-1*3P针",
+        "gge301",
+        "$1I302"
+      ]
+    },
+    "partsMatch": true,
+    "schematicEditPersisted": true,
+    "cutDetected": true
+  },
+  "cam": {
+    "F_Cu.gbr": {
+      "match": false,
+      "reason": "missing line"
+    },
+    "B_Cu.gbr": {
+      "match": true,
+      "objects": 3,
+      "maxDeltaMm": 1.5e-06
+    },
+    "Edge_Cuts.gbr": {
+      "match": true,
+      "objects": 4,
+      "maxDeltaMm": 0.0
+    },
+    "F_Mask.gbr": {
+      "match": true,
+      "objects": 12,
+      "maxDeltaMm": 1.15e-05
+    },
+    "B_Mask.gbr": {
+      "match": true,
+      "objects": 3,
+      "maxDeltaMm": 1.5e-06
+    },
+    "F_Paste.gbr": {
+      "match": true,
+      "objects": 9,
+      "maxDeltaMm": 6e-06
+    },
+    "drill-L1-L2.drl": {
+      "match": true,
+      "objects": 3,
+      "maxDeltaMm": 1.5e-06,
+      "nativeFile": "Drill_PTH_Through.DRL"
+    },
+    "topSilk": {
+      "androidObjects": 172,
+      "nativeObjects": 137,
+      "note": "Different stroke fonts and arc tessellation; compare visually."
+    }
+  },
+  "replay": {
+    "sourceRevision": "76c2578d45fffb2af80a77448e7bb61c9e4efdb30fa13360945df152cebf56e3",
+    "mode": "offline-replay",
+    "network": {
+      "airplaneMode": "1",
+      "wifi": "0",
+      "route": "RTNETLINK answers: Network is unreachable"
+    },
+    "identicalArtifacts": [
+      "design.json",
+      "physical.json",
+      "checks.json",
+      "op-0.cir",
+      "op-1.cir"
+    ],
+    "identicalWaveSamples": [
+      "op.json"
+    ],
+    "identicalNativeContents": true,
+    "identicalCamExceptCreationDates": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ],
+    "spice": {
+      "type": "switch_led",
+      "dropV": 0.0011785747529933638,
+      "onMa": 4.998821425247007,
+      "leakA": 8.008007652549054e-10,
+      "offSupplyA": 7.957977775016611e-10,
+      "gpioInjectedA": 5.679460332512453e-12,
+      "currentMa": 3.150719217956066,
+      "offLedA": 0,
+      "indicatorPins": {
+        "anode": {
+          "pin": 2,
+          "net": "leda"
+        },
+        "cathode": {
+          "pin": 1,
+          "net": "drain"
+        }
+      },
+      "indicatorForwardV": 1.8481021851062456,
+      "pass": true
+    },
+    "board": {
+      "errors": 0,
+      "brokenErrors": 2,
+      "removedTrace": "source_trace_6_0",
+      "layers": [
+        "F_Cu.gbr",
+        "F_SilkScreen.gbr",
+        "F_Mask.gbr",
+        "F_Paste.gbr",
+        "B_Cu.gbr",
+        "B_SilkScreen.gbr",
+        "B_Mask.gbr",
+        "B_Paste.gbr",
+        "Edge_Cuts.gbr",
+        "drill-L1-L2.drl"
+      ]
+    }
+  },
+  "cost": {
+    "revision": "76c2578d45fffb2af80a77448e7bb61c9e4efdb30fa13360945df152cebf56e3",
+    "queriedAt": 1796870555432,
+    "currency": "CNY",
+    "lines": [
+      {
+        "code": "C179868",
+        "refs": [
+          "Q1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.2895",
+        "amountCny": "0.2895",
+        "from": 6000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 5,
+        "bulkReference": true
+      },
+      {
+        "code": "C21190",
+        "refs": [
+          "R1",
+          "R2"
+        ],
+        "quantity": 2,
+        "unitCny": "0.004",
+        "amountCny": "0.008",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C3030991",
+        "refs": [
+          "D1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.7827",
+        "amountCny": "0.7827",
+        "from": 2500,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 5,
+        "bulkReference": true
+      },
+      {
+        "code": "C49257",
+        "refs": [
+          "J1"
+        ],
+        "quantity": 1,
+        "unitCny": "0.0788",
+        "amountCny": "0.0788",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      }
+    ],
+    "priced": 4,
+    "bulkReference": true,
+    "subtotalCny": "1.1590"
+  }
+}

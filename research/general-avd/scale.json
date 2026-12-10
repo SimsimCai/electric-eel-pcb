@@ -1,0 +1,152 @@
+[
+  {
+    "channels": 2,
+    "parts": 8,
+    "pins": 18,
+    "nets": 4,
+    "elapsedSeconds": 4.48,
+    "error": "",
+    "revision": "5d0d1414d5605a0ac5ed19ece388299a13a11f39f4645501b8322178a8bf58e7",
+    "boardErrors": 0,
+    "brokenErrors": 1,
+    "spice": true,
+    "native": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "partsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "CAM": true
+  },
+  {
+    "channels": 3,
+    "parts": 12,
+    "pins": 27,
+    "nets": 5,
+    "elapsedSeconds": 3.91,
+    "error": "",
+    "revision": "c8eb9c1df6c0552ca1d903b6a3f35530d0111c1287a694c01bf86bf17e7c672d",
+    "boardErrors": 0,
+    "brokenErrors": 1,
+    "spice": true,
+    "native": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "partsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "CAM": true
+  },
+  {
+    "channels": 4,
+    "parts": 16,
+    "pins": 36,
+    "nets": 6,
+    "elapsedSeconds": 4.47,
+    "error": "",
+    "revision": "3d53a6fc0f7f62afd46c7572eff2bb3027b0d0f33c8168ffaa52bd3d8ddfbf7f",
+    "boardErrors": 0,
+    "brokenErrors": 1,
+    "spice": true,
+    "native": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "partsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "CAM": true
+  },
+  {
+    "channels": 5,
+    "parts": 20,
+    "pins": 45,
+    "nets": 7,
+    "elapsedSeconds": 4.38,
+    "error": "",
+    "revision": "2ee8a98d957a63cc4d19f4d55779b1b4c1f2c68d8f726919b214409f969ec8dc",
+    "boardErrors": 0,
+    "brokenErrors": 1,
+    "spice": true,
+    "native": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "partsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "CAM": true
+  },
+  {
+    "channels": 6,
+    "parts": 24,
+    "pins": 54,
+    "nets": 8,
+    "elapsedSeconds": 4.88,
+    "error": "",
+    "revision": "a67cf077b54bc30a9fd21675e2fa670526bd80379475b0562b92e2d993f1e1fc",
+    "boardErrors": 0,
+    "brokenErrors": 1,
+    "spice": true,
+    "native": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "partsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "CAM": true
+  },
+  {
+    "channels": 7,
+    "parts": 28,
+    "pins": 63,
+    "nets": 9,
+    "elapsedSeconds": 5.77,
+    "error": "Error: Error: Router produced no copper tracks",
+    "spice": true
+  },
+  {
+    "channels": 8,
+    "parts": 32,
+    "pins": 72,
+    "nets": 10,
+    "elapsedSeconds": 4.52,
+    "error": "Error: Error: Router produced no copper tracks",
+    "spice": true
+  },
+  {
+    "channels": 9,
+    "parts": 36,
+    "pins": 81,
+    "nets": 11,
+    "elapsedSeconds": 6.14,
+    "error": "Error: Error: Router produced no copper tracks",
+    "spice": true
+  },
+  {
+    "channels": 10,
+    "parts": 40,
+    "pins": 90,
+    "nets": 12,
+    "elapsedSeconds": 6.17,
+    "error": "Error: Error: Router produced no copper tracks",
+    "spice": true
+  },
+  {
+    "channels": 12,
+    "parts": 48,
+    "pins": 108,
+    "nets": 14,
+    "elapsedSeconds": 2.78,
+    "error": "Error: Unverified design revision",
+    "spice": false
+  }
+]

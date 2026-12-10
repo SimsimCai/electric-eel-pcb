@@ -1,0 +1,147 @@
+[
+  {
+    "channels": 3,
+    "parts": 12,
+    "pins": 27,
+    "nets": 5,
+    "elapsedSeconds": 5.49,
+    "error": "",
+    "revision": "0577d5aac95f237ba3f8ca546124dd577eb95d75b51a7e96be91d47c79598c61",
+    "boardErrors": 0,
+    "brokenErrors": 1,
+    "case": "正常 12 位号",
+    "measured": {
+      "revision": "0577d5aac95f237ba3f8ca546124dd577eb95d75b51a7e96be91d47c79598c61",
+      "zero": 0,
+      "full": 2.9641632661126986,
+      "cutoff": 97.89708295021282,
+      "pass": true,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.9641632661126986,
+          "cutoff": 97.89708295021282,
+          "pass": true,
+          "cornerFullV": [
+            2.9403364160665135,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            92.32699471017092,
+            104.07246806535382
+          ]
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.9641632661126986,
+          "cutoff": 80.23698481052071,
+          "pass": true,
+          "cornerFullV": [
+            2.9403364160665135,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            75.67022136688597,
+            85.30064082349917
+          ]
+        },
+        {
+          "net": "out3",
+          "zero": 0,
+          "full": 2.9641632661126978,
+          "cutoff": 97.89708295021276,
+          "pass": true,
+          "cornerFullV": [
+            2.940336416066513,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            92.32699471017088,
+            104.07246806535376
+          ]
+        }
+      ],
+      "canExport": true
+    }
+  },
+  {
+    "channels": 4,
+    "parts": 16,
+    "pins": 36,
+    "nets": 6,
+    "elapsedSeconds": 1.22,
+    "error": "Error: 单板最多 12 个实物器件，含接口",
+    "case": "正式限额拒绝 16 位号"
+  },
+  {
+    "channels": 2,
+    "parts": 8,
+    "pins": 18,
+    "nets": 4,
+    "elapsedSeconds": 2.51,
+    "error": "Error: 仿真指标未通过，已阻止导出",
+    "case": "旧容差拒绝",
+    "measured": {
+      "revision": "6ba3a1646ecc678d58c759eeb8742743eaad774de1a807ed9e3ecdfcdd0994e0",
+      "zero": 0,
+      "full": 2.970120586895829,
+      "cutoff": 98.18267064003865,
+      "pass": false,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.970120586895829,
+          "cutoff": 98.18267064003865,
+          "pass": true,
+          "cornerFullV": [
+            2.946256706454029,
+            2.9938936426694065
+          ],
+          "cornerCutoffHz": [
+            92.58143524355351,
+            104.39662458852507
+          ]
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.9701205868958285,
+          "cutoff": 80.4251158453477,
+          "pass": false,
+          "cornerFullV": [
+            2.946256706454029,
+            2.9938936426694065
+          ],
+          "cornerCutoffHz": [
+            72.40966096942623,
+            90.23946617049131
+          ]
+        }
+      ],
+      "tuning": [
+        {
+          "net": "out2",
+          "ref": "C2",
+          "currentNf": 330,
+          "estimatedNf": 331.75360286205927,
+          "choices": [
+            {
+              "code": "C597414",
+              "nF": 330,
+              "parameters": "330nF ±10% 50V"
+            },
+            {
+              "code": "C599915",
+              "nF": 330,
+              "parameters": "330nF ±5% 16V"
+            }
+          ]
+        }
+      ],
+      "canExport": true
+    }
+  }
+]

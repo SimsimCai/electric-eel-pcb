@@ -1,0 +1,436 @@
+{
+  "desktop": {
+    "revision": "156898eee02065d336e966780652043cf7589ac1817d5931f423862e399ff42a",
+    "expected": [
+      [
+        "C1.1",
+        "J1.3",
+        "R1.2",
+        "R2.1"
+      ],
+      [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "J1.2",
+        "J2.2",
+        "J3.2",
+        "R2.2",
+        "R4.2",
+        "R6.2"
+      ],
+      [
+        "C2.1",
+        "J2.3",
+        "R3.2",
+        "R4.1"
+      ],
+      [
+        "C3.1",
+        "J3.3",
+        "R5.2",
+        "R6.1"
+      ],
+      [
+        "J1.1",
+        "J2.1",
+        "J3.1",
+        "R1.1",
+        "R3.1",
+        "R5.1"
+      ]
+    ],
+    "schematic": [
+      [
+        "C1.1",
+        "J1.3",
+        "R1.2",
+        "R2.1"
+      ],
+      [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "J1.2",
+        "J2.2",
+        "J3.2",
+        "R2.2",
+        "R4.2",
+        "R6.2"
+      ],
+      [
+        "C2.1",
+        "J2.3",
+        "R3.2",
+        "R4.1"
+      ],
+      [
+        "C3.1",
+        "J3.3",
+        "R5.2",
+        "R6.1"
+      ],
+      [
+        "J1.1",
+        "J2.1",
+        "J3.1",
+        "R1.1",
+        "R3.1",
+        "R5.1"
+      ]
+    ],
+    "pcb": [
+      [
+        "C1.1",
+        "J1.3",
+        "R1.2",
+        "R2.1"
+      ],
+      [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "J1.2",
+        "J2.2",
+        "J3.2",
+        "R2.2",
+        "R4.2",
+        "R6.2"
+      ],
+      [
+        "C2.1",
+        "J2.3",
+        "R3.2",
+        "R4.1"
+      ],
+      [
+        "C3.1",
+        "J3.3",
+        "R5.2",
+        "R6.1"
+      ],
+      [
+        "J1.1",
+        "J2.1",
+        "J3.1",
+        "R1.1",
+        "R3.1",
+        "R5.1"
+      ]
+    ],
+    "netlistsMatch": true,
+    "schemaPass": true,
+    "drcPass": true,
+    "parts": {
+      "R1": [
+        "C25804",
+        "0603WAF1002T5E",
+        "gge101",
+        "$1I102"
+      ],
+      "R2": [
+        "C22809",
+        "0603WAF1502T5E",
+        "gge102",
+        "$1I103"
+      ],
+      "C1": [
+        "C3872443",
+        "CC0805JRX7R7BB274",
+        "gge201",
+        "$1I202"
+      ],
+      "J1": [
+        "C49257",
+        "2.54-1*3P针",
+        "gge301",
+        "$1I302"
+      ],
+      "R3": [
+        "C25804",
+        "0603WAF1002T5E",
+        "gge103",
+        "$1I104"
+      ],
+      "R4": [
+        "C22809",
+        "0603WAF1502T5E",
+        "gge104",
+        "$1I105"
+      ],
+      "C2": [
+        "C599915",
+        "C0805C334J4RAC7800",
+        "gge202",
+        "$1I203"
+      ],
+      "J2": [
+        "C49257",
+        "2.54-1*3P针",
+        "gge302",
+        "$1I303"
+      ],
+      "R5": [
+        "C25804",
+        "0603WAF1002T5E",
+        "gge105",
+        "$1I106"
+      ],
+      "R6": [
+        "C22809",
+        "0603WAF1502T5E",
+        "gge106",
+        "$1I107"
+      ],
+      "C3": [
+        "C3872443",
+        "CC0805JRX7R7BB274",
+        "gge203",
+        "$1I204"
+      ],
+      "J3": [
+        "C49257",
+        "2.54-1*3P针",
+        "gge303",
+        "$1I304"
+      ]
+    },
+    "partsMatch": true,
+    "schematicEditPersisted": true,
+    "cutDetected": true
+  },
+  "cam": {
+    "F_Cu.gbr": {
+      "match": true,
+      "objects": 81,
+      "maxDeltaMm": 6.5e-06
+    },
+    "B_Cu.gbr": {
+      "match": true,
+      "objects": 29,
+      "maxDeltaMm": 5e-06
+    },
+    "Edge_Cuts.gbr": {
+      "match": true,
+      "objects": 4,
+      "maxDeltaMm": 0.0
+    },
+    "F_Mask.gbr": {
+      "match": true,
+      "objects": 27,
+      "maxDeltaMm": 6.5e-06
+    },
+    "B_Mask.gbr": {
+      "match": true,
+      "objects": 9,
+      "maxDeltaMm": 1.5e-06
+    },
+    "F_Paste.gbr": {
+      "match": true,
+      "objects": 18,
+      "maxDeltaMm": 5e-06
+    },
+    "drill-L1-L2.drl": {
+      "match": true,
+      "objects": 13,
+      "maxDeltaMm": 3e-05,
+      "nativeFile": "Drill_PTH_Through.DRL"
+    },
+    "topSilk": {
+      "androidObjects": 505,
+      "nativeObjects": 356,
+      "note": "Different stroke fonts and arc tessellation; compare visually."
+    }
+  },
+  "replay": {
+    "sourceRevision": "156898eee02065d336e966780652043cf7589ac1817d5931f423862e399ff42a",
+    "mode": "offline-replay",
+    "network": {
+      "airplaneMode": "1",
+      "wifi": "0",
+      "route": "RTNETLINK answers: Network is unreachable"
+    },
+    "identicalArtifacts": [
+      "design.json",
+      "physical.json",
+      "checks.json",
+      "dc.cir",
+      "ac.cir",
+      "tolerance.json"
+    ],
+    "identicalWaveSamples": [
+      "dc.json",
+      "ac.json"
+    ],
+    "identicalNativeContents": true,
+    "identicalCamExceptCreationDates": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ],
+    "spice": {
+      "zero": 0,
+      "full": 2.9641632661126986,
+      "cutoff": 97.89708295021282,
+      "pass": true,
+      "outputs": [
+        {
+          "net": "out1",
+          "zero": 0,
+          "full": 2.9641632661126986,
+          "cutoff": 97.89708295021282,
+          "pass": true,
+          "cornerFullV": [
+            2.9403364160665135,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            92.32699471017092,
+            104.07246806535382
+          ]
+        },
+        {
+          "net": "out2",
+          "zero": 0,
+          "full": 2.9641632661126986,
+          "cutoff": 80.23698481052071,
+          "pass": true,
+          "cornerFullV": [
+            2.9403364160665135,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            75.67022136688597,
+            85.30064082349917
+          ]
+        },
+        {
+          "net": "out3",
+          "zero": 0,
+          "full": 2.9641632661126978,
+          "cutoff": 97.89708295021276,
+          "pass": true,
+          "cornerFullV": [
+            2.940336416066513,
+            2.987899598290211
+          ],
+          "cornerCutoffHz": [
+            92.32699471017088,
+            104.07246806535376
+          ]
+        }
+      ]
+    },
+    "board": {
+      "errors": 0,
+      "brokenErrors": 2,
+      "removedTrace": "source_trace_15__source_trace_17__source_trace_21_mst0_0",
+      "layers": [
+        "F_Cu.gbr",
+        "F_SilkScreen.gbr",
+        "F_Mask.gbr",
+        "F_Paste.gbr",
+        "B_Cu.gbr",
+        "B_SilkScreen.gbr",
+        "B_Mask.gbr",
+        "B_Paste.gbr",
+        "Edge_Cuts.gbr",
+        "drill-L1-L2.drl"
+      ]
+    }
+  },
+  "cost": {
+    "revision": "156898eee02065d336e966780652043cf7589ac1817d5931f423862e399ff42a",
+    "queriedAt": 1796870621582,
+    "currency": "CNY",
+    "lines": [
+      {
+        "code": "C25804",
+        "refs": [
+          "R1",
+          "R3",
+          "R5"
+        ],
+        "quantity": 3,
+        "unitCny": "0.0058",
+        "amountCny": "0.0174",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C22809",
+        "refs": [
+          "R2",
+          "R4",
+          "R6"
+        ],
+        "quantity": 3,
+        "unitCny": "0.0095",
+        "amountCny": "0.0285",
+        "from": 50000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 100,
+        "bulkReference": true
+      },
+      {
+        "code": "C3872443",
+        "refs": [
+          "C1",
+          "C3"
+        ],
+        "quantity": 2,
+        "unitCny": "0.0745",
+        "amountCny": "0.1490",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      },
+      {
+        "code": "C49257",
+        "refs": [
+          "J1",
+          "J2",
+          "J3"
+        ],
+        "quantity": 3,
+        "unitCny": "0.0788",
+        "amountCny": "0.2364",
+        "from": 20000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 20,
+        "bulkReference": true
+      },
+      {
+        "code": "C599915",
+        "refs": [
+          "C2"
+        ],
+        "quantity": 1,
+        "unitCny": "0.2404",
+        "amountCny": "0.2404",
+        "from": 1000,
+        "to": -1,
+        "minimum": 1,
+        "multiple": 1,
+        "bulkReference": true
+      }
+    ],
+    "priced": 5,
+    "bulkReference": true,
+    "subtotalCny": "0.6717"
+  }
+}
