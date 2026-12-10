@@ -119,7 +119,7 @@ class LiveActivity : ProbeActivity() {
             try {
                 val rev = withTimeout(240_000L) { withContext(Dispatchers.IO) {
                     runBoardAgent(provider,turn.getString("model"),key,turn.getString("wish"),
-                        turn.optBoolean("firstCap330"),receipt,context) { name,args ->
+                        turn.optBoolean("firstCap330"),receipt,context,models.key("lcsc")) { name,args ->
                         withContext(ui) {
                             progress(when(name) {
                                 "apply_and_simulate","simulate_design" -> "正在本机运行电路仿真…"

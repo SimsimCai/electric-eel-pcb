@@ -31,6 +31,7 @@ import javax.net.ssl.HttpsURLConnection
 
 class BoardTools(
     private val firstCap330: Boolean,
+    private val catalogKey: String,
     private val invokeLocal: suspend (String, JSONObject) -> JSONObject
 ) : ToolSet {
     var last = JSONObject()
@@ -46,6 +47,7 @@ class BoardTools(
     private var targets = JSONArray()
     private var circuitType = "rc"
     private val foundKinds = mutableSetOf<String>()
+    private val official by lazy { LcscCatalog(catalogKey) }
     val hasSearchResults: Boolean
         get() = "resistor" in foundKinds && "pinheader" in foundKinds &&
             (if (circuitType=="rc") targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds
@@ -72,7 +74,7 @@ class BoardTools(
     suspend fun search_parts(queriesJson: String): String {
         val queries = JSONArray(queriesJson)
         for (q in queries.objects()) {
-            val term = q.optString("keyword").ifBlank { when(q.getString("kind")) {
+            val term = q.optString("keyword").ifBlank { q.optString("code") }.ifBlank { when(q.getString("kind")) {
                 "led" -> "150060RS75000"
                 "mosfet" -> "CSD13381F4"
                 else -> ""
@@ -81,6 +83,16 @@ class BoardTools(
             if (term.isEmpty()) continue
             require(term.length<=80) { "器件关键词过长" }
             val hits = withContext(Dispatchers.IO) {
+                if (catalogKey.isNotBlank()) {
+                    val rows=official.readTool("search_components",JSONObject().put("keyword",term)
+                        .put("original_query",term).put("page_size",8)).getJSONObject("searchResult")
+                        .getJSONArray("productRecordList")
+                    return@withContext JSONArray(rows.objects().map {
+                        val item=it.getJSONObject("productVO")
+                        JSONObject().put("code",item.getString("productCode")).put("mpn",item.getString("productModel"))
+                            .put("package",item.optString("encapsulationModel"))
+                    })
+                }
                 val url = URL("https://jlcsearch.tscircuit.com/api/search?q="+URLEncoder.encode(term,"UTF-8")+"&limit=8")
                 val connection = url.openConnection() as HttpsURLConnection
                 connection.connectTimeout=12000
@@ -93,7 +105,8 @@ class BoardTools(
                     })
                 } finally { connection.disconnect() }
             }
-            q.put("online",JSONObject().put("source","jlcsearch.tscircuit.com").put("keyword",term).put("hits",hits))
+            q.put("online",JSONObject().put("source",if(catalogKey.isBlank()) "jlcsearch.tscircuit.com" else "agent.szlcsc.com")
+                .put("keyword",term).put("hits",hits))
         }
         val groups = invokeLocal("search_parts",JSONObject().put("queries",queries)).getJSONArray("groups")
         return groups.objects().zip(queries.objects()).joinToString("\n") { (group, query) ->
@@ -156,7 +169,8 @@ class BoardTools(
 
 internal suspend fun runBoardAgent(
     provider: String, modelId: String, key: String, wish: String, firstCap330: Boolean,
-    receipt: JSONObject, chatContext: String? = null, invokeLocal: suspend (String, JSONObject) -> JSONObject
+    receipt: JSONObject, chatContext: String? = null, catalogKey: String = "",
+    invokeLocal: suspend (String, JSONObject) -> JSONObject
 ): String = HttpClient(OkHttp).use { http ->
     val deepSeek = provider == "deepseek"
     require(deepSeek || provider == "openai") { "Unknown provider" }
@@ -167,7 +181,7 @@ internal suspend fun runBoardAgent(
     val params = if (deepSeek) DeepSeekParams(temperature = 0.0, additionalProperties = mapOf(
         "thinking" to buildJsonObject { put("type", "disabled") }
     )) else LLMParams()
-    val board = BoardTools(firstCap330, invokeLocal)
+    val board = BoardTools(firstCap330,catalogKey,invokeLocal)
     val tools = board.asTools()
     val apply = tools.single { it.descriptor.name == if(chatContext==null) "apply_and_simulate" else "simulate_design" }.descriptor
     val export = tools.single { it.descriptor.name == "route_and_export" }.descriptor
