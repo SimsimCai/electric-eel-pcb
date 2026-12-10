@@ -49,9 +49,10 @@ async function simulate(design, dir, targetHz = 100) {
   const {runs: [dc, ac]} = await request(new Worker("sim-worker.js", {type: "module"}), decks)
   json(dir + "/dc.json", dc)
   json(dir + "/ac.json", ac)
-  const freq = ac.data.find(col => col.type === "frequency").values.map(f => f.real ?? f)
   const goals = design.testbench.outputs ?? [{net:"out",volts:3,hz:targetHz}]
-  const outputs = goals.map(({net,volts,hz}) => {
+  function readings(dc,ac) {
+    const freq = ac.data.find(col => col.type === "frequency").values.map(f => f.real ?? f)
+    return goals.map(({net,volts,hz}) => {
     const out = run => run.data.find(col => ["v("+net+")",net].includes(col.name.toLowerCase())).values
     const zero = out(dc)[0], full = out(dc).at(-1)
     let cutoff = null
@@ -66,7 +67,27 @@ async function simulate(design, dir, targetHz = 100) {
     }
     return {net,zero,full,cutoff,pass:Math.abs(zero)<=0.001 && Math.abs(full-volts)<=volts*0.05 &&
       (!hz || (Number.isFinite(cutoff) && Math.abs(cutoff-hz)<=hz*0.1))}
-  })
+    })
+  }
+  const outputs = readings(dc,ac)
+  if (design.catalog && outputs.every(o=>o.pass)) {
+    const cases = []
+    for (const upper of [-1,1]) for (const lower of [-1,1]) for (const cap of [-1,1]) {
+      const parts = design.parts.map(p => !p.tolerance ? p : {...p,value:p.value*(1+p.tolerance*
+        (p.kind==="capacitor" ? cap : p.pins.includes("in") ? upper : lower))})
+      const corner = {...design,parts}
+      cases.push({upper,lower,cap,decks:[".dc Vstim 0 5 5",".ac dec 80 0.1 10000"].map(a=>spice(corner,a))})
+    }
+    const {runs} = await request(new Worker("sim-worker.js",{type:"module"}),cases.flatMap(c=>c.decks))
+    const corners = cases.map(({upper,lower,cap},i)=>({upper,lower,cap,outputs:readings(runs[2*i],runs[2*i+1])}))
+    json(dir+"/tolerance.json",corners)
+    for (const [i,out] of outputs.entries()) {
+      const measured = corners.map(c=>c.outputs[i])
+      out.cornerFullV = [Math.min(...measured.map(o=>o.full)),Math.max(...measured.map(o=>o.full))]
+      if (goals[i].hz) out.cornerCutoffHz = [Math.min(...measured.map(o=>o.cutoff)),Math.max(...measured.map(o=>o.cutoff))]
+      out.pass = measured.every(o=>o.pass)
+    }
+  }
   const {zero,full,cutoff} = outputs[0]
   return {zero,full,cutoff,pass:outputs.every(o=>o.pass),...(design.catalog ? {outputs} : {})}
 }
@@ -211,7 +232,8 @@ async function live() {
         result = plan
       } else if (name === "apply_and_simulate" || name === "simulate_design") {
         if (report.simulations.length >= 3 || report.board) throw Error("Design attempts exhausted")
-        design = name==="simulate_design" ? catalogDesign(args.parts,plan,discovered) : snapshot(args)
+        design = name==="simulate_design" ? catalogDesign(args.parts,plan,discovered,
+          location.search==="?replay" && args.scaleProbe ? 196 : undefined) : snapshot(args)
         if (plan && !design.catalog) {
           if (plan.lockedCapNf && plan.lockedCapNf !== args.capNf) throw Error("所选电容与用户指定值不符")
           design.parts.find(p => p.ref === "R1").x = plan.r1Xmm

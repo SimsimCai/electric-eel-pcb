@@ -29,8 +29,8 @@ export function measurementPlan({outputs, lockedCapNf, r1Xmm, circuitType="rc", 
   return {outputs, lockedCapNf, r1Xmm}
 }
 
-export function catalogDesign(list, plan, discovered) {
-  if (!Array.isArray(list) || !list.length || list.length > 8) throw Error("单板最多 8 个实物器件，含接口")
+export function catalogDesign(list, plan, discovered, limit=8) {
+  if (!Array.isArray(list) || !list.length || list.length > limit) throw Error("单板最多 "+limit+" 个实物器件，含接口")
   const refs = new Set(), nets = new Map(), external = new Set()
   const slots = new Map()
   const active = ["led","mosfet"].includes(plan.circuitType)
@@ -59,6 +59,7 @@ export function catalogDesign(list, plan, discovered) {
     if (!Number.isFinite(dx)) throw Error("测试台尚未验证此类器件："+p.kind)
     const x = column + dx + slot*5 + (ref==="R1" ? plan.r1Xmm : 0)
     return {ref, code, kind:p.kind, model:prefix==="J"?undefined:prefix, value:p.value, mpn:p.mpn,
+      ...(["resistor","capacitor"].includes(p.kind) ? {tolerance:Number(p.parameters.match(/±([\d.]+)%/)[1])/100} : {}),
       footprint:p.footprint, pads:p.pads, sample:p.sample, anchors:p.anchors, pins, x, y:dy,
       ...(p.modelPins ? {modelPins:p.modelPins} : {}),
       angle:active || p.kind === "pinheader" || pins[0] === "in" ? 0 : 180}
