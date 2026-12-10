@@ -11,6 +11,7 @@ parser.add_argument("output", type=Path)
 parser.add_argument("channels", nargs="+", type=int)
 parser.add_argument("--serial", default="emulator-5554")
 parser.add_argument("--old-cap", action="store_true")
+parser.add_argument("--public-limit", action="store_true", help="Exercise the same size gate as the live chat")
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=False)
 adb = ["adb", "-s", args.serial]
@@ -34,7 +35,7 @@ for count in args.channels:
         ]:
             parts.append(dict(ref=ref,code=code,pins=pins))
     inputs = dict(plan=plan, searches=[{"queries":[{"kind":k} for k in ("resistor","capacitor","pinheader")]}],
-                  design={"parts":parts,"scaleProbe":True})
+                  design={"parts":parts,"scaleProbe":not args.public_limit})
     payload = json.dumps(inputs).encode()
     (folder/"input.json").write_bytes(payload)
     shell("shell","am","force-stop","lab.rcprobe")
