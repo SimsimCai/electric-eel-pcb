@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
-from gerbonara import GerberFile, ExcellonFile
+from gerbonara import GerberFile, ExcellonFile, LayerStack
 from gerbonara.utils import MM
 
 def features(layer):
@@ -51,6 +51,17 @@ with TemporaryDirectory() as tmp:
     silk = [GerberFile.open(base/"android"/"F_SilkScreen.gbr"), GerberFile.open(next((base/"native").glob("*.GTO")))]
     outputs["topSilk"] = {"androidObjects": len(silk[0].objects), "nativeObjects": len(silk[1].objects),
                           "note": "Different stroke fonts and arc tessellation; compare visually."}
+    if len(sys.argv) == 4:
+        previews = Path(sys.argv[3])
+        previews.mkdir(parents=True, exist_ok=True)
+        for side, silk_layer, index in zip(["android","native"],silk,[0,1]):
+            graphics = {("top","silk"):silk_layer}
+            for key, pair in zip([("top","copper"),("mechanical","outline"),("top","mask"),("top","paste")],
+                                 [layers[0],layers[2],layers[3],layers[5]]):
+                graphics[key] = GerberFile.open(next((base/side).glob(pair[index])))
+            drill = ExcellonFile.open(next((base/side).glob(layers[-1][index])))
+            svg = LayerStack(graphic_layers=graphics,drill_pth=drill).to_pretty_svg(side="top",margin=1)
+            (previews/(side+"-top.svg")).write_text(str(svg))
 print(json.dumps(outputs, indent=2))
 if not all(outputs[name]["match"] for name,_ in layers):
     sys.exit(1)
