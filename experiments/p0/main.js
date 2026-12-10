@@ -3,6 +3,7 @@ import JSZip from "jszip"
 import {boardElement, snapshot, spice} from "./design.js"
 import {instantiateLibrary, manufacturingLayers, nativeProject} from "./native.js"
 import {catalogDesign, measurementPlan, searchParts} from "./catalog.js"
+import {activeBench} from "./operating-point.js"
 
 let evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -35,6 +36,14 @@ function request(worker, data) {
   }))
 }
 async function simulate(design, dir, targetHz = 100) {
+  if (design.testbench.circuitType) {
+    const models = await (await fetch("vendor-models.json")).json()
+    const {decks,measure} = activeBench(design,models)
+    decks.forEach((deck,i)=>evidence.file(dir+"/op-"+i+".cir",deck))
+    const {runs}=await request(new Worker("sim-worker.js",{type:"module"}),decks)
+    json(dir+"/op.json",runs)
+    return measure(runs)
+  }
   const decks = [".dc Vstim 0 5 0.5", ".ac dec 80 0.1 10000"].map(a => spice(design, a))
   decks.forEach((deck, i) => evidence.file(dir + ["/dc.cir", "/ac.cir"][i], deck))
   const {runs: [dc, ac]} = await request(new Worker("sim-worker.js", {type: "module"}), decks)
@@ -212,7 +221,7 @@ async function live() {
         json(report.revision + "/design.json", design)
         report.spice = await simulate(design, report.revision, plan?.targetHz)
         result = {revision: report.revision, ...report.spice}
-        if (design.catalog && !result.pass) {
+        if (design.catalog && !design.testbench.circuitType && !result.pass) {
           result.tuning = result.outputs.flatMap((o,i) => {
             const goal = plan.outputs[i]
             const cap = design.parts.find(p=>p.kind==="capacitor" && p.pins.includes(o.net) && p.pins.includes("0"))

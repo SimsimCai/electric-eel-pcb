@@ -30,7 +30,7 @@ export function boardElement(design) {
   const nets = new Map()
   for (const p of design.parts) {
     const header = p.kind === "pinheader", capacitor = p.kind === "capacitor"
-    const attrs = header ? (design.catalog ? {} : {pinLabels: {pin1: "IN", pin2: "GND", pin3: "OUT"}}) :
+    const attrs = p.modelPins ? {} : header ? (design.catalog ? {} : {pinLabels: {pin1: "IN", pin2: "GND", pin3: "OUT"}}) :
       {[p.model === "R" ? "resistance" : "capacitance"]: p.value}
     const pads = p.pins.map((_, i) => {
       const portHints = [String(i + 1)]
@@ -54,7 +54,7 @@ export function boardElement(design) {
       return element("smtpad", {shape: "rect", portHints, pcbX: (2 * i - 1) * (capacitor ? 39.37 : 29.66) * 0.0254,
         width: (capacitor ? 55.512 : 31.751) * 0.0254, height: (capacitor ? 53.15 : 34.016) * 0.0254})
     })
-    elements.push(element(header ? "chip" : p.kind, {key: p.ref, name: p.ref, pcbX: p.x, pcbY: p.y,
+    elements.push(element(header || p.modelPins ? "chip" : p.kind, {key: p.ref, name: p.ref, pcbX: p.x, pcbY: p.y,
       pcbRotation: p.angle, ...attrs, children: element("footprint", {children: pads})}))
     p.pins.forEach((net, i) => {
       const pin = "." + p.ref + " > .pin" + (i + 1)
