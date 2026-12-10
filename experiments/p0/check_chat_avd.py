@@ -19,10 +19,11 @@ parser.add_argument("--serial", default="emulator-5554")
 parser.add_argument("--catalog", action="store_true", help="Design and verify two independent outputs from the component library")
 parser.add_argument("--active", choices=["led","mosfet","switch_led"])
 parser.add_argument("--three-channels",action="store_true")
+parser.add_argument("--twenty",choices=["filter","mixed"],help="Generate five separate three-pin outputs from a live chat")
 parser.add_argument("--measurements",choices=["free","repair"],help="Chat with a DC/AC contract; repair adds a first-trial purchasing constraint")
 parser.add_argument("--cost", action="store_true", help="Check the official parts estimate on a catalog or active board")
 args = parser.parse_args()
-if args.cost and not (args.catalog or args.active or args.measurements):
+if args.cost and not (args.catalog or args.active or args.measurements or args.twenty):
     parser.error("--cost needs --catalog or --active")
 out = args.output
 out.mkdir(parents=True, exist_ok=False)
@@ -118,13 +119,22 @@ try:
     exists = subprocess.run(adb + ["shell","run-as",package,"test","-f","files/chats.json"]).returncode == 0
     previous_chats = {c["id"] for c in json.loads(private("files/chats.json"))} if exists else set()
     screenshot("home")
-    if args.catalog or args.active or args.measurements:
+    if args.catalog or args.active or args.measurements or args.twenty:
         wishes = {"led":"Design a 5 V red LED indicator with about 3 mA of forward current",
                   "mosfet":"Use a 3.3 V GPIO to switch a 5 V 1k ohm resistive load with an N-channel MOSFET",
                   "switch_led":"Make a 3.3 V GPIO switch for a 5 V 1k resistive load with a red 3 mA status LED that turns on and off with the load"}
         wish = wishes.get(args.active,"Scale a common 0-5 V signal to two separate 0-3 V low-pass outputs with cutoff frequencies of 100 Hz and 80 Hz respectively")
         if args.three_channels:
             wish="Scale one 0-5 V input to three independent 0-3 V low-pass outputs at 100 Hz, 80 Hz and 100 Hz respectively. Give each output its own three-pin connector."
+        if args.twenty:
+            find("每块板最多 20 个器件，含接口")
+            wish=("Scale a common 0-5 V signal to five independent 0-3 V low-pass outputs each with 100 Hz cutoff "
+                  "and give each output a separate three-pin connector")
+            if args.twenty=="mixed":
+                wish=("Make a 5 V signal monitor with a 10 ohm source and five separate three-pin connectors each exposing input ground and one output "
+                      "with its own 1 megohm external load. At 5 V DC out1 out3 out5 each need 2.85 to 3.15 V and "
+                      "out2 out4 each need a red indicator lit at 1.5 to 2.4 V and a separate 100 nF bypass capacitor. "
+                      "At 1 kHz the gain relative to the source at each of all five outputs must be at most 0.12")
         if args.measurements:
             wish=("Design a high-pass signal board for a 50 ohm source at 5 V DC and a 1 megohm output load "
                   "with DC output magnitude at most 1 mV and gain relative to the ideal source at most 0.12 at 10 Hz "
@@ -140,8 +150,30 @@ try:
         with ZipFile(out/"turn-1.zip") as z:
             report=json.loads(z.read("report.json"))
             design=json.loads(z.read(t["revision"]+"/design.json"))
-            assert design["catalog"] and len(design["parts"])<=(12 if args.three_channels or args.measurements else 8)
-            if args.measurements:
+            assert design["catalog"] and len(design["parts"])<=20
+            if args.twenty:
+                parts=design["parts"]
+                nets={f"out{i}" for i in range(1,6)} if args.twenty=="mixed" else {o["net"] for o in design["testbench"]["outputs"]}
+                assert len(parts)==20 and len(nets)==5 and report["spice"]["pass"]
+                headers=[set(p["pins"]) for p in parts if p["kind"]=="pinheader"]
+                assert len(headers)==5 and all({"in","0",net} in headers for net in nets)
+                if args.twenty=="filter":
+                    assert all(o["pass"] for o in report["spice"]["outputs"])
+                    assert all(o["volts"]==3 and o["hz"]==100 for o in design["testbench"]["outputs"])
+                else:
+                    contract=design["testbench"]["contract"]
+                    assert contract["source"]=={"net":"in","dcV":5,"resistanceOhm":10}
+                    assert {l["net"]:l["ohms"] for l in contract["loads"]}==dict.fromkeys(nets,1e6)
+                    leds=[p for p in parts if p["kind"]=="led"]
+                    for net in nets:
+                        lit=net in ("out2","out4")
+                        dc,ac=[next(r for r in report["spice"]["readings"] if r["net"]==net and r["kind"]==kind) for kind in ("dc_voltage","ac_gain")]
+                        assert (dc["min"],dc["max"])==((1.5,2.4) if lit else (2.85,3.15)) and dc["pass"]
+                        assert ac["hz"]==1000 and ac["max"]==0.12 and ac["pass"]
+                        if lit:
+                            assert any([p["pins"][i-1] for i in p["modelPins"]]==[net,"0"] for p in leds)
+                            assert any(p["kind"]=="capacitor" and set(p["pins"])=={net,"0"} and p["value"]==1e-7 for p in parts)
+            elif args.measurements:
                 plan=report["plan"]
                 contract=plan["contract"]
                 assert plan["circuitType"]=="measurements" and contract["source"]["dcV"]==5 and contract["source"]["resistanceOhm"]==50
