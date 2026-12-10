@@ -1,4 +1,4 @@
-export function validateContract({source, loads, checks}, validNet) {
+export function validateContract({source, loads, checks, requiredParts=[]}, validNet) {
   const signal = net => validNet(net) && net !== "0"
   const positive = value => Number.isFinite(value) && value > 0
   if (!signal(source.net) || !Number.isFinite(source.dcV) || !Number.isFinite(source.resistanceOhm) || source.resistanceOhm < 0)
@@ -11,7 +11,12 @@ export function validateContract({source, loads, checks}, validNet) {
     (c.min===undefined && c.max===undefined) || (c.min!==undefined && !Number.isFinite(c.min)) ||
     (c.max!==undefined && !Number.isFinite(c.max)) || c.min>c.max))
     throw Error("每个指标须提供测量节点、类型、对应频点和有效上下限")
-  return {source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
+  if (!Array.isArray(requiredParts) || requiredParts.some(p=>
+    !["led","mosfet","resistor","capacitor","pinheader"].includes(p.kind) || !Number.isInteger(p.count) || p.count<1 ||
+    (p.net!==undefined && !validNet(p.net)) || (p.value!==undefined && !positive(p.value))))
+    throw Error("指定的实物需要器件类别、数量、可选节点和 SI 料值")
+  return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value})=>({kind,count,net,value}))} : {}),
+    source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
     loads:loads.map(({net,ohms})=>({net,ohms})),checks:checks.map(({kind,net,hz,min,max})=>({kind,net,hz,min,max}))}
 }
 

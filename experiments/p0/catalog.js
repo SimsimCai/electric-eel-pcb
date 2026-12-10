@@ -73,6 +73,11 @@ export function catalogDesign(list, plan, discovered, limit=limits.maxParts) {
   })
   if (plan.lockedCapNf && !parts.some(p => p.ref==="C1" && Math.abs(p.value*1e9-plan.lockedCapNf)<0.001))
     throw Error("C1 必须保留用户指定的容值")
+  for (const req of plan.contract?.requiredParts ?? []) {
+    const found=parts.filter(p=>p.kind===req.kind && (!req.net || p.pins.includes(req.net)) &&
+      (req.value===undefined || Math.abs(p.value/req.value-1)<1e-9))
+    if (found.length!==req.count) throw Error("未满足用户锁定的实物要求："+JSON.stringify(req)+"，当前匹配 "+found.length+" 件")
+  }
   for (const kind of mixed ? ["mosfet","led"] : active ? [plan.circuitType] : [])
     if (parts.filter(p=>p.kind===kind).length!==1) throw Error("本测试台需一颗 "+kind)
   if (general) for (const {net} of plan.contract.checks) if (!nets.has(net)) throw Error("缺少测量节点："+net)
