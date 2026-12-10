@@ -52,3 +52,42 @@ export function measurementBench(design, models) {
   }
   return {decks,measure}
 }
+
+// Two-node nodal admittance estimate for small passive networks. The submitted
+// pin graph decides which branch a part belongs to. ngspice still decides pass.
+export function passiveChoices(design, candidates) {
+  const {source,loads,checks} = design.testbench.contract
+  const nodes = [...new Set(checks.map(c=>c.net))]
+  const parts = design.parts.filter(p=>p.kind!=="pinheader")
+  if (nodes.length!==1 || nodes[0]===source.net || parts.length!==2 ||
+      parts.some(p=>!["resistor","capacitor"].includes(p.kind) ||
+        p.pins.some(n=>!["0",source.net,nodes[0]].includes(n))) ||
+      loads.some(l=>l.net!==nodes[0])) return []
+  const loadG = loads.reduce((s,l)=>s+1/l.ohms,0)
+  const options = parts.map(p=>candidates.filter(c=>c.kind===p.kind))
+  const choices = []
+  for (const first of options[0]) for (const second of options[1]) {
+    const pair=[first,second]
+    const values=checks.map(c=>{
+      // A is the input shunt, B the output shunt and X the coupling branch.
+      const g=[0,loadG,0], b=[0,0,0]
+      parts.forEach((p,i)=>{
+        if (p.pins[0]===p.pins[1]) return
+        const k=p.pins.includes("0") ? (p.pins.includes(source.net)?0:1) : 2
+        if (p.kind==="resistor") g[k]+=1/pair[i].value
+        else b[k]+=2*Math.PI*(c.hz??0)*pair[i].value
+      })
+      // Vout/Vsrc = X / (B+X + Rs*(A*B+A*X+B*X)).
+      let real=g[1]+g[2], imag=b[1]+b[2]
+      for (const [i,j] of [[0,1],[0,2],[1,2]]) {
+        real+=source.resistanceOhm*(g[i]*g[j]-b[i]*b[j])
+        imag+=source.resistanceOhm*(g[i]*b[j]+b[i]*g[j])
+      }
+      return c.kind==="dc_voltage" ? source.dcV*g[2]/real : Math.hypot(g[2],b[2])/Math.hypot(real,imag)
+    })
+    if (values.every((v,i)=>Number.isFinite(v) && v>=(checks[i].min??-Infinity) && v<=(checks[i].max??Infinity))) {
+      choices.push({parts:parts.map((p,i)=>({ref:p.ref,code:pair[i].code,value:pair[i].value})),predicted:values})
+    }
+  }
+  return choices.slice(0,3)
+}

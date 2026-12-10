@@ -4,7 +4,7 @@ import {boardElement, snapshot, spice} from "./design.js"
 import {instantiateLibrary, manufacturingLayers, nativeProject} from "./native.js"
 import {catalogDesign, measurementPlan, searchParts} from "./catalog.js"
 import {activeBench} from "./operating-point.js"
-import {measurementBench} from "./measurement-bench.js"
+import {measurementBench, passiveChoices} from "./measurement-bench.js"
 
 let evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -246,6 +246,11 @@ async function live() {
         json(report.revision + "/design.json", design)
         report.spice = await simulate(design, report.revision, plan?.targetHz)
         result = {revision: report.revision, ...report.spice}
+        if (!result.pass && result.type==="measurements") {
+          const candidates=searchParts([{kind:"resistor"},{kind:"capacitor"}])
+            .flatMap(group=>group.candidates).filter(p=>discovered.has(p.code))
+          result.estimatedOptions=passiveChoices(design,candidates)
+        }
         if (design.catalog && !design.testbench.circuitType && !result.pass) {
           result.tuning = result.outputs.flatMap((o,i) => {
             const goal = plan.outputs[i]
