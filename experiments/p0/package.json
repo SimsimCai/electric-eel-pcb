@@ -10,7 +10,7 @@
     "@tscircuit/solver-utils": "0.0.16",
     "circuit-json": "0.0.567",
     "circuit-json-to-connectivity-map": "0.0.38",
-    "circuit-json-to-gerber": "0.0.128",
+    "circuit-json-to-gerber": "0.0.132",
     "comlink": "4.4.2",
     "eecircuit-engine": "1.9.0",
     "esbuild": "0.25.12",

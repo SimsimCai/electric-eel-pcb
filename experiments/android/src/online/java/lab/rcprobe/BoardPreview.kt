@@ -5,19 +5,53 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.view.MotionEvent
 import android.view.View
 import org.json.JSONObject
+import kotlin.math.hypot
 
 /** All board coordinates are in millimetres, relative to the board centre with Y up. */
 internal class BoardPreview(context: Context, private val geometry: JSONObject) : View(context) {
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var guide: BoardGuide? = null
+    private var selected: GuidePin? = null
+    private var onProbe: ((GuidePin) -> Unit)? = null
+    private var scale = 1f
 
     init { contentDescription = "本轮实布 PCB，顶层和底层铜线、焊盘及钻孔" }
+
+    fun enableProbes(board: BoardGuide, select: (GuidePin) -> Unit) {
+        guide = board
+        onProbe = select
+        isClickable = true
+    }
+
+    fun highlight(pin: GuidePin) {
+        selected = pin
+        contentDescription = "顶视图，已选择 $pin"
+        invalidate()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val board = guide ?: return super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP) {
+            val x = (event.x - width/2f)/scale
+            val y = (height/2f - event.y)/scale
+            fun distance(p: GuidePin) = hypot(x-p.x, y-p.y)
+            val nearest = board.pins.minBy { distance(it) }
+            if (distance(nearest)*scale <= 22*resources.displayMetrics.density) {
+                val probe = if (nearest in board.probes) nearest else board.probes.first { it.net == nearest.net }
+                onProbe?.invoke(probe)
+                performClick()
+            }
+        }
+        return true
+    }
 
     override fun onDraw(canvas: Canvas) {
         val w = geometry.getDouble("width").toFloat()
         val h = geometry.getDouble("height").toFloat()
-        val scale = minOf(width / (w + 2), height / (h + 2))
+        scale = minOf(width / (w + 2), height / (h + 2))
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
         canvas.scale(scale, -scale)
@@ -42,6 +76,22 @@ internal class BoardPreview(context: Context, private val geometry: JSONObject) 
             else canvas.drawOval(x-a, y-b, x+a, y+b, ink)
             ink.color = Color.rgb(18, 36, 37)
             canvas.drawCircle(x, y, p.getDouble(4).toFloat()/2, ink)
+        }
+        selected?.let { pin ->
+            val board = requireNotNull(guide)
+            ink.style = Paint.Style.STROKE
+            ink.strokeWidth = 0.24f
+            ink.color = Color.rgb(80, 250, 201)
+            for (p in board.pins) if (p.net == pin.net) canvas.drawCircle(p.x,p.y,0.97f,ink)
+            val ground = board.ground(pin)
+            ink.color = Color.WHITE
+            canvas.drawCircle(ground.x,ground.y,1.15f,ink)
+            if (pin.net != "0") {
+                ink.color = Color.rgb(255, 98, 87)
+                ink.strokeWidth = 0.4f
+                canvas.drawCircle(pin.x,pin.y,1.16f,ink)
+            }
+            ink.style = Paint.Style.FILL
         }
         canvas.scale(1f, -1f)
         ink.color = Color.WHITE

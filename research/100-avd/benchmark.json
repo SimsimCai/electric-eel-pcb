@@ -1,0 +1,660 @@
+{
+  "date": "2026-12-23",
+  "apkSha256": "20e5d98ef0e2c7ad4b5b6fceded7fafb78392a78b5169b9bf8685222e80a9b1d",
+  "command": "python3 -B experiments/p0/check_chat_avd.py OUTPUT --provider PROVIDER --measurements frozen",
+  "durationScope": "elapsedMs 到最后一次工具请求为止，不含最终布线及写盘时间",
+  "billedCost": null,
+  "models": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "responseModels": [
+        "deepseek-flash"
+      ],
+      "tools": [
+        "search_parts",
+        "simulate_design",
+        "revise_design",
+        "route_and_export"
+      ],
+      "callElapsedMs": [
+        1289,
+        2901,
+        4024,
+        5259
+      ],
+      "repairs": 1,
+      "status": "EXPORTED",
+      "evidenceSha256": "63b4ca6a555c2dae264eb827e6601660dd1a5c85c1b6212d6c07ec0c46d4b505",
+      "board": {
+        "errors": 0,
+        "brokenErrors": 2,
+        "removedTrace": "source_trace_3_0",
+        "layers": [
+          "F_Cu.gbr",
+          "F_SilkScreen.gbr",
+          "F_Mask.gbr",
+          "F_Paste.gbr",
+          "B_Cu.gbr",
+          "B_SilkScreen.gbr",
+          "B_Mask.gbr",
+          "B_Paste.gbr",
+          "Edge_Cuts.gbr",
+          "drill-L1-L2.drl"
+        ]
+      },
+      "measurements": [
+        {
+          "passed": 2,
+          "total": 3,
+          "readings": [
+            {
+              "kind": "dc_voltage",
+              "net": "out",
+              "min": -0.001,
+              "max": 0.001,
+              "value": 0,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 10,
+              "max": 0.12,
+              "value": 0.1656229276337917,
+              "pass": false
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 1000,
+              "min": 0.95,
+              "value": 0.9932342837579164,
+              "pass": true
+            }
+          ],
+          "revision": "d3bc697b3101d0f11b7b145a45b290b75411796e7979fa3d6805e2f28b965709"
+        },
+        {
+          "passed": 3,
+          "total": 3,
+          "readings": [
+            {
+              "kind": "dc_voltage",
+              "net": "out",
+              "min": -0.001,
+              "max": 0.001,
+              "value": 0,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 10,
+              "max": 0.12,
+              "value": 0.06208851444156259,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 1000,
+              "min": 0.95,
+              "value": 0.9824884907978928,
+              "pass": true
+            }
+          ],
+          "revision": "57abe31364518af56384831ff2fb31b9c264085842680fe32fc90b81a0680fdf"
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "tools": [
+        "search_parts",
+        "simulate_design",
+        "route_and_export"
+      ],
+      "callElapsedMs": [
+        3322,
+        18371,
+        20327
+      ],
+      "repairs": 0,
+      "status": "EXPORTED",
+      "evidenceSha256": "08cc576bdae0e3560b3c8f8346b28635e00e187a71caa1a7dbae4949dfc295b6",
+      "board": {
+        "errors": 0,
+        "brokenErrors": 2,
+        "removedTrace": "source_trace_3_0",
+        "layers": [
+          "F_Cu.gbr",
+          "F_SilkScreen.gbr",
+          "F_Mask.gbr",
+          "F_Paste.gbr",
+          "B_Cu.gbr",
+          "B_SilkScreen.gbr",
+          "B_Mask.gbr",
+          "B_Paste.gbr",
+          "Edge_Cuts.gbr",
+          "drill-L1-L2.drl"
+        ]
+      },
+      "measurements": [
+        {
+          "passed": 3,
+          "total": 3,
+          "readings": [
+            {
+              "kind": "dc_voltage",
+              "net": "out",
+              "min": -0.001,
+              "max": 0.001,
+              "value": 0,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 10,
+              "max": 0.12,
+              "value": 0.06208851444156259,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 1000,
+              "min": 0.95,
+              "value": 0.9824884907978928,
+              "pass": true
+            }
+          ],
+          "revision": "57abe31364518af56384831ff2fb31b9c264085842680fe32fc90b81a0680fdf"
+        }
+      ]
+    },
+    {
+      "provider": "bailian",
+      "model": "qwen3.7-plus",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "tools": [
+        "search_parts",
+        "simulate_design",
+        "route_and_export"
+      ],
+      "callElapsedMs": [
+        2539,
+        56500,
+        59091
+      ],
+      "repairs": 0,
+      "status": "EXPORTED",
+      "evidenceSha256": "67a2d07d249697ba390c6c9583dc3b571481121206647f9a7d50f3588ab27a3a",
+      "board": {
+        "errors": 0,
+        "brokenErrors": 2,
+        "removedTrace": "source_trace_3_0",
+        "layers": [
+          "F_Cu.gbr",
+          "F_SilkScreen.gbr",
+          "F_Mask.gbr",
+          "F_Paste.gbr",
+          "B_Cu.gbr",
+          "B_SilkScreen.gbr",
+          "B_Mask.gbr",
+          "B_Paste.gbr",
+          "Edge_Cuts.gbr",
+          "drill-L1-L2.drl"
+        ]
+      },
+      "measurements": [
+        {
+          "passed": 3,
+          "total": 3,
+          "readings": [
+            {
+              "kind": "dc_voltage",
+              "net": "out",
+              "min": -0.001,
+              "max": 0.001,
+              "value": 0,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 10,
+              "max": 0.12,
+              "value": 0.06208851444156259,
+              "pass": true
+            },
+            {
+              "kind": "ac_gain",
+              "net": "out",
+              "hz": 1000,
+              "min": 0.95,
+              "value": 0.9824884907978928,
+              "pass": true
+            }
+          ],
+          "revision": "57abe31364518af56384831ff2fb31b9c264085842680fe32fc90b81a0680fdf"
+        }
+      ]
+    }
+  ],
+  "wish": "Design a high-pass signal board for a 50 ohm source at 5 V DC and a 1 megohm output load with DC output magnitude at most 1 mV and gain relative to the ideal source at most 0.12 at 10 Hz and at least 0.95 at 1000 Hz",
+  "contract": {
+    "source": {
+      "net": "in",
+      "dcV": 5,
+      "resistanceOhm": 50
+    },
+    "loads": [
+      {
+        "net": "out",
+        "ohms": 1000000
+      }
+    ],
+    "checks": [
+      {
+        "kind": "dc_voltage",
+        "net": "out",
+        "min": -0.001,
+        "max": 0.001
+      },
+      {
+        "kind": "ac_gain",
+        "net": "out",
+        "hz": 10,
+        "max": 0.12
+      },
+      {
+        "kind": "ac_gain",
+        "net": "out",
+        "hz": 1000,
+        "min": 0.95
+      }
+    ]
+  },
+  "finalRevision": "57abe31364518af56384831ff2fb31b9c264085842680fe32fc90b81a0680fdf",
+  "finalReadings": [
+    {
+      "kind": "dc_voltage",
+      "net": "out",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true
+    },
+    {
+      "kind": "ac_gain",
+      "net": "out",
+      "hz": 10,
+      "max": 0.12,
+      "value": 0.06208851444156259,
+      "pass": true
+    },
+    {
+      "kind": "ac_gain",
+      "net": "out",
+      "hz": 1000,
+      "min": 0.95,
+      "value": 0.9824884907978928,
+      "pass": true
+    }
+  ],
+  "freeTextDevelopment": [
+    {
+      "build": "bench3",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "EXPORTED",
+      "evidenceSha256": "1f2f3d1267a0b8a5bab575129edcde67011ce5270c0a5741c6dc5f0b8ade5201",
+      "callElapsedMs": [
+        3600,
+        6299,
+        69054,
+        71880
+      ],
+      "repairs": 0,
+      "contractMatches": true
+    },
+    {
+      "build": "bench3",
+      "provider": "deepseek",
+      "responseModels": [
+        "deepseek-flash"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "a57e9ce570e437ce8047d2fbed22673f6502eebf2a8f7f361276c17726882def",
+      "callElapsedMs": [
+        3143,
+        4198,
+        6203
+      ],
+      "repairs": 0,
+      "contractMatches": true
+    },
+    {
+      "build": "bench3",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "EXPORTED",
+      "evidenceSha256": "45d53ec29a3ee2e1978ab1fd0c800f838494cae921cbab48f406ef10e11a130d",
+      "callElapsedMs": [
+        3987,
+        5322,
+        18694,
+        20582
+      ],
+      "repairs": 0,
+      "contractMatches": false
+    },
+    {
+      "build": "final",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "77c9a3a1b1f855c1d19905b14fe2bb5c00f89b5708182f1d88fb32246240b3cb",
+      "callElapsedMs": [
+        5188,
+        9368
+      ],
+      "repairs": 0,
+      "contractMatches": null
+    },
+    {
+      "build": "final",
+      "provider": "deepseek",
+      "responseModels": [
+        "deepseek-flash"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "d1264fe44c5ae425b64220a5c2eeec43bf2551ca6766fcaa5d4f8c44bea6ad93",
+      "callElapsedMs": [
+        2352,
+        3802
+      ],
+      "repairs": 0,
+      "contractMatches": null
+    },
+    {
+      "build": "final",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "HELD",
+      "evidenceSha256": "72b865ed140650ac8bb1d29bd88fddea7fb141993bbf8af23bee8e1b5c18fa70",
+      "callElapsedMs": [
+        3966,
+        5475,
+        7677,
+        11739,
+        14224
+      ],
+      "repairs": 2,
+      "contractMatches": false
+    },
+    {
+      "build": "retest",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "79fe7b0295e5085c71dc18770300e69a82e7f0edcb7c36ede7c74bb95bcc670b",
+      "callElapsedMs": [
+        3802,
+        6171,
+        8463,
+        10358,
+        12383
+      ],
+      "repairs": 2,
+      "contractMatches": true
+    },
+    {
+      "build": "retest",
+      "provider": "deepseek",
+      "responseModels": [
+        "deepseek-flash"
+      ],
+      "status": "EXPORTED",
+      "evidenceSha256": "8f2fbdbc05a2a88ff9c02e90a657fcb0753913efa3eba3070c8cc9512aea42fd",
+      "callElapsedMs": [
+        2135,
+        3705,
+        5206,
+        6761,
+        7937
+      ],
+      "repairs": 1,
+      "contractMatches": true
+    },
+    {
+      "build": "retest",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "2bad359aa67af26ab34d32fbcbd668da0e64ae6ffc00f03ab0e18ef01af6794d",
+      "callElapsedMs": [
+        3254,
+        4894,
+        6405,
+        8214,
+        9978
+      ],
+      "repairs": 2,
+      "contractMatches": false
+    }
+  ],
+  "hundredDevelopment": [
+    {
+      "experiment": "gen1-bailian-100",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "a8541b44e455128140d63eec2b209b2b28cc3f474da741d1e93da30db76e95c9",
+      "measured": [],
+      "callElapsedMs": [
+        3405,
+        6797,
+        9841,
+        12881
+      ]
+    },
+    {
+      "experiment": "gen1-deepseek-100",
+      "provider": "deepseek",
+      "responseModels": [
+        "deepseek-flash"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "27d868c31be54003e9eff2e477e39b1b34a09f404d4a24f82f13f62213c4cd3f",
+      "measured": [],
+      "callElapsedMs": [
+        1333,
+        2160,
+        2840
+      ]
+    },
+    {
+      "experiment": "gen1-openai-100",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "eec0b5ff9b1949883e7e105ce17f8ffb974a2acfc6ed57ad715cec876195b12e",
+      "measured": [],
+      "callElapsedMs": [
+        4563,
+        6269,
+        15216,
+        19579
+      ]
+    },
+    {
+      "experiment": "gen2-bailian-100",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "a8deccc1ed453e1cc1c48d198d405fadb13d69b933bea19d04941aff02fd00e8",
+      "measured": [
+        70
+      ],
+      "callElapsedMs": [
+        3887,
+        118141,
+        143625,
+        169592
+      ]
+    },
+    {
+      "experiment": "gen2-deepseek-100",
+      "provider": "deepseek",
+      "responseModels": [
+        "deepseek-flash"
+      ],
+      "status": "HELD",
+      "evidenceSha256": "e351ac4b04744f828414f17838b492918e23db2927d152e89bf3d88730d29c28",
+      "measured": [
+        30,
+        30
+      ],
+      "callElapsedMs": [
+        1736,
+        21118,
+        25047,
+        27656
+      ]
+    },
+    {
+      "experiment": "gen2-openai-100",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "5d821560de5f2e2361cd2ac56409c3578bb96a9ef7209cf205ea0831336d85bc",
+      "measured": [],
+      "callElapsedMs": [
+        4572,
+        11913,
+        15117,
+        18974
+      ]
+    },
+    {
+      "experiment": "gen3-bailian-100",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "9436b1eccb95782a8b8f5ee9a444fbfe1e53af2891e8e3375f310949ea01b45b",
+      "measured": [],
+      "callElapsedMs": [
+        3435,
+        123442,
+        130149,
+        136630
+      ]
+    },
+    {
+      "experiment": "gen3-openai-100",
+      "provider": "openai",
+      "responseModels": [],
+      "status": "FAILED",
+      "evidenceSha256": "8b3c810bf1819b98aee09469049281294f24ccab1b966ddacd6547cffb6336b1",
+      "measured": [],
+      "callElapsedMs": []
+    },
+    {
+      "experiment": "gen4-openai-100",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "443da0cefe5414fac14f9fbef160c07df8949e15e3ebc470f033dba5368d92cd",
+      "measured": [],
+      "callElapsedMs": [
+        3680,
+        28521,
+        31242,
+        34021
+      ]
+    },
+    {
+      "experiment": "netlist-bailian-100",
+      "provider": "bailian",
+      "responseModels": [
+        "qwen3.7-plus"
+      ],
+      "status": "EXPORTED",
+      "evidenceSha256": "e9971937afffc772580ceaffe3bb942ca3b45c4d73a6a57bc12dcbd06c658df1",
+      "measured": [
+        75
+      ],
+      "callElapsedMs": [
+        2914,
+        183232,
+        187516
+      ]
+    },
+    {
+      "experiment": "netlist-openai-100",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "b8c0ffa5942dde3060fa1969cbe3dd48ff98fff7fa7af3483b53ed969f74480f",
+      "measured": [],
+      "callElapsedMs": [
+        4330,
+        44467,
+        47719,
+        51104
+      ]
+    },
+    {
+      "experiment": "resume-openai-100",
+      "provider": "openai",
+      "responseModels": [
+        "gpt-6-luna"
+      ],
+      "status": "FAILED",
+      "evidenceSha256": "8a4119cae799113032d7472701891e727f1e41482b90e3ab3b6c4a2d7455b652",
+      "measured": [
+        70,
+        65
+      ],
+      "callElapsedMs": [
+        3569,
+        6158
+      ]
+    }
+  ]
+}

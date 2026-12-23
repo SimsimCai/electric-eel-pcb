@@ -1,0 +1,2105 @@
+{
+  "status": "PASS",
+  "mode": "koog-live",
+  "delivery": "UNVERIFIED",
+  "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+  "wish": "设计一块共用 5 V 输入的信号采集测试板，正好 100 个实物位号。五个测试工位各有两个不同量程的低通输出 a、b，红灯指示与去耦输出 led，交流耦合输出 hp 和带通输出 bp。每个输出独立，分别用三针接口引出输入、地和该输出。工位以数字为后缀。请自主设计、查料、连接并根据整板仿真修正，所有器件必须承担功能，不允许凑数。",
+  "plan": {
+    "circuitType": "measurements",
+    "contract": {
+      "requiredParts": [
+        {
+          "kind": "led",
+          "count": 1,
+          "net": "led1"
+        },
+        {
+          "kind": "capacitor",
+          "count": 1,
+          "net": "led1"
+        },
+        {
+          "kind": "led",
+          "count": 1,
+          "net": "led2"
+        },
+        {
+          "kind": "capacitor",
+          "count": 1,
+          "net": "led2"
+        },
+        {
+          "kind": "led",
+          "count": 1,
+          "net": "led3"
+        },
+        {
+          "kind": "capacitor",
+          "count": 1,
+          "net": "led3"
+        },
+        {
+          "kind": "led",
+          "count": 1,
+          "net": "led4"
+        },
+        {
+          "kind": "capacitor",
+          "count": 1,
+          "net": "led4"
+        },
+        {
+          "kind": "led",
+          "count": 1,
+          "net": "led5"
+        },
+        {
+          "kind": "capacitor",
+          "count": 1,
+          "net": "led5"
+        }
+      ],
+      "partCount": 100,
+      "ports": [
+        [
+          "in",
+          "0",
+          "a1"
+        ],
+        [
+          "in",
+          "0",
+          "a2"
+        ],
+        [
+          "in",
+          "0",
+          "a3"
+        ],
+        [
+          "in",
+          "0",
+          "a4"
+        ],
+        [
+          "in",
+          "0",
+          "a5"
+        ],
+        [
+          "in",
+          "0",
+          "b1"
+        ],
+        [
+          "in",
+          "0",
+          "b2"
+        ],
+        [
+          "in",
+          "0",
+          "b3"
+        ],
+        [
+          "in",
+          "0",
+          "b4"
+        ],
+        [
+          "in",
+          "0",
+          "b5"
+        ],
+        [
+          "in",
+          "0",
+          "led1"
+        ],
+        [
+          "in",
+          "0",
+          "led2"
+        ],
+        [
+          "in",
+          "0",
+          "led3"
+        ],
+        [
+          "in",
+          "0",
+          "led4"
+        ],
+        [
+          "in",
+          "0",
+          "led5"
+        ],
+        [
+          "in",
+          "0",
+          "hp1"
+        ],
+        [
+          "in",
+          "0",
+          "hp2"
+        ],
+        [
+          "in",
+          "0",
+          "hp3"
+        ],
+        [
+          "in",
+          "0",
+          "hp4"
+        ],
+        [
+          "in",
+          "0",
+          "hp5"
+        ],
+        [
+          "in",
+          "0",
+          "bp1"
+        ],
+        [
+          "in",
+          "0",
+          "bp2"
+        ],
+        [
+          "in",
+          "0",
+          "bp3"
+        ],
+        [
+          "in",
+          "0",
+          "bp4"
+        ],
+        [
+          "in",
+          "0",
+          "bp5"
+        ]
+      ],
+      "source": {
+        "net": "in",
+        "dcV": 5,
+        "resistanceOhm": 1
+      },
+      "loads": [
+        {
+          "net": "a1",
+          "ohms": 1000000
+        },
+        {
+          "net": "a2",
+          "ohms": 1000000
+        },
+        {
+          "net": "a3",
+          "ohms": 1000000
+        },
+        {
+          "net": "a4",
+          "ohms": 1000000
+        },
+        {
+          "net": "a5",
+          "ohms": 1000000
+        },
+        {
+          "net": "b1",
+          "ohms": 1000000
+        },
+        {
+          "net": "b2",
+          "ohms": 1000000
+        },
+        {
+          "net": "b3",
+          "ohms": 1000000
+        },
+        {
+          "net": "b4",
+          "ohms": 1000000
+        },
+        {
+          "net": "b5",
+          "ohms": 1000000
+        },
+        {
+          "net": "led1",
+          "ohms": 1000000
+        },
+        {
+          "net": "led2",
+          "ohms": 1000000
+        },
+        {
+          "net": "led3",
+          "ohms": 1000000
+        },
+        {
+          "net": "led4",
+          "ohms": 1000000
+        },
+        {
+          "net": "led5",
+          "ohms": 1000000
+        },
+        {
+          "net": "hp1",
+          "ohms": 1000000
+        },
+        {
+          "net": "hp2",
+          "ohms": 1000000
+        },
+        {
+          "net": "hp3",
+          "ohms": 1000000
+        },
+        {
+          "net": "hp4",
+          "ohms": 1000000
+        },
+        {
+          "net": "hp5",
+          "ohms": 1000000
+        },
+        {
+          "net": "bp1",
+          "ohms": 1000000
+        },
+        {
+          "net": "bp2",
+          "ohms": 1000000
+        },
+        {
+          "net": "bp3",
+          "ohms": 1000000
+        },
+        {
+          "net": "bp4",
+          "ohms": 1000000
+        },
+        {
+          "net": "bp5",
+          "ohms": 1000000
+        }
+      ],
+      "checks": [
+        {
+          "kind": "dc_voltage",
+          "net": "a1",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a1",
+          "hz": 10,
+          "min": 0.54
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a1",
+          "hz": 1000,
+          "max": 0.1
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "a2",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a2",
+          "hz": 10,
+          "min": 0.54
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a2",
+          "hz": 1000,
+          "max": 0.1
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "a3",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a3",
+          "hz": 10,
+          "min": 0.54
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a3",
+          "hz": 1000,
+          "max": 0.1
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "a4",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a4",
+          "hz": 10,
+          "min": 0.54
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a4",
+          "hz": 1000,
+          "max": 0.1
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "a5",
+          "min": 2.85,
+          "max": 3.15
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a5",
+          "hz": 10,
+          "min": 0.54
+        },
+        {
+          "kind": "ac_gain",
+          "net": "a5",
+          "hz": 1000,
+          "max": 0.1
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "b1",
+          "min": 2.35,
+          "max": 2.6
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b1",
+          "hz": 10,
+          "min": 0.43
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b1",
+          "hz": 1000,
+          "max": 0.09
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "b2",
+          "min": 2.35,
+          "max": 2.6
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b2",
+          "hz": 10,
+          "min": 0.43
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b2",
+          "hz": 1000,
+          "max": 0.09
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "b3",
+          "min": 2.35,
+          "max": 2.6
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b3",
+          "hz": 10,
+          "min": 0.43
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b3",
+          "hz": 1000,
+          "max": 0.09
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "b4",
+          "min": 2.35,
+          "max": 2.6
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b4",
+          "hz": 10,
+          "min": 0.43
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b4",
+          "hz": 1000,
+          "max": 0.09
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "b5",
+          "min": 2.35,
+          "max": 2.6
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b5",
+          "hz": 10,
+          "min": 0.43
+        },
+        {
+          "kind": "ac_gain",
+          "net": "b5",
+          "hz": 1000,
+          "max": 0.09
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "led1",
+          "min": 1.55,
+          "max": 2.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "led1",
+          "hz": 100000,
+          "max": 0.009
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "led2",
+          "min": 1.55,
+          "max": 2.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "led2",
+          "hz": 100000,
+          "max": 0.009
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "led3",
+          "min": 1.55,
+          "max": 2.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "led3",
+          "hz": 100000,
+          "max": 0.009
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "led4",
+          "min": 1.55,
+          "max": 2.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "led4",
+          "hz": 100000,
+          "max": 0.009
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "led5",
+          "min": 1.55,
+          "max": 2.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "led5",
+          "hz": 100000,
+          "max": 0.009
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "hp1",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp1",
+          "hz": 10,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp1",
+          "hz": 1000,
+          "min": 0.94
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "hp2",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp2",
+          "hz": 10,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp2",
+          "hz": 1000,
+          "min": 0.94
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "hp3",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp3",
+          "hz": 10,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp3",
+          "hz": 1000,
+          "min": 0.94
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "hp4",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp4",
+          "hz": 10,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp4",
+          "hz": 1000,
+          "min": 0.94
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "hp5",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp5",
+          "hz": 10,
+          "max": 0.12
+        },
+        {
+          "kind": "ac_gain",
+          "net": "hp5",
+          "hz": 1000,
+          "min": 0.94
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "bp1",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp1",
+          "hz": 10,
+          "max": 0.09
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp1",
+          "hz": 150,
+          "min": 0.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp1",
+          "hz": 5000,
+          "max": 0.06
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "bp2",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp2",
+          "hz": 10,
+          "max": 0.09
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp2",
+          "hz": 150,
+          "min": 0.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp2",
+          "hz": 5000,
+          "max": 0.06
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "bp3",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp3",
+          "hz": 10,
+          "max": 0.09
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp3",
+          "hz": 150,
+          "min": 0.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp3",
+          "hz": 5000,
+          "max": 0.06
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "bp4",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp4",
+          "hz": 10,
+          "max": 0.09
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp4",
+          "hz": 150,
+          "min": 0.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp4",
+          "hz": 5000,
+          "max": 0.06
+        },
+        {
+          "kind": "dc_voltage",
+          "net": "bp5",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp5",
+          "hz": 10,
+          "max": 0.09
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp5",
+          "hz": 150,
+          "min": 0.25
+        },
+        {
+          "kind": "ac_gain",
+          "net": "bp5",
+          "hz": 5000,
+          "max": 0.06
+        }
+      ]
+    }
+  },
+  "frozen": true,
+  "model": {
+    "provider": "bailian",
+    "framework": "Koog 1.4.0",
+    "model": "qwen3.7-plus",
+    "responseModel": "qwen3.7-plus"
+  },
+  "toolCounts": {
+    "search_parts": 1,
+    "simulate_branches": 1,
+    "route_and_export": 1
+  },
+  "toolCalls": 3,
+  "toolSteps": [
+    {
+      "tool": "search_parts",
+      "responseModel": "qwen3.7-plus",
+      "elapsedMs": 2914
+    },
+    {
+      "tool": "simulate_branches",
+      "responseModel": "qwen3.7-plus",
+      "elapsedMs": 183232
+    },
+    {
+      "tool": "route_and_export",
+      "responseModel": "qwen3.7-plus",
+      "elapsedMs": 187516
+    }
+  ],
+  "repairFrom": null,
+  "agentError": false,
+  "history": [
+    {
+      "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+      "pass": true,
+      "changes": [],
+      "passed": 75,
+      "total": 75,
+      "failed": [],
+      "corners": 8
+    }
+  ],
+  "readings": [
+    {
+      "kind": "dc_voltage",
+      "net": "a1",
+      "min": 2.85,
+      "max": 3.15,
+      "value": 2.9714271950552966,
+      "pass": true,
+      "cornerValues": [
+        2.9476630790300207,
+        2.9950969536470478
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a1",
+      "hz": 10,
+      "min": 0.54,
+      "value": 0.5902249959728476,
+      "pass": true,
+      "cornerValues": [
+        0.5851980264341407,
+        0.595222030270402
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a1",
+      "hz": 1000,
+      "max": 0.1,
+      "value": 0.058238260267500716,
+      "pass": true,
+      "cornerValues": [
+        0.05494270887127597,
+        0.061887803132095534
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "a2",
+      "min": 2.85,
+      "max": 3.15,
+      "value": 2.9714271950552966,
+      "pass": true,
+      "cornerValues": [
+        2.9476630790300207,
+        2.9950969536470478
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a2",
+      "hz": 10,
+      "min": 0.54,
+      "value": 0.5902249959728476,
+      "pass": true,
+      "cornerValues": [
+        0.5851980264341407,
+        0.595222030270402
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a2",
+      "hz": 1000,
+      "max": 0.1,
+      "value": 0.058238260267500716,
+      "pass": true,
+      "cornerValues": [
+        0.05494270887127597,
+        0.061887803132095534
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "a3",
+      "min": 2.85,
+      "max": 3.15,
+      "value": 2.9714271950552966,
+      "pass": true,
+      "cornerValues": [
+        2.9476630790300207,
+        2.9950969536470478
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a3",
+      "hz": 10,
+      "min": 0.54,
+      "value": 0.5902249959728476,
+      "pass": true,
+      "cornerValues": [
+        0.5851980264341407,
+        0.595222030270402
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a3",
+      "hz": 1000,
+      "max": 0.1,
+      "value": 0.058238260267500716,
+      "pass": true,
+      "cornerValues": [
+        0.05494270887127597,
+        0.061887803132095534
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "a4",
+      "min": 2.85,
+      "max": 3.15,
+      "value": 2.9714271950552966,
+      "pass": true,
+      "cornerValues": [
+        2.9476630790300207,
+        2.9950969536470478
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a4",
+      "hz": 10,
+      "min": 0.54,
+      "value": 0.5902249959728476,
+      "pass": true,
+      "cornerValues": [
+        0.5851980264341407,
+        0.595222030270402
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a4",
+      "hz": 1000,
+      "max": 0.1,
+      "value": 0.058238260267500716,
+      "pass": true,
+      "cornerValues": [
+        0.05494270887127597,
+        0.061887803132095534
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "a5",
+      "min": 2.85,
+      "max": 3.15,
+      "value": 2.9714271950552966,
+      "pass": true,
+      "cornerValues": [
+        2.9476630790300207,
+        2.9950969536470478
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a5",
+      "hz": 10,
+      "min": 0.54,
+      "value": 0.5902249959728476,
+      "pass": true,
+      "cornerValues": [
+        0.5851980264341407,
+        0.595222030270402
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "a5",
+      "hz": 1000,
+      "max": 0.1,
+      "value": 0.058238260267500716,
+      "pass": true,
+      "cornerValues": [
+        0.05494270887127597,
+        0.061887803132095534
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "b1",
+      "min": 2.35,
+      "max": 2.6,
+      "value": 2.4786531991920637,
+      "pass": true,
+      "cornerValues": [
+        2.453941488485229,
+        2.503364373330577
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b1",
+      "hz": 10,
+      "min": 0.43,
+      "value": 0.4922451976017342,
+      "pass": true,
+      "cornerValues": [
+        0.48680831010586595,
+        0.49764275497931154
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b1",
+      "hz": 1000,
+      "max": 0.09,
+      "value": 0.04765823405017129,
+      "pass": true,
+      "cornerValues": [
+        0.04293233064758933,
+        0.05342912530097417
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "b2",
+      "min": 2.35,
+      "max": 2.6,
+      "value": 2.4786531991920637,
+      "pass": true,
+      "cornerValues": [
+        2.453941488485229,
+        2.503364373330577
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b2",
+      "hz": 10,
+      "min": 0.43,
+      "value": 0.4922451976017342,
+      "pass": true,
+      "cornerValues": [
+        0.48680831010586595,
+        0.49764275497931154
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b2",
+      "hz": 1000,
+      "max": 0.09,
+      "value": 0.04765823405017129,
+      "pass": true,
+      "cornerValues": [
+        0.04293233064758933,
+        0.05342912530097417
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "b3",
+      "min": 2.35,
+      "max": 2.6,
+      "value": 2.4786531991920637,
+      "pass": true,
+      "cornerValues": [
+        2.453941488485229,
+        2.503364373330577
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b3",
+      "hz": 10,
+      "min": 0.43,
+      "value": 0.4922451976017342,
+      "pass": true,
+      "cornerValues": [
+        0.48680831010586595,
+        0.49764275497931154
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b3",
+      "hz": 1000,
+      "max": 0.09,
+      "value": 0.04765823405017129,
+      "pass": true,
+      "cornerValues": [
+        0.04293233064758933,
+        0.05342912530097417
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "b4",
+      "min": 2.35,
+      "max": 2.6,
+      "value": 2.4786531991920637,
+      "pass": true,
+      "cornerValues": [
+        2.453941488485229,
+        2.503364373330577
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b4",
+      "hz": 10,
+      "min": 0.43,
+      "value": 0.4922451976017342,
+      "pass": true,
+      "cornerValues": [
+        0.48680831010586595,
+        0.49764275497931154
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b4",
+      "hz": 1000,
+      "max": 0.09,
+      "value": 0.04765823405017129,
+      "pass": true,
+      "cornerValues": [
+        0.04293233064758933,
+        0.05342912530097417
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "b5",
+      "min": 2.35,
+      "max": 2.6,
+      "value": 2.4786531991920637,
+      "pass": true,
+      "cornerValues": [
+        2.453941488485229,
+        2.503364373330577
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b5",
+      "hz": 10,
+      "min": 0.43,
+      "value": 0.4922451976017342,
+      "pass": true,
+      "cornerValues": [
+        0.48680831010586595,
+        0.49764275497931154
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "b5",
+      "hz": 1000,
+      "max": 0.09,
+      "value": 0.04765823405017129,
+      "pass": true,
+      "cornerValues": [
+        0.04293233064758933,
+        0.05342912530097417
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "led1",
+      "min": 1.55,
+      "max": 2.25,
+      "value": 1.852089552186626,
+      "pass": true,
+      "cornerValues": [
+        1.851487405964472,
+        1.852697923188376
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "led1",
+      "hz": 100000,
+      "max": 0.009,
+      "value": 0.0055939835314346535,
+      "pass": true,
+      "cornerValues": [
+        0.00529988238914569,
+        0.005915234263113828
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "led2",
+      "min": 1.55,
+      "max": 2.25,
+      "value": 1.852089552186626,
+      "pass": true,
+      "cornerValues": [
+        1.851487405964472,
+        1.852697923188376
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "led2",
+      "hz": 100000,
+      "max": 0.009,
+      "value": 0.0055939835314346535,
+      "pass": true,
+      "cornerValues": [
+        0.00529988238914569,
+        0.005915234263113828
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "led3",
+      "min": 1.55,
+      "max": 2.25,
+      "value": 1.852089552186626,
+      "pass": true,
+      "cornerValues": [
+        1.851487405964472,
+        1.852697923188376
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "led3",
+      "hz": 100000,
+      "max": 0.009,
+      "value": 0.0055939835314346535,
+      "pass": true,
+      "cornerValues": [
+        0.00529988238914569,
+        0.005915234263113828
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "led4",
+      "min": 1.55,
+      "max": 2.25,
+      "value": 1.852089552186626,
+      "pass": true,
+      "cornerValues": [
+        1.851487405964472,
+        1.852697923188376
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "led4",
+      "hz": 100000,
+      "max": 0.009,
+      "value": 0.0055939835314346535,
+      "pass": true,
+      "cornerValues": [
+        0.00529988238914569,
+        0.005915234263113828
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "led5",
+      "min": 1.55,
+      "max": 2.25,
+      "value": 1.8520895524349377,
+      "pass": true,
+      "cornerValues": [
+        1.851487405965131,
+        1.8526979229316625
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "led5",
+      "hz": 100000,
+      "max": 0.009,
+      "value": 0.005593983530351653,
+      "pass": true,
+      "cornerValues": [
+        0.005299882389145647,
+        0.005915234264380516
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "hp1",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp1",
+      "hz": 10,
+      "max": 0.12,
+      "value": 0.061758368633386365,
+      "pass": true,
+      "cornerValues": [
+        0.055051145842826485,
+        0.06857931196141057
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp1",
+      "hz": 1000,
+      "min": 0.94,
+      "value": 0.9802190418340416,
+      "pass": true,
+      "cornerValues": [
+        0.9769949365873002,
+        0.9826134181853342
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "hp2",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp2",
+      "hz": 10,
+      "max": 0.12,
+      "value": 0.061758368633386365,
+      "pass": true,
+      "cornerValues": [
+        0.055051145842826485,
+        0.06857931196141057
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp2",
+      "hz": 1000,
+      "min": 0.94,
+      "value": 0.9802190418340416,
+      "pass": true,
+      "cornerValues": [
+        0.9769949365873002,
+        0.9826134181853342
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "hp3",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp3",
+      "hz": 10,
+      "max": 0.12,
+      "value": 0.061758368633386365,
+      "pass": true,
+      "cornerValues": [
+        0.055051145842826485,
+        0.06857931196141057
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp3",
+      "hz": 1000,
+      "min": 0.94,
+      "value": 0.9802190418340416,
+      "pass": true,
+      "cornerValues": [
+        0.9769949365873002,
+        0.9826134181853342
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "hp4",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp4",
+      "hz": 10,
+      "max": 0.12,
+      "value": 0.061758368633386365,
+      "pass": true,
+      "cornerValues": [
+        0.055051145842826485,
+        0.06857931196141057
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp4",
+      "hz": 1000,
+      "min": 0.94,
+      "value": 0.9802190418340416,
+      "pass": true,
+      "cornerValues": [
+        0.9769949365873002,
+        0.9826134181853342
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "hp5",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp5",
+      "hz": 10,
+      "max": 0.12,
+      "value": 0.061758368633386365,
+      "pass": true,
+      "cornerValues": [
+        0.055051145842826485,
+        0.06857931196141057
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "hp5",
+      "hz": 1000,
+      "min": 0.94,
+      "value": 0.9802190418340416,
+      "pass": true,
+      "cornerValues": [
+        0.9769949365873002,
+        0.9826134181853342
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "bp1",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp1",
+      "hz": 10,
+      "max": 0.09,
+      "value": 0.06047054975567307,
+      "pass": true,
+      "cornerValues": [
+        0.05403163614822516,
+        0.06696989011592863
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp1",
+      "hz": 150,
+      "min": 0.25,
+      "value": 0.32984657580043836,
+      "pass": true,
+      "cornerValues": [
+        0.32768728325406715,
+        0.33019199108776504
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp1",
+      "hz": 5000,
+      "max": 0.06,
+      "value": 0.03148527752224603,
+      "pass": true,
+      "cornerValues": [
+        0.028357298752767247,
+        0.03530624235792305
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "bp2",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp2",
+      "hz": 10,
+      "max": 0.09,
+      "value": 0.06047054975567307,
+      "pass": true,
+      "cornerValues": [
+        0.05403163614822516,
+        0.06696989011592863
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp2",
+      "hz": 150,
+      "min": 0.25,
+      "value": 0.32984657580043836,
+      "pass": true,
+      "cornerValues": [
+        0.32768728325406715,
+        0.33019199108776504
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp2",
+      "hz": 5000,
+      "max": 0.06,
+      "value": 0.03148527752224603,
+      "pass": true,
+      "cornerValues": [
+        0.028357298752767247,
+        0.03530624235792305
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "bp3",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp3",
+      "hz": 10,
+      "max": 0.09,
+      "value": 0.06047054975567307,
+      "pass": true,
+      "cornerValues": [
+        0.05403163614822516,
+        0.06696989011592863
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp3",
+      "hz": 150,
+      "min": 0.25,
+      "value": 0.32984657580043836,
+      "pass": true,
+      "cornerValues": [
+        0.32768728325406715,
+        0.33019199108776504
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp3",
+      "hz": 5000,
+      "max": 0.06,
+      "value": 0.03148527752224603,
+      "pass": true,
+      "cornerValues": [
+        0.028357298752767247,
+        0.03530624235792305
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "bp4",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp4",
+      "hz": 10,
+      "max": 0.09,
+      "value": 0.06047054975567307,
+      "pass": true,
+      "cornerValues": [
+        0.05403163614822516,
+        0.06696989011592863
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp4",
+      "hz": 150,
+      "min": 0.25,
+      "value": 0.32984657580043836,
+      "pass": true,
+      "cornerValues": [
+        0.32768728325406715,
+        0.33019199108776504
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp4",
+      "hz": 5000,
+      "max": 0.06,
+      "value": 0.03148527752224603,
+      "pass": true,
+      "cornerValues": [
+        0.028357298752767247,
+        0.03530624235792305
+      ]
+    },
+    {
+      "kind": "dc_voltage",
+      "net": "bp5",
+      "min": -0.001,
+      "max": 0.001,
+      "value": 0,
+      "pass": true,
+      "cornerValues": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp5",
+      "hz": 10,
+      "max": 0.09,
+      "value": 0.06047054975567307,
+      "pass": true,
+      "cornerValues": [
+        0.05403163614822516,
+        0.06696989011592863
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp5",
+      "hz": 150,
+      "min": 0.25,
+      "value": 0.32984657580043836,
+      "pass": true,
+      "cornerValues": [
+        0.32768728325406715,
+        0.33019199108776504
+      ]
+    },
+    {
+      "kind": "ac_gain",
+      "net": "bp5",
+      "hz": 5000,
+      "max": 0.06,
+      "value": 0.03148527752224603,
+      "pass": true,
+      "cornerValues": [
+        0.028357298752767247,
+        0.03530624235792305
+      ]
+    }
+  ],
+  "layout": {
+    "width": 128,
+    "height": 105
+  },
+  "spice": {
+    "ledBias": [
+      {
+        "ref": "D1",
+        "anode": "led1",
+        "cathode": "0",
+        "forwardV": 1.852089552186626
+      },
+      {
+        "ref": "D2",
+        "anode": "led2",
+        "cathode": "0",
+        "forwardV": 1.852089552186626
+      },
+      {
+        "ref": "D3",
+        "anode": "led3",
+        "cathode": "0",
+        "forwardV": 1.852089552186626
+      },
+      {
+        "ref": "D4",
+        "anode": "led4",
+        "cathode": "0",
+        "forwardV": 1.852089552186626
+      },
+      {
+        "ref": "D5",
+        "anode": "led5",
+        "cathode": "0",
+        "forwardV": 1.8520895524349377
+      }
+    ],
+    "pass": true
+  },
+  "partCount": 100,
+  "interfaces": 25,
+  "hardware": true,
+  "bom": {
+    "C49257": {
+      "kind": "pinheader",
+      "mpn": "2.54-1*3P针",
+      "footprint": "插件,P=2.54mm",
+      "parameters": "1x3P 间距:2.54mm 方针 直插",
+      "refs": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6",
+        "J7",
+        "J8",
+        "J9",
+        "J10",
+        "J11",
+        "J12",
+        "J13",
+        "J14",
+        "J15",
+        "J16",
+        "J17",
+        "J18",
+        "J19",
+        "J20",
+        "J21",
+        "J22",
+        "J23",
+        "J24",
+        "J25"
+      ],
+      "matched": true
+    },
+    "C25804": {
+      "kind": "resistor",
+      "mpn": "0603WAF1002T5E",
+      "footprint": "0603",
+      "parameters": "厚膜电阻 10kΩ ±1% 100mW",
+      "refs": [
+        "R1",
+        "R3",
+        "R5",
+        "R7",
+        "R9",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "R39",
+        "R40"
+      ],
+      "matched": true
+    },
+    "C22809": {
+      "kind": "resistor",
+      "mpn": "0603WAF1502T5E",
+      "footprint": "0603",
+      "parameters": "15kΩ ±1% 100mW 厚膜电阻",
+      "refs": [
+        "R2",
+        "R4",
+        "R6",
+        "R8",
+        "R10"
+      ],
+      "matched": true
+    },
+    "C3872443": {
+      "kind": "capacitor",
+      "mpn": "CC0805JRX7R7BB274",
+      "footprint": "0805",
+      "parameters": "270nF ±5% 16V",
+      "refs": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "matched": true
+    },
+    "C597414": {
+      "kind": "capacitor",
+      "mpn": "08055C334KAT2A",
+      "footprint": "0805",
+      "parameters": "330nF ±10% 50V",
+      "refs": [
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10"
+      ],
+      "matched": true
+    },
+    "C21190": {
+      "kind": "resistor",
+      "mpn": "0603WAF1001T5E",
+      "footprint": "0603",
+      "parameters": "1kΩ ±1% 100mW 厚膜电阻",
+      "refs": [
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25"
+      ],
+      "matched": true
+    },
+    "C3030991": {
+      "kind": "led",
+      "mpn": "150060RS75000",
+      "footprint": "0603",
+      "parameters": "单色芯片LED",
+      "refs": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "matched": true
+    },
+    "C2174064": {
+      "kind": "capacitor",
+      "mpn": "08053C104KAT4A",
+      "footprint": "0805",
+      "parameters": "100nF ±10% 25V",
+      "refs": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30"
+      ],
+      "matched": true
+    }
+  },
+  "board": {
+    "errors": 0,
+    "brokenErrors": 8,
+    "removedTrace": "pcb_trace_0",
+    "physicalErrors": 0,
+    "pins": 225,
+    "layers": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ],
+    "pass": true
+  },
+  "artifacts": {
+    "RC-P0.eprj3.zip": {
+      "bytes": 140608,
+      "sha256": "67d5bd0f5701a335bc3f7e31ca06ca90677a892095cfb385e0dec37d03e6192e"
+    },
+    "RC-P0-gerber.zip": {
+      "bytes": 377914,
+      "sha256": "2b1fed1fdefb020200f7fcffe1e4720ef26b66ccf9f8bc1ca35963d4e53581ba"
+    }
+  },
+  "native": {
+    "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+    "checks": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true,
+      "partsMatch": true,
+      "camMatch": true
+    },
+    "pass": true,
+    "cam": {
+      "F_Cu.gbr": {
+        "match": true,
+        "objects": 715,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Cu.gbr": {
+        "match": true,
+        "objects": 519,
+        "maxDeltaMm": 5e-06
+      },
+      "Edge_Cuts.gbr": {
+        "match": true,
+        "objects": 4,
+        "maxDeltaMm": 0.0
+      },
+      "F_Mask.gbr": {
+        "match": true,
+        "objects": 225,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Mask.gbr": {
+        "match": true,
+        "objects": 75,
+        "maxDeltaMm": 1.5e-06
+      },
+      "F_Paste.gbr": {
+        "match": true,
+        "objects": 150,
+        "maxDeltaMm": 6e-06
+      },
+      "drill-L1-L2.drl": {
+        "match": true,
+        "objects": 322,
+        "maxDeltaMm": 4e-05
+      }
+    },
+    "drcIssues": 0
+  },
+  "utility": {
+    "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+    "tested": 75,
+    "counts": {
+      "hardwareOrPin": 10,
+      "invalidReading": 0,
+      "failedChecks": 75,
+      "changedOnly": 0,
+      "redundant": 0
+    },
+    "refs": {
+      "hardwareOrPin": [
+        "D1",
+        "C11",
+        "D2",
+        "C12",
+        "D3",
+        "C13",
+        "D4",
+        "C14",
+        "D5",
+        "C15"
+      ],
+      "invalidReading": [],
+      "failedChecks": [
+        "R1",
+        "R2",
+        "C1",
+        "R3",
+        "R4",
+        "C2",
+        "R5",
+        "R6",
+        "C3",
+        "R7",
+        "R8",
+        "C4",
+        "R9",
+        "R10",
+        "C5",
+        "R11",
+        "R12",
+        "C6",
+        "R13",
+        "R14",
+        "C7",
+        "R15",
+        "R16",
+        "C8",
+        "R17",
+        "R18",
+        "C9",
+        "R19",
+        "R20",
+        "C10",
+        "R21",
+        "D1",
+        "C11",
+        "R22",
+        "D2",
+        "C12",
+        "R23",
+        "D3",
+        "C13",
+        "R24",
+        "D4",
+        "C14",
+        "R25",
+        "D5",
+        "C15",
+        "C16",
+        "R26",
+        "C17",
+        "R27",
+        "C18",
+        "R28",
+        "C19",
+        "R29",
+        "C20",
+        "R30",
+        "C21",
+        "R31",
+        "R32",
+        "C22",
+        "C23",
+        "R33",
+        "R34",
+        "C24",
+        "C25",
+        "R35",
+        "R36",
+        "C26",
+        "C27",
+        "R37",
+        "R38",
+        "C28",
+        "C29",
+        "R39",
+        "R40",
+        "C30"
+      ],
+      "changedOnly": [],
+      "redundant": []
+    },
+    "epsilon": 1e-12
+  },
+  "unverified": [
+    "顶层丝印需目检，未核实实板加工、焊接与台架测量。",
+    "DRC 和 CAM 结果按同目录 comparison.json 关联，无单独版号。",
+    "8 组容差角未覆盖各器件独立偏差的全部组合。"
+  ],
+  "archiveSha256": "e9971937afffc772580ceaffe3bb942ca3b45c4d73a6a57bc12dcbd06c658df1"
+}

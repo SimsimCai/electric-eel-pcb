@@ -13,12 +13,14 @@ import ai.koog.prompt.dsl.prompt
 import ai.koog.prompt.executor.clients.deepseek.DeepSeekLLMClient
 import ai.koog.prompt.executor.clients.deepseek.DeepSeekModels
 import ai.koog.prompt.executor.clients.deepseek.DeepSeekParams
-import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.params.LLMParams
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpResponseValidator
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
@@ -40,57 +42,81 @@ class BoardTools(
         private set
     var attempts = 0
         private set
-    var lockedCap = 0
-        private set
     var supported = true
         private set
     var reason = ""
         private set
-    private var targets = JSONArray()
-    private var circuitType = "rc"
-    val usesMeasurements get() = circuitType=="measurements"
     var groupedOutputs = false
         private set
-    private val foundKinds = mutableSetOf<String>()
-    private val resistanceOhms = mutableMapOf<String,Double>()
+    var hasSearchResults = false
+        private set
+    var lockedCap = false
+        private set
+    private var activeKinds = emptySet<String>()
+    private val requiredKinds = mutableSetOf("pinheader")
     private val catalogParts = mutableMapOf<String,JSONObject>()
+    private lateinit var lastParts: JSONArray
     private val official by lazy { LcscCatalog(catalogKey) }
-    val hasSearchResults: Boolean
-        get() = if (circuitType=="measurements") "pinheader" in foundKinds && foundKinds.size>1
-        else "resistor" in foundKinds && "pinheader" in foundKinds &&
-            (if (circuitType=="rc") targets.objects().none { it.getDouble("hz") > 0 } || "capacitor" in foundKinds
-             else if (circuitType=="switch_led") "led" in foundKinds && "mosfet" in foundKinds else circuitType in foundKinds)
 
     @Tool
-    @LLMDescription("Freeze the acceptance criteria before choosing parts. For explicit DC voltage and/or AC gain bounds use circuitType=measurements, outputsJson=[], zero lockedCapNf/r1Xmm, and contractJson={source:{net,dcV,resistanceOhm},loads:[{net,ohms}],checks:[{kind,net,hz?,min?,max?}]}. Kinds: dc_voltage (signed volts), ac_gain (linear magnitude relative to ideal source at hz). Preserve all requested bounds, including both signs for magnitude of DC. Legacy modes: rc outputsJson=[{net,volts,hz}], led or switch_led with targetMa, mosfet. For unsupported requests give a specific Chinese reason.")
-    suspend fun plan_design(supported: Boolean, outputsJson: String, lockedCapNf: Int, r1Xmm: Int, reason: String,
-                            @LLMDescription("Required JSON array of explicitly requested hardware. Object fields: kind (pinheader, led, mosfet, resistor, capacitor), integer count, optional net, optional NUMERIC value in ohms or farads for resistors/capacitors only. 100 nF is 1e-7. Use kind led for the catalog red LED and omit its value. Count is local to that one net. Use [] when no specific hardware was requested.") requiredPartsJson: String,
-                            circuitType: String="rc", targetMa: Double=0.0, contractJson: String="{}"): String {
+    @LLMDescription("""Freeze requirements. Use default contractJson for DC voltage or AC gain, even with active parts. Only these explicit measurements have alternate formats. Preserve the protocol on follow-ups.
+        {circuitType:"rc",outputs:[{net,volts,hz}],lockedCapNf:0,r1Xmm:0} measures low-pass cutoff Hz and full-scale volts per distinct net. Source in sweeps 0 to 5 V with 50 ohms and 1 megohm per output. Record C1 locks in nF and cumulative R1 shift in mm (right positive, -4 to 4).
+        {circuitType:"led",targetMa} measures one LED forward current at 5 V. {circuitType:"mosfet"} measures 0/3.3 V GPIO switching of a physical 1 kilohm load at 5 V. {circuitType:"switch_led",targetMa} adds one status LED switching with that load.
+        For missing or unsupported requirements set supported=false, give a precise question or reason in Chinese and pass {} for contractJson.""")
+    suspend fun plan_design(supported: Boolean, reason: String,
+        @LLMDescription("JSON object {source:{net,dcV,resistanceOhm},loads:[{net,ohms}],checks:[{kind,net,hz?,min?,max?}],requiredParts?:[{kind,count,net?,value?,exact?}],partCount?,ports?:[[net names]]}. Checks measure signed dc_voltage in V or linear ac_gain relative to the ideal source at hz. Include only user-required hardware. A rule with net counts that node only, otherwise it counts the board. Use ohms or farads for required passive values. partCount is an exact board total and ports specifies separate connectors in physical pin order.")
+        contractJson: String): String {
         this.supported = supported
         this.reason = reason
         if (!supported) return reason
-        targets = JSONArray(outputsJson)
-        val plan = JSONObject().put("outputs", targets).put("lockedCapNf", lockedCapNf).put("r1Xmm", r1Xmm)
-            .put("circuitType",circuitType).put("targetMa",targetMa)
-        if (circuitType=="measurements") plan.put("wish",wish).put("contract",JSONObject(contractJson).put("requiredParts",JSONArray(requiredPartsJson)))
-        val frozen = invokeLocal("plan_design", plan)
-        groupedOutputs = (frozen.optJSONObject("contract")?.optJSONArray("loads")?.length() ?: 0)>1
-        this.circuitType = circuitType
-        lockedCap = lockedCapNf
-        return frozen.toString()
+        val spec = JSONObject(contractJson)
+        val protocol = spec.optString("circuitType","measurements")
+        val plan = when (protocol) {
+            "measurements" -> JSONObject().put("circuitType",protocol).put("wish",wish).put("contract",spec)
+            "rc" -> spec.apply {
+                if (!has("lockedCapNf")) put("lockedCapNf",0)
+                if (!has("r1Xmm")) put("r1Xmm",0)
+            }
+            else -> spec
+        }
+        val frozen = invokeLocal("plan_design",plan)
+        if (protocol=="measurements") {
+            val contract = frozen.getJSONObject("contract")
+            requiredKinds += contract.optJSONArray("requiredParts")?.objects().orEmpty().map { it.getString("kind") }
+            groupedOutputs = contract.optInt("partCount")>1 || contract.getJSONArray("loads").length()>1 ||
+                contract.getJSONArray("checks").objects().map { it.getString("net") }.distinct().size>1
+            return frozen.toString()
+        }
+        if (protocol=="rc") {
+            groupedOutputs = frozen.getJSONArray("outputs").length()>1
+            lockedCap = frozen.getDouble("lockedCapNf")>0
+            if (lockedCap) requiredKinds += "capacitor"
+            return "$frozen\nAllow 1 mV at zero, 5% error at full scale, 10% on the -3 dB cutoff. " +
+                "Provide a separate three-pin connector for in, 0 and each output. Preserve locked values and positions."
+        }
+        activeKinds = if (protocol=="switch_led") setOf("mosfet","led") else setOf(protocol)
+        requiredKinds += activeKinds + "resistor"
+        return "$frozen\nBench ports: in (5 V), 0" + (if (protocol=="led") "" else ", gpio (control)") +
+            ". Reserve testprobe and testlamp. LED target tolerance is 10%, resistor power limit 100 mW. " +
+            "For switching, check on-state load current within 0.1 mA, voltage drop and off-state leakage. " +
+            "Search by category without keywords. This bench automatically verifies active devices online."
     }
 
     @Tool
-    @LLMDescription("Search components. queriesJson is an array of {kind,min?,max?,code?,keyword?}. Kinds: led, mosfet, resistor, capacitor, pinheader. A keyword searches the live public index for any kind. Without a keyword, active categories look up a validated MPN and passive categories use bundled parts. Include needed passives and connector. Only eligible matches can enter a design. min/max are ohms or farads.")
-    suspend fun search_parts(queriesJson: String): String {
+    @LLMDescription("Search a batch of parts using queriesJson=[{kind,min?,max?,code?,keyword?}]. Supported kinds: pinheader, resistor, capacitor, led, mosfet. No keyword means the approved local catalog. An optional keyword searches a public index and returns only exact catalog matches as eligible parts. Numeric bounds use ohms and farads. Include the connector. Set more=true to request another batch before simulation. All eligible parts found this turn remain available.")
+    suspend fun search_parts(queriesJson: String, more: Boolean=false): String {
+        val previousSize = catalogParts.size
         val queries = JSONArray(queriesJson)
         for (q in queries.objects()) {
-            val term = q.optString("keyword").ifBlank { q.optString("code") }.ifBlank { when(q.getString("kind")) {
-                "led" -> "150060RS75000"
-                "mosfet" -> "CSD13381F4"
-                else -> ""
-            } }
             q.remove("online")
+            val kind = q.getString("kind")
+            var term = q.optString("keyword").ifBlank { q.optString("code") }
+            if (term.isEmpty() && kind in activeKinds) {
+                val local = invokeLocal("search_parts",JSONObject().put("queries",JSONArray().put(q)))
+                val candidate = local.getJSONArray("groups").getJSONObject(0).getJSONArray("candidates").optJSONObject(0)
+                check(candidate!=null) { "器件目录验证失败：$kind 没有可用于工作点测量的本地候选。" }
+                term = candidate.getString("mpn")
+            }
             if (term.isEmpty()) continue
             require(term.length<=80) { "器件关键词过长" }
             val hits = withContext(Dispatchers.IO) {
@@ -120,12 +146,11 @@ class BoardTools(
                 .put("keyword",term).put("hits",hits))
         }
         val groups = invokeLocal("search_parts",JSONObject().put("queries",queries)).getJSONArray("groups")
-        return groups.objects().zip(queries.objects()).joinToString("\n") { (group, query) ->
+        val result = groups.objects().zip(queries.objects()).joinToString("\n") { (group, query) ->
             val kind = group.getString("kind")
             val parts = group.getJSONArray("candidates").objects()
+            check(kind !in activeKinds || parts.isNotEmpty()) { "器件目录验证失败：$kind 在线料号和型号未与本地候选精确匹配。" }
             for (part in parts) catalogParts[part.getString("code")] = part
-            if (parts.isNotEmpty()) foundKinds.add(kind)
-            if (kind=="resistor") for (part in parts) resistanceOhms[part.getString("code")]=part.getDouble("value")
             kind + ": " + parts.joinToString(" | ") { part ->
                 "${part.getString("code")} ${part.getString("mpn")} ${part.getString("parameters")} ${part.getString("footprint")} pins=${part.getJSONArray("pins")} roles=${part.optJSONArray("pinRoles") ?: ""}"
             }.ifEmpty {
@@ -135,28 +160,41 @@ class BoardTools(
                     hits.objects().joinToString { it.getString("code")+" "+it.getString("mpn") } +
                     ". Omit keyword and bounds to request the validated category."
             }
-        } + if (groupedOutputs) "\nSend separate groups for outputs of different functions. Expand the full BOM within the part budget." else if (usesMeasurements) "\nBefore submitting a circuit, list a concise proposed BOM, pin roles and predicted DC/AC readings. Use catalog part numbers." else ""
+        }
+        val missing = (requiredKinds + queries.objects().map { it.getString("kind") }) -
+            catalogParts.values.map { it.getString("kind") }.toSet()
+        hasSearchResults = missing.isEmpty() && (!more || catalogParts.size==previousSize)
+        val next = when {
+            !hasSearchResults -> "Search again without value filters. Categories without eligible parts: " + missing.joinToString().ifEmpty { "none" }
+            groupedOutputs -> "DRAFT STAGE. Simulation and export are automatic later. Provide an unverified proposed netlist now. " +
+                "Return only a JSON array of {outputs:[all equivalent output names],parts:[{code,pins:[net names in order]}]}. " +
+                "One group per distinct requirement. Use @out itself both on the external connector AND the corresponding circuit terminals. " +
+                "Use unique intermediate names with suffix _@out for internal nodes. Never repeat the parts within a group. " +
+                "Calculate loaded transfer functions, bias and expanded part count before writing the array."
+            else -> "Draft a netlist now. Calculate the loaded response, check return paths, then give only a JSON array of {ref,code,pins}. Every net including ground (string 0) must join at least two physical pins. Total budget including connectors: $maxParts."
+        }
+        return result + "\nAvailable codes across batches: " + catalogParts.keys.joinToString() + "\n" + next
     }
 
     @Tool
-    @LLMDescription("Submit the design and run ngspice. partsJson is an array of objects {ref,code,pins}; use only C codes returned by search, with pins as net names in physical pin order from 1 upwards. Use 'in' for the single signal source, '0' for ground. All external nets need connector pins.")
+    @LLMDescription("Submit the complete physical netlist for ngspice. partsJson=[{ref,code,pins}], each pins array lists net names in physical pin number order. Use only eligible codes from the current searches. Prefix refs by kind (R,C,D,Q,J), followed by positive integers.")
     suspend fun simulate_design(partsJson: String): String = submitDesign { JSONArray(partsJson) }
 
     @Tool
-    @LLMDescription("Design and simulate multiple outputs. branchesJson is an array of {outputs:[net names],parts:[{code,pins:[physical pin nets]}]}. For each output make ONE copy of the parts you choose for its function. Use @out in pins for that output, in and 0 for shared supply and ground. Give different functions their own groups. Include each output's connector and required real parts. No refs needed. Check sum of outputs.length times parts.length before submitting. Send all groups on a repair. No prewired circuit is provided.")
+    @LLMDescription("Simulate the WHOLE board. branchesJson is a JSON string of groups, e.g. [{\"outputs\":[\"x1\",\"x2\"],\"parts\":[{\"code\":\"C...\",\"pins\":[\"mid_@out\",\"@out\"]}]}]. Each pins array is flat strings, pin 1 first. Include ALL functional components and connectors in one call. Use one group per distinct function. Each part repeats once per output, substituting @out anywhere in a net name. Omit outputs for shared circuitry. Refs are generated. Resubmit all groups on repairs.")
     suspend fun simulate_branches(branchesJson: String): String = submitDesign {
         val groups=JSONArray(branchesJson).objects()
-        val counts=groups.map { g -> g.getJSONArray("outputs").length().toLong()*g.getJSONArray("parts").length() }
+        val counts=groups.map { g -> (g.optJSONArray("outputs")?.length() ?: 0).coerceAtLeast(1).toLong()*g.getJSONArray("parts").length() }
         require(counts.sum() in 1..maxParts.toLong()) {
-            val allocation=groups.zip(counts).joinToString { (g,count)->g.getJSONArray("outputs").toString()+"="+count }
-            "Branch allocation $allocation totals ${counts.sum()}, budget 1..$maxParts. Keep the required connector, capacitor and active device where requested. Check whether a biased nonlinear device already sets its node voltage before adding a separate divider."
+            "Expanded groups $counts total ${counts.sum()}, budget 1..$maxParts including connectors. Keep all required hardware."
         }
         val refs=mutableMapOf<String,Int>()
         val prefixes=mapOf("resistor" to "R","capacitor" to "C","led" to "D","mosfet" to "Q","pinheader" to "J")
         val parts=JSONArray()
         for (group in groups) {
-            val outputs=group.getJSONArray("outputs")
-            for (i in 0 until outputs.length()) for (p in group.getJSONArray("parts").objects()) {
+            val outputs=group.optJSONArray("outputs")
+            val rows=group.getJSONArray("parts").objects()
+            for (i in 0 until (outputs?.length() ?: 0).coerceAtLeast(1)) for (p in rows) {
                 val code=p.getString("code")
                 val item=requireNotNull(catalogParts[code]) { "Search and select an eligible catalog code: $code" }
                 val prefix=prefixes.getValue(item.getString("kind"))
@@ -165,10 +203,24 @@ class BoardTools(
                 val pins=p.getJSONArray("pins")
                 val expanded=JSONArray((0 until pins.length()).map { j ->
                     val net=pins.getString(j)
-                    if (net=="@out") outputs.getString(i) else net
+                    if (outputs==null || outputs.length()==0) net else net.replace("@out",outputs.getString(i))
                 })
                 parts.put(JSONObject().put("ref",prefix+seq).put("code",code).put("pins",expanded))
             }
+        }
+        parts
+    }
+
+    @Tool
+    @LLMDescription("Change only the defective physical parts on the last measured board. editsJson is a JSON array of {ref,pins?,code?}. For changed connections give the complete flat list of literal net names in physical pin order. Copy real references and net names, no placeholders. Unlisted parts remain unchanged. The entire board will be measured again.")
+    suspend fun revise_design(editsJson: String): String = submitDesign {
+        val parts = JSONArray(lastParts.toString())
+        val byRef = parts.objects().associateBy { it.getString("ref") }
+        for (edit in JSONArray(editsJson).objects()) {
+            val ref = edit.getString("ref")
+            val part = requireNotNull(byRef[ref]) { "Unknown designator: $ref" }
+            if (edit.has("pins")) part.put("pins",edit.getJSONArray("pins"))
+            if (edit.has("code")) part.put("code",edit.getString("code"))
         }
         parts
     }
@@ -179,50 +231,26 @@ class BoardTools(
         last = JSONObject()
         val submitted=expand()
         last = invokeLocal("simulate_design",JSONObject().put("parts",submitted))
+        lastParts = submitted
         if (last.getBoolean("pass")) return last.toString()
-        if (circuitType=="measurements") {
-            val reverse=last.optJSONArray("ledBias")?.objects().orEmpty().filter { it.getDouble("forwardV")<=0 }
-            val polarity=if (reverse.isEmpty()) "" else " Local DC found these LEDs reverse biased: "+reverse+
-                ". For an indicator requested ON, correct its physical pin orientation and check series current limiting."
-            if ((last.optJSONArray("estimatedOptions")?.length() ?: 0)>0)
-                return "Local readings and estimated replacements for individual passive branches: "+last+polarity+
-                    ". Choose one option for each failing passive branch and keep those branch connections. Estimates omit sibling loading. Fix other failing branches too; resubmit ALL groups for full ngspice verification."
-            val choices = submitted.objects().map { row ->
-                val p = catalogParts.getValue(row.getString("code"))
-                val kind = p.getString("kind")
-                JSONObject().put("ref",row.getString("ref")).put("pins",row.getJSONArray("pins"))
-                    .put("current",p.getString("parameters")).put("options",JSONArray(catalogParts.values
-                        .filter { it.getString("kind")==kind }.map { it.getString("code")+" "+it.getString("parameters") }))
-            }
-            return "Local ngspice readings and frozen bounds: "+last+polarity+". Design and available replacements: "+JSONArray(choices)+
-                ". Estimate all measured quantities for your revised design, including source and load effects. Consider changing multiple values together if changing one part cannot meet all bounds. Submit the complete design."
+        val readings = last.optJSONArray("readings") ?: last.optJSONArray("outputs")
+            ?: return "ngspice operating point: $last. Compare with the frozen limits and resubmit the complete netlist."
+        val failed = readings.objects().filterNot { it.getBoolean("pass") }
+        val nets = failed.map { it.getString("net") }.toSet()
+        val affected = submitted.objects().filter { row ->
+            val pins = row.getJSONArray("pins")
+            (0 until pins.length()).any { pins.getString(it) in nets }
+        }.map { row ->
+            val roles = catalogParts.getValue(row.getString("code")).optJSONArray("pinRoles")
+            JSONObject(row.toString()).put("pinRoles",roles)
         }
-        if (circuitType=="switch_led" && last.getDouble("indicatorForwardV")<=0)
-            return "Status LED is reverse-biased while GPIO is ON. Measurement and actual physical pin/net assignment: "+last+
-                ". Connect its cathode pin to the drain and its anode pin to the series resistor from 5 V. Submit the corrected physical pin array."
-        if (circuitType!="rc") return "Measured operating point failed: "+last+". Check the physical pin order and resistor value before submitting a repair."
-        val feedback = last.getJSONArray("outputs").objects().zip(targets.objects()).joinToString("\n") { (actual, goal) ->
-            val targetV=goal.getDouble("volts")
-            if (targetV<5 && kotlin.math.abs(actual.getDouble("full")-targetV)>0.05*targetV) {
-                val net=goal.getString("net")
-                val upper=submitted.objects().singleOrNull { p ->
-                    val pins=p.getJSONArray("pins")
-                    p.getString("code") in resistanceOhms && (0 until pins.length()).map { pins.getString(it) }.toSet()==setOf("in",net)
-                }
-                val targetLower=upper?.let { resistanceOhms.getValue(it.getString("code"))*targetV/(5-targetV) }
-                val choice=targetLower?.let { ohms -> resistanceOhms.minByOrNull { kotlin.math.abs(it.value-ohms) } }
-                val hint=if (choice==null) "" else " With "+upper.getString("ref")+" between in and "+net+
-                    " held fixed, the nearest lower resistor between "+net+" and ground is "+choice.key+" ("+choice.value+" ohms)."
-                return@joinToString actual.toString()+" target "+goal+". DC is out of range."+hint+
-                    " Changing capacitance cannot fix DC gain. Then select C for the new Rth and rerun simulation."
-            }
-            val scale = if (goal.getDouble("hz") > 0 && !actual.isNull("cutoff"))
-                " To reach target, multiply this pole's Rth*C by " + actual.getDouble("cutoff")/goal.getDouble("hz") else ""
-            actual.toString() + " target " + goal.toString() + scale
-        }
-        return "Measured by ngspice:\n$feedback. For a shunt capacitor with unchanged resistors, nearest catalog choices " +
-            "sorted by the estimated target capacitance: " + last.getJSONArray("tuning") +
-            ". Preserve working DC gains; verify the new choice by simulation."
+        val bias = last.optJSONArray("ledBias")?.objects()?.filter { it.getString("anode") in nets || it.getString("cathode") in nets }
+        val estimates = last.optJSONArray("estimatedOptions")
+        return "ngspice failed checks with frozen bounds: " + JSONArray(failed) +
+            ". Physical pins on these nets: " + JSONArray(affected) +
+            (if (bias.isNullOrEmpty()) "" else ". Signed forward bias (A minus K), check polarity: "+JSONArray(bias)) +
+            (if (estimates == null || estimates.length()==0) "" else ". Catalog substitutions estimated for this topology only, verify in ngspice: "+estimates) +
+            ". Revise the parts or connections without changing the requirements."
     }
 
     @Tool
@@ -249,99 +277,131 @@ class BoardTools(
     }
 }
 
+// Losslessly group identical channel requirements for the model. The simulator always receives the expanded contract.
+private fun groupedBrief(contract: JSONObject): String {
+    val groups = linkedMapOf<String,MutableList<String>>()
+    for (load in contract.getJSONArray("loads").objects()) {
+        val net = load.getString("net")
+        fun rules(field: String) = contract.getJSONArray(field).objects().filter { it.getString("net")==net }
+            .map { JSONObject(it.toString()).apply { remove("net") } }
+        val ports = contract.getJSONArray("ports")
+        val pins = (0 until ports.length()).map { i -> ports.getJSONArray(i) }
+            .map { p -> (0 until p.length()).map { p.getString(it) } }.single { net in it }
+        val group = JSONObject().put("loadOhms",load.getDouble("ohms"))
+            .put("connectorPins",JSONArray(pins.map { if (it==net) "@out" else it }))
+            .put("checks",JSONArray(rules("checks"))).put("requiredParts",JSONArray(rules("requiredParts")))
+        groups.getOrPut(group.toString()) { mutableListOf() }.add(net)
+    }
+    return JSONObject().put("source",contract.getJSONObject("source")).put("partCount",contract.getInt("partCount"))
+        .put("groups",JSONArray(groups.map { (spec,nets) -> JSONObject(spec).put("outputs",JSONArray(nets)) })).toString()
+}
+
 internal suspend fun runBoardAgent(
     provider: String, modelId: String, key: String, wish: String, firstCap330: Boolean,
     receipt: JSONObject, maxParts: Int, chatContext: String? = null, catalogKey: String = "",
+    frozenContract: JSONObject? = null,
+    previousDesign: JSONObject? = null,
     invokeLocal: suspend (String, JSONObject) -> JSONObject
-): String = HttpClient(OkHttp).use { http ->
+): String = HttpClient(OkHttp) {
+    // Koog 1.4.0 can leave metaInfo.modelId empty even when the API returned a model.
+    HttpResponseValidator {
+        validateResponse { response ->
+            if (response.status.isSuccess()) {
+                receipt.put("responseModel", JSONObject(response.bodyAsText()).getString("model"))
+            }
+        }
+    }
+}.use { http ->
     val deepSeek = provider == "deepseek"
-    require(deepSeek || provider == "openai") { "Unknown provider" }
     val transport = KtorKoogHttpClient.Factory(http)
     val client = if (deepSeek) DeepSeekLLMClient(key, httpClientFactory = transport)
-        else OpenAILLMClient(key, httpClientFactory = transport)
+        else BoardChatClient(provider, key, transport)
     val model = (if (deepSeek) DeepSeekModels.DeepSeekV4Flash else OpenAIModels.Chat.GPT4o).copy(id = modelId)
     val params = if (deepSeek) DeepSeekParams(temperature = 0.0, additionalProperties = mapOf(
         "thinking" to buildJsonObject { put("type", "disabled") }
     )) else LLMParams()
+    val legacy = chatContext == null && frozenContract == null
     val board = BoardTools(firstCap330,catalogKey,maxParts,wish,invokeLocal)
     val tools = board.asTools()
-    var apply = tools.single { it.descriptor.name == if(chatContext==null) "apply_and_simulate" else "simulate_design" }.descriptor
+    var apply = tools.single { it.descriptor.name == if(legacy) "apply_and_simulate" else "simulate_design" }.descriptor
     val export = tools.single { it.descriptor.name == "route_and_export" }.descriptor
     val plan = tools.single { it.descriptor.name == "plan_design" }.descriptor
     val search = tools.single { it.descriptor.name == "search_parts" }.descriptor
     val calls = JSONArray()
     receipt.put("framework", "Koog 1.4.0").put("provider", provider).put("model", modelId)
         .put("wish", wish).put("firstCap330", firstCap330).put("calls", calls)
+    if (frozenContract != null) {
+        receipt.put("frozenContract", frozenContract)
+        board.plan_design(true, "", frozenContract.toString())
+    }
+    val revise = tools.single { it.descriptor.name=="revise_design" }.descriptor
+    val previousFeedback = previousDesign?.let { prior ->
+        receipt.put("repairFrom",prior.getString("revision"))
+        val parts = prior.getJSONObject("arguments").getJSONArray("parts")
+        val categories = listOf("pinheader","resistor","capacitor","led","mosfet")
+        val options = board.search_parts(JSONArray(categories.map { JSONObject().put("kind",it) }).toString())
+        val feedback = board.simulate_design(parts.toString())
+        apply = revise
+        "$options\nCurrent measured board:\n$feedback"
+    }
     val instruction = """Design a passive voltage divider with a shunt capacitor. Source 50 ohms, load 1 megohm.
         |Use the requested tools. At 5 V target 3.00 V +/- 5%; at zero target 0 V +/- 1 mV; cutoff 100 Hz +/- 10%.
         |Rupper connects input to output; Rlower and C connect output to ground. If DC passes, preserve both resistors.
         |For fixed resistors the cutoff is inversely proportional to C. Estimate Cnew = Cold * measuredHz / targetHz.
         |Use measured results to revise component values when the circuit fails. When it passes, export the exact revision.
     """.trimMargin() + if (firstCap330) " Test condition: the first design must use 330 nF. After measurement either capacitor is available." else ""
-    val systemPrompt = if (chatContext == null) instruction else """
-        |You design small circuits by selecting real library components and specifying their physical pin nets.
-        |Maximum $maxParts physical parts including connectors. Catalog: resistors, capacitors, 3-pin headers, red LED, N-MOSFET.
-        |For wishes expressed as DC voltage and frequency-point gain limits, select measurements. Copy the stated source, loads, nodes and bounds into the contract. Ask for missing essential numeric information via supported=false.
-        |Encode only the bounds the user gave. For "at most" omit the min field; for "at least" omit the max field. Never add a placeholder ceiling or a zero floor to an AC magnitude specification.
-        |In the tool parameter requiredPartsJson list explicitly requested hardware as [{kind,count,net?,value?}]. A rule with net counts ONLY that node. For one component per output write count=1 in each individual node rule. A rule without net counts the whole board. Values are SI. A red indicator means a real LED on that branch. Include explicitly requested headers. Do not lock freely chosen parts.
-        |Size each independent branch using its own DC and AC requirements. A purely resistive branch has the same linear gain at DC and AC. Include the effect of bias on nonlinear devices and the source shared by all branches. Component searches provide the physical pin order.
-        |For an output intended to sit at a lit LED's forward voltage, the forward-biased LED itself establishes that voltage. A series current-limiting resistor sets the bias current (Vin minus Vf)/R. Use its small-signal impedance at that bias for AC. A separate supply divider isn't required to establish Vf. The anode is positive relative to the cathode; look up their physical pins.
-        |Planning determines whether we can MEASURE the request. For explicit supported metrics freeze the contract before choosing devices or predicting feasibility. A nonlinear device has a DC operating point and a small-signal AC gain around it. Different outputs may perform different functions; count each branch separately. Confirm electrical feasibility by searching and simulating the design.
-        |In measurements mode choose your own topology, search appropriate component categories without numeric filters first, then submit all physical pins. Keep ideal sources and loads outside the PCB. Use the local readings to revise your design when necessary. The divider design guidance below applies only to rc.
-        |For led or mosfet require a 5 V supply (net 'in'), ground '0', one header with all three pins connected.
-        |For LED use R in series with LED and use the ONLINE tool's physical K/A order; header can expose LED anode as test point on its third pin.
-        |For MOSFET use a real 1k resistor from in to drain; gate is net 'gpio' driven by 0/3.3V; source is grounded. Header exposes in,0,gpio. The off-state supply current and current injected into the GPIO must each be <=1 uA.
-        |For a load switch with a status light use switch_led. Search mosfet, led, resistor and pinheader. Connect one 1k from in to drain as the load. Add another 1k in series with the LED from in to the same drain, with its cathode toward the drain. Both branches must switch off together.
-        |For both active modes search all three kinds together: the active device, resistor and pinheader. Omit keyword to query qualified vendor MPNs online.
-        |The following divider instructions apply only to circuitType=rc.
-        |One 0..5 V source with 50 ohms in series; each designated output sees a separate 1 Mohm load to ground.
-        |Freeze the user's requested DC output at 5V input (5% tolerance, zero at 0V) and optional low-pass cutoff (10%) for EACH output.
-        |If an essential numeric target is missing, request clarification via supported=false. Never silently drop an output.
-        |Net names are lowercase letters/digits/underscore. Match exactly across the targets, connectors and components.
-        |Use sequential integer reference numbers for each kind: R1, R2, R3, R4, C1, C2, J1, J2. Letter suffixes are invalid.
-        |Search the available categories before selecting. Work out component ratios and RC time constants from actual catalog values.
-        |For separately specified outputs, design each branch from its own Thevenin equivalent at its output.
-        |For a loaded passive divider G=Rb/(Ra+Rb), Rth=Ra parallel Rb approximately, C=1/(2*pi*Rth*fc).
-        |Two branches can share the low-impedance input and ground. A shared high-impedance INTERNAL divider introduces coupling;
-        |prefer independent dividers for separately specified gains and poles. Do not assume an ideal buffer exists.
-        |Budget two resistors, one capacitor and one header per independent low-pass divider output. Count every header in the board budget.
-        |Choose the nearest actually available R and C using these calculations before the first measurement.
-        |Prefer tighter tolerance when the value matches. The corner measurements also must pass. At 80 Hz use the 330 nF +/-5% part when available.
-        |Physical connector pins are distinct. For each three-pin branch header prefer input, ground, branch output in that order.
-        |Use measured outputs to repair values or connectivity without changing acceptance targets. Export only the passing revision.
-        |In follow-ups inherit previous targets, graph and explicit locks unless changed. r1Xmm is a displacement from the default.
-        |If a request is infeasible with these models, give the specific reason in Chinese.
+    val systemPrompt = if (legacy) instruction else """
+        |Design your own circuit from the requested behavior. Maximum $maxParts physical components including connectors.
+        |If a frozen contract is supplied, it is binding. Otherwise freeze a measurement contract before selecting a topology. Keep all source and load conditions, measured nodes, numerical bounds, and explicit hardware constraints. For follow-ups preserve previous requirements unless the user changes them.
+        |Represent DC magnitude limits as signed bounds. Do not add an opposite bound to one-sided specifications. Never silently replace an unsupported measurement with another one.
+        |Use the local catalog for eligible hardware. Query all needed categories together without numeric bounds first, including pinheader, with more=false. Only returned eligible codes can be placed. Read pin numbers and roles before assigning nets.
+        |Use 0 as ground. Other nets must start with a lowercase letter, use only lowercase letters, digits or underscores, be at most 16 characters and avoid gnd. Name the input in unless specified.
+        |Omit requiredParts, partCount and ports unless the user explicitly fixes them. Choose connector pin assignments after checking the catalog.
+        |Connect the named source, ground and all external load nodes to physical connector pins. Keep testbench sources and loads off the PCB. Use identical names for connected nets.
+        |Choose all parts and physical pin connections. Sum the size of each group times its repetitions including every connector. Meet partCount exactly when specified. Each ports entry requires a separate connector with those pins in order. Preserve distinct internal nets where necessary.
+        |Use local measurements to revise the complete design. Only export a passing revision, copying its revision ID exactly.
     """.trimMargin()
-    receipt.put("systemPrompt", systemPrompt)
+    val instructions = systemPrompt + "\nWhen a tool is available, call that tool exactly once. Batch independent part searches in queriesJson."
+    receipt.put("systemPrompt", instructions)
+        .put("toolChoice", if (provider=="anthropic" || provider=="ark-plan") "auto" else "named")
+        .put("startedAtMs", System.currentTimeMillis())
+    val started = System.nanoTime()
     MultiLLMPromptExecutor(client).use { executor ->
-        val config = AIAgentConfig(prompt("rc-live", params) { system(systemPrompt) }, model, 10)
+        val config = AIAgentConfig(prompt("rc-live", params) { system(instructions) }, model, 10)
         val agent = AIAgent<String, String>(promptExecutor = executor, agentConfig = config,
             toolRegistry = ToolRegistry { tools(tools) }, strategy = functionalStrategy { input ->
-                var expected = if (chatContext == null) apply else plan
+                var expected = when {
+                    legacy -> apply
+                    previousFeedback != null -> if (board.last.getBoolean("pass")) export else revise
+                    frozenContract != null -> search
+                    else -> plan
+                }
                 var searches = 0
                 var planCorrection = false
                 llm.writeSession { this.tools = listOf(expected) }
                 var response = requestLLMForceOneTool(input, expected)
                 while (true) {
-                    val call = getToolCalls(response).single()
+                    val requested = getToolCalls(response)
+                    check(requested.size == 1) { "需要一次 ${expected.name} 调用，收到 ${requested.size} 次" }
+                    val call = requested.single()
                     check(call.tool == expected.name) { "Unexpected tool: " + call.tool }
                     if (expected==search) check(++searches<=3) { "本轮三次器件检索已用完，仍未形成可仿真的设计" }
                     val entry = JSONObject().put("tool", call.tool).put("callId", call.id)
-                        .put("arguments", JSONObject(call.args)).put("responseModel", response.metaInfo.modelId)
+                        .put("arguments", JSONObject(call.args)).put("responseModel", receipt.getString("responseModel"))
                         .put("tokens", response.metaInfo.totalTokensCount)
+                        .put("elapsedMs", (System.nanoTime()-started)/1_000_000)
                     calls.put(entry)
                     // These reflected tool parameters carry structured JSON as Kotlin strings.
                     val field = when (call.tool) {
-                        "plan_design" -> "outputsJson"
                         "search_parts" -> "queriesJson"
                         "simulate_design" -> "partsJson"
                         "simulate_branches" -> "branchesJson"
+                        "revise_design" -> "editsJson"
                         else -> null
                     }
                     val rawArgs=JSONObject(call.args)
                     val array=field?.let { rawArgs.optJSONArray(it) }
                     if (array!=null) rawArgs.put(field,array.toString())
-                    rawArgs.optJSONArray("requiredPartsJson")?.let { rawArgs.put("requiredPartsJson",it.toString()) }
                     rawArgs.optJSONObject("contractJson")?.let { rawArgs.put("contractJson",it.toString()) }
                     val executable = call.copy(args=rawArgs.toString())
                     val results = executeTools(listOf(executable))
@@ -352,7 +412,7 @@ internal suspend fun runBoardAgent(
                         response=sendToolResultsForceOneTool(results,plan)
                         continue
                     }
-                    if (result.resultKind != ToolResultKind.Success && chatContext!=null && expected==apply && board.attempts in 1..2) {
+                    if (result.resultKind != ToolResultKind.Success && !legacy && expected==apply && board.attempts in 1..2) {
                         response=sendToolResultsForceOneTool(results,apply)
                         continue
                     }
@@ -371,22 +431,24 @@ internal suspend fun runBoardAgent(
                     if (expected == search) {
                         if (board.groupedOutputs) apply=tools.single { it.descriptor.name=="simulate_branches" }.descriptor
                         expected = if (board.hasSearchResults) apply else search
-                        if (expected==apply && board.usesMeasurements && !board.groupedOutputs) {
+                        if (expected==apply) {
                             llm.writeSession { this.tools = emptyList() }
-                            val proposal=sendToolResults(results)
-                            receipt.put("candidateProposal",proposal.textContent("\n"))
+                            sendToolResults(results)
                             llm.writeSession { this.tools = listOf(apply) }
-                            response=requestLLMForceOneTool("Submit the whole proposed circuit. Include all locked physical items. Measured results decide acceptance.",apply)
+                            val submit = if (board.groupedOutputs)
+                                "Submit your proposed array as branchesJson, correcting any errors. Every connection uses the exact same name on both sides: connector @out must connect to functional part pins named @out. Match all part counts and physical pin roles."
+                            else "Submit your proposed array as partsJson, correcting any errors. Use the catalog's physical pin order and frozen names."
+                            response=requestLLMForceOneTool(submit,apply)
                             continue
                         }
                         llm.writeSession { this.tools = listOf(expected) }
                         response = sendToolResultsForceOneTool(results, expected)
                         continue
                     }
-                    if (chatContext != null) {
+                    if (!legacy) {
                         val passed = board.last.getBoolean("pass")
                         val hold = when {
-                            !passed && board.lockedCap != 0 -> "所选器件未达到本轮指标，已保留指定电容。"
+                            !passed && board.lockedCap -> "所选器件未达到本轮指标，已保留指定电容。"
                             !passed && board.attempts >= 3 -> "已用完两轮自动修复，实测值仍超出目标。"
                             passed && !board.last.getBoolean("canExport") -> "仿真达标。该器件组合还没有验证过的嘉立创原生样板。"
                             else -> null
@@ -399,12 +461,20 @@ internal suspend fun runBoardAgent(
                         }
                     }
                     if (!board.last.getBoolean("pass") && board.attempts >= 3) error("Two repairs exhausted")
+                    if (frozenContract!=null && !board.last.getBoolean("pass")) apply = revise
                     expected = if (board.last.getBoolean("pass")) export else apply
                     llm.writeSession { this.tools = listOf(expected) }
                     response = sendToolResultsForceOneTool(results, expected)
                 }
                 board.last.getString("revision")
             })
-        return agent.run(if (chatContext == null) wish else "Past turns and designs:\n$chatContext\nCurrent request:\n$wish")
+        return agent.run(when {
+            previousFeedback!=null -> "Repair this board, retaining its working sections. $wish\n$previousFeedback"
+            frozenContract != null -> "Design brief:\n$wish\nFrozen contract:\n" +
+                if (frozenContract.has("ports") && frozenContract.has("partCount") && frozenContract.has("requiredParts"))
+                    groupedBrief(frozenContract) else frozenContract.toString()
+            legacy -> wish
+            else -> "Past turns and designs:\n$chatContext\nCurrent request:\n$wish"
+        })
     }
 }

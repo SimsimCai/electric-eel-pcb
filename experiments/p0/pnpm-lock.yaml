@@ -30,8 +30,8 @@ importers:
         specifier: 0.0.38
         version: 0.0.38(circuit-json@0.0.567(format-si-unit@0.0.12))(transformation-matrix@3.1.0)(zod@3.25.76)
       circuit-json-to-gerber:
-        specifier: 0.0.128
-        version: 0.0.128(@tscircuit/circuit-json-util@0.0.137(circuit-json@0.0.567(format-si-unit@0.0.12))(transformation-matrix@3.1.0)(zod@3.25.76))(circuit-json@0.0.567(format-si-unit@0.0.12))
+        specifier: 0.0.132
+        version: 0.0.132(@tscircuit/circuit-json-util@0.0.137(circuit-json@0.0.567(format-si-unit@0.0.12))(transformation-matrix@3.1.0)(zod@3.25.76))(circuit-json@0.0.567(format-si-unit@0.0.12))
       comlink:
         specifier: 4.4.2
         version: 4.4.2
@@ -308,8 +308,8 @@ packages:
     peerDependencies:
       typescript: ^5.9.3
 
-  circuit-json-to-gerber@0.0.128:
-    resolution: {integrity: sha512-wOyznOaTo5prIPfWt8/Kgij/QvJ+eDf+yJR3P/8Wtlfr8VtChfgejVlHM3JXv/qTv9CvouhkMAU/h+Vw8eWNkQ==}
+  circuit-json-to-gerber@0.0.132:
+    resolution: {integrity: sha512-01ve9mVxkWj1dVQeZBMx+pc7NrFOm8C1RvVk+Q4NmOAVat9Ztju0QFLn3NnOeJOhF7/NfDaeJfMSMV0EZH9MyQ==}
     hasBin: true
     peerDependencies:
       '@tscircuit/circuit-json-util': '*'
@@ -643,7 +643,7 @@ snapshots:
       - transformation-matrix
       - zod
 
-  circuit-json-to-gerber@0.0.128(@tscircuit/circuit-json-util@0.0.137(circuit-json@0.0.567(format-si-unit@0.0.12))(transformation-matrix@3.1.0)(zod@3.25.76))(circuit-json@0.0.567(format-si-unit@0.0.12)):
+  circuit-json-to-gerber@0.0.132(@tscircuit/circuit-json-util@0.0.137(circuit-json@0.0.567(format-si-unit@0.0.12))(transformation-matrix@3.1.0)(zod@3.25.76))(circuit-json@0.0.567(format-si-unit@0.0.12)):
     dependencies:
       '@tscircuit/alphabet': 0.0.25
       '@tscircuit/circuit-json-util': 0.0.137(circuit-json@0.0.567(format-si-unit@0.0.12))(transformation-matrix@3.1.0)(zod@3.25.76)

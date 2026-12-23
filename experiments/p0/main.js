@@ -1,10 +1,12 @@
 import {wrap} from "comlink"
 import JSZip from "jszip"
 import {boardElement, snapshot, spice} from "./design.js"
-import {instantiateLibrary, manufacturingLayers, nativeProject} from "./native.js"
+import {instantiateLibrary, manufacturingLayers, nativeProject, patchNativePart} from "./native.js"
 import {catalogDesign, measurementPlan, searchParts} from "./catalog.js"
 import {activeBench} from "./operating-point.js"
 import {measurementBench, passiveChoices} from "./measurement-bench.js"
+import {substitutions, sourceBoard, replacePart, sweepCorners} from "./substitution.js"
+import {routeChannels} from "./channel-router.js"
 
 let evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -29,14 +31,25 @@ async function bounded(worker, run) {
     worker.terminate()
   }
 }
-function request(worker, data) {
-  return bounded(worker, () => new Promise((resolve, reject) => {
+function post(worker, data) {
+  return new Promise((resolve, reject) => {
     worker.onerror = e => reject(Error(e.message))
     worker.onmessage = ({data}) => data.error ? reject(Error(data.error)) : resolve(data)
     worker.postMessage(data)
-  }))
+  })
 }
-async function simulate(design, dir, targetHz = 100) {
+function request(worker, data) {
+  return bounded(worker, () => post(worker, data))
+}
+async function checkCorners(design, dir, replacement, decks, read) {
+  const worker = new Worker("sim-worker.js",{type:"module"})
+  const {corners,...summary} = await bounded(worker, () =>
+    sweepCorners(design, !!replacement, decks, read, async input=>(await post(worker,input)).runs))
+  json(dir+"/tolerance.json",corners)
+  if (replacement) Object.assign(replacement,summary)
+  return corners
+}
+async function simulate(design, dir, targetHz = 100, replacement) {
   if (design.testbench.circuitType) {
     const models = await (await fetch("vendor-models.json")).json()
     const bench = design.testbench.circuitType==="measurements" ? measurementBench : activeBench
@@ -44,7 +57,17 @@ async function simulate(design, dir, targetHz = 100) {
     decks.forEach((deck,i)=>evidence.file(dir+"/op-"+i+".cir",deck))
     const {runs}=await request(new Worker("sim-worker.js",{type:"module"}),decks)
     json(dir+"/op.json",runs)
-    return measure(runs)
+    const result = measure(runs)
+    if (replacement || (design.layout && result.pass && result.type==="measurements")) {
+      const corners = await checkCorners(design,dir,replacement,d=>bench(d,models).decks,measure)
+      for (const [i,reading] of result.readings.entries()) {
+        const values = corners.map(c=>c.readings[i].value)
+        reading.cornerValues = [Math.min(...values),Math.max(...values)]
+        reading.pass &&= corners.every(c=>c.readings[i].pass)
+      }
+      result.pass = result.readings.every(r=>r.pass)
+    }
+    return result
   }
   const decks = [".dc Vstim 0 5 0.5", ".ac dec 80 0.1 10000"].map(a => spice(design, a))
   decks.forEach((deck, i) => evidence.file(dir + ["/dc.cir", "/ac.cir"][i], deck))
@@ -72,22 +95,14 @@ async function simulate(design, dir, targetHz = 100) {
     })
   }
   const outputs = readings(dc,ac)
-  if (design.catalog && outputs.every(o=>o.pass)) {
-    const cases = []
-    for (const upper of [-1,1]) for (const lower of [-1,1]) for (const cap of [-1,1]) {
-      const parts = design.parts.map(p => !p.tolerance ? p : {...p,value:p.value*(1+p.tolerance*
-        (p.kind==="capacitor" ? cap : p.pins.includes("in") ? upper : lower))})
-      const corner = {...design,parts}
-      cases.push({upper,lower,cap,decks:[".dc Vstim 0 5 5",".ac dec 80 0.1 10000"].map(a=>spice(corner,a))})
-    }
-    const {runs} = await request(new Worker("sim-worker.js",{type:"module"}),cases.flatMap(c=>c.decks))
-    const corners = cases.map(({upper,lower,cap},i)=>({upper,lower,cap,outputs:readings(runs[2*i],runs[2*i+1])}))
-    json(dir+"/tolerance.json",corners)
+  if (design.catalog && (replacement || outputs.every(o=>o.pass))) {
+    const corners = await checkCorners(design,dir,replacement,
+      d=>[".dc Vstim 0 5 5",".ac dec 80 0.1 10000"].map(a=>spice(d,a)), runs=>({outputs:readings(...runs)}))
     for (const [i,out] of outputs.entries()) {
       const measured = corners.map(c=>c.outputs[i])
       out.cornerFullV = [Math.min(...measured.map(o=>o.full)),Math.max(...measured.map(o=>o.full))]
       if (goals[i].hz) out.cornerCutoffHz = [Math.min(...measured.map(o=>o.cutoff)),Math.max(...measured.map(o=>o.cutoff))]
-      out.pass = measured.every(o=>o.pass)
+      out.pass &&= measured.every(o=>o.pass)
     }
   }
   const {zero,full,cutoff} = outputs[0]
@@ -100,6 +115,7 @@ async function publish(dir) {
   document.querySelector("#project").disabled = document.querySelector("#cam").disabled = false
 }
 async function route(design, dir, allowExport = true) {
+  if (design.layout) return checkAndExport(design,dir,allowExport,routeChannels(design))
   const worker = new Worker("route-worker.js", {type: "module"})
   const routed = await bounded(worker, async () => {
     const router = wrap(worker)
@@ -109,6 +125,9 @@ async function route(design, dir, allowExport = true) {
     await router.renderUntilSettled()
     return router.getCircuitJson()
   })
+  return checkAndExport(design,dir,allowExport,routed)
+}
+async function checkAndExport(design,dir,allowExport,routed,swap) {
   const bytes = await (await fetch(design.catalog ? "catalog-library.zip" : "blank.zip")).arrayBuffer()
   const template = design.catalog ? await instantiateLibrary(bytes,design) : bytes
   const circuit = await manufacturingLayers(template, design, routed)
@@ -118,7 +137,8 @@ async function route(design, dir, allowExport = true) {
   json(dir + "/checks.json", checks)
   json(dir + "/broken-trace.json", broken)
   if (allowExport && checks.length === 0 && broken.errors.length > 0) {
-    const projectBytes = await nativeProject(template, design, circuit, physical)
+    const candidate = await nativeProject(template, design, circuit, physical)
+    const projectBytes = swap ? await patchNativePart(await swap.project.async("uint8array"),candidate,swap.ref) : candidate
     const cam = new JSZip()
     for (const [name, content] of Object.entries(files)) cam.file(name, content)
     const camBytes = await cam.generateAsync({type: "uint8array"})
@@ -200,7 +220,7 @@ function boardPreview(circuit) {
     labels: circuit.filter(e => e.type === "pcb_silkscreen_text").map(e => [e.text, e.anchor_position.x, e.anchor_position.y])}
 }
 async function live() {
-  document.title = document.querySelector("h1").textContent = "Koog 画 RC 板"
+  document.title = document.querySelector("h1").textContent = "电鳗 · EDA Harness"
   status.textContent = ""
   const engines = await (await fetch("engines.json")).json()
   json("engines.json", engines)
@@ -218,6 +238,31 @@ async function live() {
         discovered.clear()
         design = plan = undefined
         result = {}
+      } else if (name === "list_substitutions") {
+        result = {substitutions:(await sourceBoard(args,revisionOf)).choices}
+      } else if (name === "substitute_part") {
+        if (plan || report.simulations.length) throw Error("换料需要新回合")
+        const base = await sourceBoard(args,revisionOf)
+        const swap = replacePart(base,args)
+        plan = report.plan = base.plan
+        design = swap.design
+        report.searches = [swap.search]
+        report.revision = await revisionOf(design,engines)
+        json(report.revision+"/design.json",design)
+        const change = {...swap.choice,sourceRevision:args.revision,revision:report.revision}
+        report.spice = await simulate(design,report.revision,undefined,change)
+        report.simulations.push({arguments:{parts:swap.parts},revision:report.revision,...report.spice})
+        report.substitution = Object.assign(change,report.spice)
+        if (change.pass) {
+          // Rebuild the new part's manufacturing layers on the original copper.
+          const original = JSON.parse(await base.circuit.async("string"))
+          const routed = original.filter(e=>!e.type.startsWith("pcb_silkscreen_"))
+          report.board = await checkAndExport(design,report.revision,true,routed,{project:base.project,ref:change.ref})
+          if (report.board.errors || !report.board.brokenErrors) throw Error("原版铜线未通过换料后的板级检查")
+        } else {
+          change.hold = "换料后未达到原版指标，保留原版。"
+        }
+        result = change
       } else if (name === "plan_design") {
         if (plan) throw Error("本轮目标已锁定")
         plan = report.plan = measurementPlan(args)
@@ -282,6 +327,8 @@ async function live() {
         } else {
           await publish(report.revision)
         }
+        if (args.provider === "sample") report.mode = "offline-sample"
+        if (args.provider === "local") report.mode = "local-substitution"
         report.agent = args
         json("report.json", report)
         Probe.record(0, await evidence.generateAsync({type: "base64", compression: "DEFLATE"}))
@@ -289,6 +336,8 @@ async function live() {
         result = {status: args.error ? "FAILED" : args.hold ? "HELD" : "EXPORTED"}
         if (location.search === "?chat") {
           Object.assign(result, {plan, revision: report.revision, simulations: report.simulations, board: report.board})
+          if (report.substitution) result.substitution = report.substitution
+          if (result.status==="EXPORTED") result.substitutions = substitutions(design)
           const geometry = evidence.file(report.revision + "/circuit.json")
           if (geometry) result.preview = boardPreview(JSON.parse(await geometry.async("string")))
         }

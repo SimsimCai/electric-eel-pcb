@@ -1,17 +1,26 @@
 plugins { id("com.android.application") version "9.1.0" }
 
+val preview = providers.gradleProperty("eelPreview").orNull == "true"
+
 android {
     namespace = "lab.rcprobe"
     compileSdk = 36
+    buildToolsVersion = "36.1.0"
     defaultConfig {
         applicationId = "lab.rcprobe"
+        versionCode = 1
+        versionName = "0.1.0-beta.1"
         minSdk = 24
         targetSdk = 35
     }
     buildTypes {
         create("online") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".online"
+            applicationIdSuffix = if (preview) ".preview" else ".online"
+            if (preview) {
+                isDebuggable = false
+                signingConfig = null
+            }
             matchingFallbacks += "debug"
         }
     }

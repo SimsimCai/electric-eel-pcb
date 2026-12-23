@@ -24,6 +24,8 @@ internal class ChatScreen(
     private val host: Activity, private val history: ChatHistory,
     private val send: (JSONObject?, String) -> Boolean, private val settings: () -> Unit,
     private val export: (JSONObject, String) -> Unit, private val price: (JSONObject) -> Unit,
+    private val sample: (String) -> Unit, private val replace: (JSONObject) -> Unit, private val guide: (JSONObject) -> Unit,
+    private val photo: ((String) -> Unit) -> Unit, private val order: (JSONObject) -> Unit, private val repair: (JSONObject) -> Unit,
     private val priceMessages: Map<String,String>, private val maxParts: Int, private val model: () -> String
 ) {
     private val dark = host.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -87,7 +89,6 @@ internal class ChatScreen(
     private fun textButton(title: String, action: () -> Unit) = label(title, 15f, accent, true).apply {
         gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48); pad(14,0,14,0); activate(wash, 16, action)
     }
-    private fun space(parent: LinearLayout) = parent.addView(View(host), LinearLayout.LayoutParams(0,0,1f))
     private fun hideKeyboard() {
         (host.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(composer.windowToken, 0)
         composer.clearFocus()
@@ -125,8 +126,23 @@ internal class ChatScreen(
         }
         box.addView(composer,lp())
         val actions = row()
-        modelButton.apply { gravity = Gravity.CENTER_VERTICAL; pad(10,0,10,0); activate(surface,16,settings); minHeight = dp(48) }
-        actions.addView(modelButton,lp(wrap,48)); space(actions)
+        modelButton.apply {
+            gravity = Gravity.CENTER_VERTICAL; pad(10,0,10,0); activate(surface,16,settings)
+            maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END
+        }
+        actions.addView(modelButton,LinearLayout.LayoutParams(0,dp(48),1f))
+        actions.addView(label("识图",15f,accent,true).apply {
+            gravity=Gravity.CENTER; pad(12,0,12,0)
+            activate(surface,16) {
+                hideKeyboard()
+                photo { draft ->
+                    if (composer.text.isNotBlank()) composer.append("\n")
+                    composer.append(draft)
+                    composer.requestFocus()
+                    render()
+                }
+            }
+        },lp(wrap,48))
         actions.addView(icon("send","发送需求",color("#FFFFFF","#00382F"),accent) {
             val wish = composer.text.toString().trim()
             if (wish.isNotEmpty() && send(selected,wish)) { composer.text.clear(); hideKeyboard() }
@@ -151,17 +167,22 @@ internal class ChatScreen(
         feed.removeAllViews()
         val chat = selected
         if (chat == null) {
-            feed.gravity = Gravity.CENTER; feed.pad(24,16,24,24)
-            feed.addView(ImageView(host).apply {
-                setImageResource(R.drawable.electric_eel); scaleType = ImageView.ScaleType.FIT_CENTER
-                if (dark) setColorFilter(accent)
-            },lp(96,96))
-            feed.addView(label("鳗！What can I do！",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
-            feed.addView(label("每块板最多 ${maxParts} 个器件，含接口",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
-            feed.addView(textButton("试试 100 Hz 低通  ↗") {
-                composer.setText("把 0–5 V 信号缩到约 0–3 V，低通截止约 100 Hz")
-                composer.setSelection(composer.length()); composer.requestFocus()
-            },lp(wrap,48))
+            val compact = host.resources.configuration.screenHeightDp < 520
+            feed.gravity = Gravity.CENTER; feed.pad(24,if (compact) 0 else 16,24,if (compact) 0 else 24)
+            if (!compact) {
+                feed.addView(ImageView(host).apply {
+                    setImageResource(R.drawable.electric_eel); scaleType = ImageView.ScaleType.FIT_CENTER
+                    if (dark) setColorFilter(accent)
+                },lp(96,96))
+                feed.addView(label("鳗！What can I do！",29f,ink,true).apply { pad(0,12,0,8); gravity=Gravity.CENTER },lp())
+                feed.addView(label("每块板最多 ${maxParts} 个器件，含接口",15f,dim).apply { gravity=Gravity.CENTER; pad(0,0,0,24) },lp())
+            }
+            feed.addView(textButton("挑战 100 位号  ↗") { sample("monitor-100") },lp(wrap,48))
+            feed.addView(label("离线样板",13f,dim).apply { pad(0,if (compact) 4 else 20,0,8) })
+            feed.addView(row().apply {
+                addView(textButton("三路滤波") { sample("triple") })
+                addView(textButton("五接口监测") { sample("mixed") },lp(wrap).apply { leftMargin=dp(8) })
+            },lp(wrap))
         } else {
             feed.gravity = Gravity.TOP; feed.pad(16,8,16,8)
             for ((i, turn) in chat.getJSONArray("turns").objects().withIndex()) addTurn(turn, i+1)
@@ -180,15 +201,34 @@ internal class ChatScreen(
             "EXPORTED" -> "仿真与板级检查通过"
             else -> t.optString("message","本轮未完成")
         }
-        result.addView(label("第 ${n} 轮  ·  " + t.getString("model"),12f,dim).apply { pad(0,0,0,7) })
+        val version = t.optString("revision").takeIf { it.isNotBlank() }?.let { "  ·  "+it.take(10) }.orEmpty()
+        result.addView(label("第 ${n} 轮  ·  " + t.getString("model")+version,12f,dim).apply { pad(0,0,0,7) })
         result.addView(label(eelReply(state),17f,ink,true))
+        t.optJSONObject("substitution")?.takeIf { it.has("cornerCount") }?.let { swap ->
+            val mode = if (swap.getString("cornerMode")=="independent") "独立" else "联合"
+            val count = swap.getInt("cornerCount")
+            val failed = swap.getInt("failedCorners")
+            result.addView(label("${count} 组${mode}角点 · ${failed} 组超限",15f,if (failed==0) accent else ink))
+        }
         val outputs = measured?.optJSONArray("outputs")
         val contract = t.optJSONObject("plan")?.optJSONObject("contract")
         if (contract!=null) {
             val source = contract.getJSONObject("source")
-            val loads = contract.getJSONArray("loads").objects().joinToString { it.getString("net")+" "+it.getDouble("ohms")+" Ω" }
+            val allLoads = contract.getJSONArray("loads").objects()
+            val loads = if (allLoads.size>5) "${allLoads.size} 路" else allLoads.joinToString { it.getString("net")+" "+it.getDouble("ohms")+" Ω" }
             result.addView(label("锁定条件　"+source.getDouble("dcV")+" V · "+source.getDouble("resistanceOhm")+" Ω　负载 "+loads,13f,dim))
-            for ((i,c) in contract.getJSONArray("checks").objects().withIndex()) {
+            val checks = contract.getJSONArray("checks").objects()
+            val details = column()
+            if (checks.size>10) {
+                val passed = measured?.optJSONArray("readings")?.objects()?.count { it.getBoolean("pass") }
+                val summary = if (passed==null) "${checks.size} 项验收指标" else "通过 $passed / ${checks.size} 项"
+                details.visibility = View.GONE
+                result.addView(textButton("$summary  ·  明细") {
+                    details.visibility = if (details.visibility==View.GONE) View.VISIBLE else View.GONE
+                },lp(wrap,48))
+            }
+            result.addView(details)
+            for ((i,c) in checks.withIndex()) {
                 val metric = if (c.getString("kind")=="dc_voltage") "直流电压 (V)" else c.getDouble("hz").toString()+" Hz 增益"
                 val bounds = listOfNotNull(if (c.has("min")) "≥ "+c.getDouble("min") else null,
                     if (c.has("max")) "≤ "+c.getDouble("max") else null).joinToString("，")
@@ -197,7 +237,7 @@ internal class ChatScreen(
                         String.format(Locale.ROOT,"%.5g",reading.getDouble("value"))+if (reading.getBoolean("pass")) " ✓" else " ×"
                     }
                 }.orEmpty()
-                result.addView(label(c.getString("net")+" · "+metric+" "+bounds+
+                details.addView(label(c.getString("net")+" · "+metric+" "+bounds+
                     (if (values.isEmpty()) "" else "\n"+values.joinToString(" → ")),15f).apply { pad(0,6,0,2) })
             }
         } else if (measured != null && measured.has("type")) {
@@ -216,7 +256,10 @@ internal class ChatScreen(
             for (o in outputs.objects()) {
                 val dc = String.format(Locale.ROOT,"%.3f V",o.getDouble("full"))
                 val cutoff = if (o.isNull("cutoff")) "" else String.format(Locale.ROOT,"  ·  %.2f Hz",o.getDouble("cutoff"))
-                result.addView(label(o.getString("net") + "  " + dc + cutoff,16f).apply { pad(0,8,0,4) })
+                val range = o.optJSONArray("cornerCutoffHz")?.let {
+                    String.format(Locale.ROOT,"\n容差范围 %.2f–%.2f Hz",it.getDouble(0),it.getDouble(1))
+                }.orEmpty()
+                result.addView(label(o.getString("net") + "  " + dc + cutoff + range,16f).apply { pad(0,8,0,4) })
             }
         } else if (measured != null) {
             val values = measured.getJSONObject("arguments")
@@ -226,12 +269,36 @@ internal class ChatScreen(
             result.addView(label("R1 ${values.getInt("upperOhm")/1000} kΩ   R2 ${values.getInt("lowerOhm")/1000} kΩ   C1 ${values.getInt("capNf")} nF",13f,dim))
         }
         measured?.getJSONObject("arguments")?.optJSONArray("parts")?.let { parts ->
-            result.addView(label(parts.objects().joinToString("   ") { it.getString("ref")+" "+it.getString("code") },13f,dim))
+            val bom = parts.objects().groupBy { it.getString("code") }
+            val items = if (parts.length()>20) "${parts.length()} 个位号 · ${bom.size} 种物料\n"+
+                bom.entries.joinToString("   ") { (code,rows) -> "$code ×${rows.size}" }
+            else parts.objects().joinToString("   ") { it.getString("ref")+" "+it.getString("code") }
+            result.addView(label(items,13f,dim))
         }
         t.optJSONObject("preview")?.let {
-            result.addView(BoardPreview(host,it), lp(fill,166).apply { topMargin=dp(8) })
+            val parts = measured?.optJSONObject("arguments")?.optJSONArray("parts")
+            val large = parts!=null && parts.length()>20
+            if (large && parts!=null) {
+                val pins = parts.objects().flatMap { p ->
+                    val nets = p.getJSONArray("pins")
+                    (0 until nets.length()).map(nets::getString)
+                }
+                val vias = it.getJSONArray("pads").length()-pins.size
+                val size = "${it.get("width")} × ${it.get("height")} mm"
+                result.addView(label("$size · ${pins.distinct().size} 网 · ${pins.size} 脚 · $vias 过孔",13f,dim))
+            }
+            result.addView(BoardPreview(host,it), lp(fill,if (large) 256 else 166).apply { topMargin=dp(8) })
+        }
+        if (t.has("frozenContract") && measured!=null && !measured.getBoolean("pass") &&
+            t.optString("status") in setOf("FAILED","HELD")) {
+            result.addView(textButton("修复未达标项") { repair(t) },lp(wrap,48))
         }
         if (t.optString("status") == "EXPORTED") {
+            if (t.has("preview")) result.addView(row().apply {
+                addView(textButton("接线与调试") { guide(t) })
+                if (t.optJSONArray("substitutions")?.length()!=0)
+                    addView(textButton("换料复验") { replace(t) },lp(wrap).apply { leftMargin=dp(8) })
+            },lp().apply { topMargin=dp(8) })
             addCost(result,t)
             val links = row()
             links.addView(textButton("工程 ZIP") { export(t,"RC-P0.eprj3.zip") })
@@ -254,7 +321,7 @@ internal class ChatScreen(
             }
         }
         result.addView(label(heading,16f,ink,true).apply { pad(0,12,0,4) })
-        result.addView(label("裸板加工费　待报价",14f,dim))
+        result.addView(textButton("PCB 报价与下单") { order(turn) },lp(wrap,48))
         if (message!=null) result.addView(label(message,13f,dim))
         val actions = row()
         if (cost!=null) actions.addView(textButton("价格明细") {
@@ -291,7 +358,13 @@ internal class ChatScreen(
         panel.addView(textButton("＋  新建会话") { select(null) },lp().apply { topMargin=dp(14); bottomMargin=dp(14) })
         val list = column()
         for(chat in history.chats.objects().sortedByDescending { it.optLong("updated") }) {
-            list.addView(label(chat.getString("title"),16f).apply {
+            val turn = chat.getJSONArray("turns").objects().lastOrNull()
+            val title = if (turn!=null && turn.has("frozenContract")) {
+                val readings = turn.optJSONArray("simulations")?.objects()?.lastOrNull()?.optJSONArray("readings")?.objects()
+                val count = turn.getJSONObject("frozenContract").optInt("partCount")
+                (if (count>0) "$count 位号 · " else "固定指标 · ")+turn.getString("model")+(readings?.let { " · ${it.count { r -> r.getBoolean("pass") }}/${it.size}" }.orEmpty())
+            } else chat.getString("title")
+            list.addView(label(title,16f).apply {
                 pad(12,6,10,6); minHeight=dp(52); gravity=Gravity.CENTER_VERTICAL; maxLines=2
                 ellipsize=android.text.TextUtils.TruncateAt.END
                 activate(if (selected === chat) wash else surface,14) { select(chat) }

@@ -1,0 +1,169 @@
+{
+  "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+  "parts": 100,
+  "measurements": 75,
+  "counts": {
+    "faults": 5,
+    "controls": 10,
+    "intercepted": 5,
+    "falsePositives": 0,
+    "missed": 0,
+    "restored": 5
+  },
+  "cases": [
+    {
+      "fault": "led_reversed",
+      "before": {
+        "blocked": false,
+        "bias": {
+          "ref": "D1",
+          "anode": "led1",
+          "cathode": "0",
+          "forwardV": 1.852089552186626
+        },
+        "voltage": {
+          "kind": "dc_voltage",
+          "net": "led1",
+          "min": 1.55,
+          "max": 2.25,
+          "value": 1.852089552186626,
+          "pass": true
+        }
+      },
+      "injected": {
+        "blocked": true,
+        "bias": {
+          "ref": "D1",
+          "anode": "0",
+          "cathode": "led1",
+          "forwardV": -4.980224108610866
+        },
+        "voltage": {
+          "kind": "dc_voltage",
+          "net": "led1",
+          "min": 1.55,
+          "max": 2.25,
+          "value": 4.980224108610866,
+          "pass": false
+        }
+      },
+      "after": {
+        "blocked": false,
+        "bias": {
+          "ref": "D1",
+          "anode": "led1",
+          "cathode": "0",
+          "forwardV": 1.852089552186626
+        },
+        "voltage": {
+          "kind": "dc_voltage",
+          "net": "led1",
+          "min": 1.55,
+          "max": 2.25,
+          "value": 1.852089552186626,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fault": "tolerance_exceeded",
+      "before": {
+        "blocked": false,
+        "ref": "R1",
+        "tolerance": 0.01,
+        "nominalPass": true,
+        "cornerCount": 8,
+        "failedCorners": 0
+      },
+      "injected": {
+        "blocked": true,
+        "ref": "R1",
+        "tolerance": 0.1,
+        "nominalPass": true,
+        "cornerCount": 8,
+        "failedCorners": 2,
+        "firstFailure": {
+          "kind": "dc_voltage",
+          "net": "a1",
+          "min": 2.85,
+          "max": 3.15,
+          "value": 2.844170533514242,
+          "pass": false
+        }
+      },
+      "after": {
+        "blocked": false,
+        "ref": "R1",
+        "tolerance": 0.01,
+        "nominalPass": true,
+        "cornerCount": 8,
+        "failedCorners": 0
+      }
+    },
+    {
+      "fault": "footprint_pin_count",
+      "before": {
+        "blocked": false,
+        "ref": "J1",
+        "pads": 3,
+        "pins": 3
+      },
+      "injected": {
+        "blocked": true,
+        "ref": "J1",
+        "pads": 3,
+        "pins": 2,
+        "error": "物理脚号映射无效：J1 需要 3 个引脚网络"
+      },
+      "after": {
+        "blocked": false,
+        "ref": "J1",
+        "pads": 3,
+        "pins": 3
+      }
+    },
+    {
+      "fault": "copper_open",
+      "before": {
+        "blocked": false,
+        "checks": 0,
+        "physicalErrors": []
+      },
+      "injected": {
+        "blocked": true,
+        "checks": 1,
+        "physicalErrors": [
+          "Open a1 at R1.2"
+        ]
+      },
+      "after": {
+        "blocked": false,
+        "checks": 0,
+        "physicalErrors": []
+      }
+    },
+    {
+      "fault": "copper_short",
+      "before": {
+        "blocked": false,
+        "checks": 0,
+        "physicalErrors": []
+      },
+      "injected": {
+        "blocked": true,
+        "checks": 6,
+        "physicalErrors": [
+          "Short led1 at J11.3",
+          "Short 0 at D1.1",
+          "Short led1 at D1.2",
+          "Short 0 at C11.2"
+        ]
+      },
+      "after": {
+        "blocked": false,
+        "checks": 0,
+        "physicalErrors": []
+      }
+    }
+  ]
+}

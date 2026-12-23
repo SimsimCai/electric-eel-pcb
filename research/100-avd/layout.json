@@ -1,0 +1,156 @@
+{
+  "bailian-live": {
+    "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+    "matchedPorts": 25,
+    "meanMaxSpanMm": 101.84,
+    "maxSpanMm": 119.62,
+    "planarTraceMm": 3947.04,
+    "vias": 247,
+    "uniqueReferenceLabels": 100,
+    "otherText": [],
+    "hp3": [
+      "J18.3",
+      "C18.2",
+      "R28.1"
+    ],
+    "stations": [
+      {
+        "station": 1,
+        "rows": 5,
+        "outputs": {
+          "a1": "J1.3",
+          "b1": "J6.3",
+          "led1": "J11.3",
+          "hp1": "J16.3",
+          "bp1": "J21.3"
+        },
+        "maxSpanMm": 91.3
+      },
+      {
+        "station": 2,
+        "rows": 5,
+        "outputs": {
+          "a2": "J2.3",
+          "b2": "J7.3",
+          "led2": "J12.3",
+          "hp2": "J17.3",
+          "bp2": "J22.3"
+        },
+        "maxSpanMm": 91.79
+      },
+      {
+        "station": 3,
+        "rows": 5,
+        "outputs": {
+          "a3": "J3.3",
+          "b3": "J8.3",
+          "led3": "J13.3",
+          "hp3": "J18.3",
+          "bp3": "J23.3"
+        },
+        "maxSpanMm": 106.3
+      },
+      {
+        "station": 4,
+        "rows": 5,
+        "outputs": {
+          "a4": "J4.3",
+          "b4": "J9.3",
+          "led4": "J14.3",
+          "hp4": "J19.3",
+          "bp4": "J24.3"
+        },
+        "maxSpanMm": 100.18
+      },
+      {
+        "station": 5,
+        "rows": 5,
+        "outputs": {
+          "a5": "J5.3",
+          "b5": "J10.3",
+          "led5": "J15.3",
+          "hp5": "J20.3",
+          "bp5": "J25.3"
+        },
+        "maxSpanMm": 119.62
+      }
+    ]
+  },
+  "independent-replay": {
+    "revision": "bf87abd7d1ffc79a6f5229b52cccfa26cbf6304bc3d202db7cc26292e4eb41c8",
+    "matchedPorts": 25,
+    "meanMaxSpanMm": 92.48,
+    "maxSpanMm": 110,
+    "planarTraceMm": 3979.01,
+    "vias": 247,
+    "uniqueReferenceLabels": 100,
+    "otherText": [],
+    "hp3": [
+      "J14.3",
+      "C16.2",
+      "R22.1"
+    ],
+    "stations": [
+      {
+        "station": 1,
+        "rows": 2,
+        "outputs": {
+          "a1": "J1.3",
+          "b1": "J2.3",
+          "led1": "J3.3",
+          "hp1": "J4.3",
+          "bp1": "J5.3"
+        },
+        "maxSpanMm": 80.75
+      },
+      {
+        "station": 2,
+        "rows": 2,
+        "outputs": {
+          "a2": "J6.3",
+          "b2": "J7.3",
+          "led2": "J8.3",
+          "hp2": "J9.3",
+          "bp2": "J10.3"
+        },
+        "maxSpanMm": 110
+      },
+      {
+        "station": 3,
+        "rows": 2,
+        "outputs": {
+          "a3": "J11.3",
+          "b3": "J12.3",
+          "led3": "J13.3",
+          "hp3": "J14.3",
+          "bp3": "J15.3"
+        },
+        "maxSpanMm": 80.89
+      },
+      {
+        "station": 4,
+        "rows": 2,
+        "outputs": {
+          "a4": "J16.3",
+          "b4": "J17.3",
+          "led4": "J18.3",
+          "hp4": "J19.3",
+          "bp4": "J20.3"
+        },
+        "maxSpanMm": 80.75
+      },
+      {
+        "station": 5,
+        "rows": 2,
+        "outputs": {
+          "a5": "J21.3",
+          "b5": "J22.3",
+          "led5": "J23.3",
+          "hp5": "J24.3",
+          "bp5": "J25.3"
+        },
+        "maxSpanMm": 110
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""Measure repeated RC channels in the offline Android debug APK, retaining real export evidence."""
+"""Run a proposed netlist or a repeated-channel stress test on the offline Android APK."""
 import argparse
 import json
 import subprocess
@@ -8,20 +8,21 @@ from zipfile import ZipFile
 
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
-parser.add_argument("channels", nargs="+", type=int)
+parser.add_argument("channels", nargs="*", type=int)
+parser.add_argument("--input", type=Path, help="JSON with plan, searches and design.parts, using the public budget")
 parser.add_argument("--serial", default="emulator-5554")
 parser.add_argument("--old-cap", action="store_true")
 parser.add_argument("--public-limit", action="store_true", help="Exercise the same size gate as the live chat")
 args = parser.parse_args()
+if bool(args.channels) == bool(args.input):
+    parser.error("Supply either channel counts or one --input netlist")
 args.output.mkdir(parents=True, exist_ok=False)
 adb = ["adb", "-s", args.serial]
 
 def shell(*cmd, data=None, required=True):
     return subprocess.run(adb+list(cmd), input=data, capture_output=True, check=required, timeout=20)
 
-for count in args.channels:
-    folder = args.output / str(count)
-    folder.mkdir()
+def repeated(count):
     plan = {"outputs": [], "lockedCapNf": 0, "r1Xmm": 0}
     parts = []
     for i in range(count):
@@ -34,11 +35,24 @@ for count in args.channels:
             (f"C{i+1}", ("C597414" if args.old_cap else "C599915") if i%2 else "C3872443", [net,"0"])
         ]:
             parts.append(dict(ref=ref,code=code,pins=pins))
-    inputs = dict(plan=plan, searches=[{"queries":[{"kind":k} for k in ("resistor","capacitor","pinheader")]}],
-                  design={"parts":parts,"scaleProbe":not args.public_limit})
+    return dict(plan=plan, searches=[{"queries":[{"kind":k} for k in ("resistor","capacitor","pinheader")]}],
+                design={"parts":parts,"scaleProbe":not args.public_limit})
+
+for count in args.channels or [None]:
+    if args.input:
+        folder = args.output
+        inputs = json.loads(args.input.read_text())
+        inputs["design"].pop("scaleProbe",None)
+        count = len(inputs["plan"].get("contract",{}).get("loads",inputs["plan"].get("outputs",[])))
+    else:
+        folder = args.output / str(count)
+        folder.mkdir()
+        inputs = repeated(count)
+    parts = inputs["design"]["parts"]
     payload = json.dumps(inputs).encode()
     (folder/"input.json").write_bytes(payload)
     shell("shell","am","force-stop","lab.rcprobe")
+    shell("shell","run-as","lab.rcprobe","mkdir","-p","files")
     shell("shell","run-as","lab.rcprobe","rm","-f","cache/rc-probe.zip","cache/replay-error.txt","cache/replay-measured.json")
     shell("shell","-T","run-as","lab.rcprobe","sh","-c","'cat > files/catalog-replay.json'",data=payload)
     start=time.monotonic()
@@ -56,11 +70,12 @@ for count in args.channels:
         time.sleep(.4)
     else:
         error="AVD probe timeout"
-    row=dict(channels=count,parts=len(parts),pins=sum(len(p["pins"]) for p in parts),nets=count+2,
+    row=dict(channels=count,parts=len(parts),pins=sum(len(p["pins"]) for p in parts),nets=len({n for p in parts for n in p["pins"]}),
              elapsedSeconds=round(time.monotonic()-start,2),error=error)
     measured=shell("shell","-T","run-as","lab.rcprobe","cat","cache/replay-measured.json",required=False)
     if measured.returncode==0:
         (folder/"measured.json").write_bytes(measured.stdout)
+        row["simulationPassed"] = json.loads(measured.stdout)["pass"]
     if not error:
         with ZipFile(folder/"run.zip") as z:
             report=json.loads(z.read("report.json"))
@@ -71,3 +86,5 @@ for count in args.channels:
                 (folder/name).write_bytes(z.read(rev+"/"+name))
     (folder/"result.json").write_text(json.dumps(row,indent=2,ensure_ascii=False)+"\n")
     print(json.dumps(row,ensure_ascii=False),flush=True)
+    if args.input and error:
+        raise SystemExit(1)

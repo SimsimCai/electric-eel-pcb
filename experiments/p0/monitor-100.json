@@ -1,0 +1,36 @@
+{
+  "title": "100 位号 · 五组信号采集测试板",
+  "wish": "设计一块共用 5 V 输入的信号采集测试板，正好 100 个实物位号。五个测试工位各有两个不同量程的低通输出 a、b，红灯指示与去耦输出 led，交流耦合输出 hp 和带通输出 bp。每个输出独立，分别用三针接口引出输入、地和该输出。工位以数字为后缀。请自主设计、查料、连接并根据整板仿真修正，所有器件必须承担功能，不允许凑数。",
+  "source": {"net":"in","dcV":5,"resistanceOhm":1},
+  "stations": 5,
+  "partCount": 100,
+  "loadOhms": 1000000,
+  "outputs": {
+    "a": [
+      {"kind":"dc_voltage","min":2.85,"max":3.15},
+      {"kind":"ac_gain","hz":10,"min":0.54},
+      {"kind":"ac_gain","hz":1000,"max":0.1}
+    ],
+    "b": [
+      {"kind":"dc_voltage","min":2.35,"max":2.6},
+      {"kind":"ac_gain","hz":10,"min":0.43},
+      {"kind":"ac_gain","hz":1000,"max":0.09}
+    ],
+    "led": [
+      {"kind":"dc_voltage","min":1.55,"max":2.25},
+      {"kind":"ac_gain","hz":100000,"max":0.009}
+    ],
+    "hp": [
+      {"kind":"dc_voltage","min":-0.001,"max":0.001},
+      {"kind":"ac_gain","hz":10,"max":0.12},
+      {"kind":"ac_gain","hz":1000,"min":0.94}
+    ],
+    "bp": [
+      {"kind":"dc_voltage","min":-0.001,"max":0.001},
+      {"kind":"ac_gain","hz":10,"max":0.09},
+      {"kind":"ac_gain","hz":150,"min":0.25},
+      {"kind":"ac_gain","hz":5000,"max":0.06}
+    ]
+  },
+  "required": {"led":["led","capacitor"]}
+}

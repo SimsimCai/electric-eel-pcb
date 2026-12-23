@@ -50,6 +50,32 @@ internal fun quoteBoard(project: File, revision: String, key: String): JSONObjec
     return costFromPrices(bom,records,revision)
 }
 
+internal fun replacementPrices(project: File, choices: List<JSONObject>, key: String): List<String> {
+    if (choices.isEmpty()) return emptyList()
+    val original = boardMaterials(project)
+    val codes = (original.keys + choices.map { it.getString("code") }).filter { it.matches(Regex("C[0-9]+")) }
+    val records = LcscCatalog(key).readTool("get_component_details_list",JSONObject().put("product_codes",JSONArray(codes)))
+        .getJSONArray("items").objects().map { it.getJSONObject("productRecord") }
+    val before = costFromPrices(original,records,"")
+    fun amount(cost: JSONObject): String {
+        val missing = cost.getJSONArray("lines").length() - cost.getInt("priced")
+        return if (missing > 0) "${missing}项缺价" else "¥" + cost.getString("subtotalCny")
+    }
+    return choices.map { choice ->
+        val ref = choice.getString("ref")
+        val from = choice.getString("from")
+        val code = choice.getString("code")
+        require(ref in original[from].orEmpty()) { "工程与换料位号不一致：$ref" }
+        val bom = original.toMutableMap()
+        val rest = original.getValue(from) - ref
+        if (rest.isEmpty()) bom.remove(from) else bom[from] = rest
+        bom[code] = bom[code].orEmpty() + ref
+        val after = costFromPrices(bom,records,"")
+        val basis = if (before.getBoolean("bulkReference") || after.getBoolean("bulkReference")) "批量参考" else "按板用量"
+        "整板元件（$basis）${amount(before)} → ${amount(after)}"
+    }
+}
+
 internal fun costFromPrices(bom: Map<String,List<String>>, records: List<JSONObject>, revision: String): JSONObject {
     val byCode = records.associateBy { it.getString("productCode") }
     val lines = JSONArray()

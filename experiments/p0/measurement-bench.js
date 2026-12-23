@@ -1,10 +1,14 @@
-export function validateContract({source, loads, checks, requiredParts=[]}, validNet, wish="") {
+export function validateContract({source, loads, checks, requiredParts=[], partCount, ports}, validNet, wish="") {
   const signal = net => validNet(net) && net !== "0"
   const positive = value => Number.isFinite(value) && value > 0
   if (!signal(source.net) || !Number.isFinite(source.dcV) || !Number.isFinite(source.resistanceOhm) || source.resistanceOhm < 0)
     throw Error("信号源需要节点、直流电压和非负串联阻抗")
   if (!Array.isArray(loads) || loads.some(l=>!signal(l.net) || !positive(l.ohms)))
     throw Error("测试台负载需要节点和正电阻值")
+  if (partCount!==undefined && (!Number.isInteger(partCount) || partCount<1))
+    throw Error("实物位号总数必须是正整数")
+  if (ports!==undefined && (!Array.isArray(ports) || ports.some(p=>!Array.isArray(p) || !p.length || !p.every(validNet))))
+    throw Error("接口约束应按物理脚号列出网络")
   if (!Array.isArray(checks) || !checks.length || checks.some(c=>
     !signal(c.net) || !["dc_voltage","ac_gain"].includes(c.kind) ||
     (c.kind==="ac_gain" ? !positive(c.hz) : c.hz!==undefined) ||
@@ -26,14 +30,15 @@ export function validateContract({source, loads, checks, requiredParts=[]}, vali
     dc[0].max=bound
   }
   return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value,exact})=>({kind,count,net,value,exact}))} : {}),
+    ...(partCount!==undefined ? {partCount} : {}), ...(ports ? {ports} : {}),
     source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
     loads:loads.map(({net,ohms})=>({net,ohms})),checks:limits}
 }
 
 export function measurementBench(design, models) {
   const {source,loads,checks} = design.testbench.contract
-  const lines = ["Measured design", "Vstim "+(source.resistanceOhm ? "src" : source.net)+" 0 DC "+source.dcV+" AC 1"]
-  if (source.resistanceOhm) lines.push("Rsource src "+source.net+" "+source.resistanceOhm)
+  const lines = ["Measured design", "Vstim "+(source.resistanceOhm ? "_src" : source.net)+" 0 DC "+source.dcV+" AC 1"]
+  if (source.resistanceOhm) lines.push("Rsource _src "+source.net+" "+source.resistanceOhm)
   loads.forEach((load,i)=>lines.push("Rload"+i+" "+load.net+" 0 "+load.ohms))
   const definitions = new Set()
   for (const p of design.parts) {

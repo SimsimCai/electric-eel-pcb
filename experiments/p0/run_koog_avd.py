@@ -9,17 +9,28 @@ import subprocess
 import time
 from zipfile import ZipFile
 
+providers = {
+    "deepseek": ("deepseek-flash", "DEEPSEEK_API_KEY"),
+    "bailian": ("qwen3.7-plus", "DASHSCOPE_API_KEY"),
+    "openai": ("gpt-6-luna", "OPENAI_API_KEY"),
+    "anthropic": ("claude-sonnet-5-6", "ANTHROPIC_API_KEY"),
+}
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--serial", default="emulator-5554")
-parser.add_argument("--provider", choices=["deepseek", "openai"], default="deepseek")
-parser.add_argument("--model", default="deepseek-flash")
+parser.add_argument("--provider", choices=providers, default="deepseek")
+parser.add_argument("--model", help="Override the chosen provider's default model ID")
 parser.add_argument("--scenario", choices=["normal", "repair", "both"], default="both")
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=False)
 package = "lab.rcprobe.online"
 adb = ["adb", "-s", args.serial]
-key = os.environ.get("BOARD_MODEL_API_KEY") or getpass.getpass("Model API key: ")
+default_model, key_env = providers[args.provider]
+model = args.model or default_model
+key = os.environ.get(key_env)
+if not key and args.provider == "deepseek":
+    key = os.environ.get("BOARD_MODEL_API_KEY")
+key = key or getpass.getpass(f"{args.provider} key: ")
 
 
 def shell(*command, **options):
@@ -29,7 +40,7 @@ def shell(*command, **options):
 for scenario in (["normal", "repair"] if args.scenario == "both" else [args.scenario]):
     target = args.output / scenario
     target.mkdir()
-    config = {"provider": args.provider, "model": args.model, "key": key,
+    config = {"provider": args.provider, "model": model, "key": key,
               "wish": "把 0–5V 信号缩到约 0–3V，低通截止约 100Hz",
               "firstCap330": scenario == "repair"}
     shell("am", "force-stop", package)
@@ -59,6 +70,10 @@ for scenario in (["normal", "repair"] if args.scenario == "both" else [args.scen
         agent = report["agent"]
         if agent.get("error"):
             raise RuntimeError(agent["error"])
+        assert agent["provider"] == args.provider and agent["model"] == model
+        assert agent["toolChoice"] == ("auto" if args.provider == "anthropic" else "named")
+        assert agent["calls"][0]["tool"] == "apply_and_simulate"
+        assert agent["firstCap330"] == (scenario == "repair")
         revision = report["revision"]
         assert agent["revision"] == revision and report["spice"]["pass"] and report["board"]["errors"] == 0
         assert agent["calls"][-1]["tool"] == "route_and_export" and report["board"]["brokenErrors"] > 0
@@ -69,4 +84,4 @@ for scenario in (["normal", "repair"] if args.scenario == "both" else [args.scen
             saved = subprocess.check_output(adb + ["exec-out", "run-as", package, "cat", "cache/" + name])
             assert saved == evidence.read(revision + "/" + name)
             (target / name).write_bytes(saved)
-        print(scenario, revision, report["spice"], "calls", len(agent["calls"]), flush=True)
+        print(args.provider, model, scenario, revision, report["spice"], "calls", len(agent["calls"]), flush=True)

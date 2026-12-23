@@ -1,0 +1,58 @@
+{
+  "bailian-live": {
+    "original": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+    "recomputed": "c18580c9e8fb861eff5ba96d48433cf1efc1eba196bf29f522dea2200cda2778",
+    "archiveSha256": "6972ebdf0b6ac513764d43af363d3c7cabd32afef94251a45110a23a2f27aeee",
+    "readingsAndBoardMatch": true,
+    "identical": [
+      "design.json",
+      "physical.json",
+      "tolerance.json",
+      "circuit.json",
+      "RC-P0.eprj3",
+      "sch/Schematic1/P1.esch2",
+      "sch/Schematic1/Schematic1.ecfg",
+      "pcb/PCB1.epcb2"
+    ],
+    "camEqualExceptTimestamps": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ]
+  },
+  "independent-replay": {
+    "original": "bf87abd7d1ffc79a6f5229b52cccfa26cbf6304bc3d202db7cc26292e4eb41c8",
+    "recomputed": "21d08c7045506289033a67f918e2757ea73bffae746ba1a5675ed778ac99527f",
+    "archiveSha256": "cdf0e86253a843380f9a7b41e378b63738b86fbfed3133406ba46883c389a701",
+    "readingsAndBoardMatch": true,
+    "identical": [
+      "design.json",
+      "physical.json",
+      "tolerance.json",
+      "circuit.json",
+      "RC-P0.eprj3",
+      "sch/Schematic1/P1.esch2",
+      "sch/Schematic1/Schematic1.ecfg",
+      "pcb/PCB1.epcb2"
+    ],
+    "camEqualExceptTimestamps": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ]
+  }
+}

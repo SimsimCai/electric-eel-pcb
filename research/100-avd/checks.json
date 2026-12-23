@@ -1,0 +1,178 @@
+{
+  "bailian-live": {
+    "sha256": "e9971937afffc772580ceaffe3bb942ca3b45c4d73a6a57bc12dcbd06c658df1",
+    "revision": "b1094fc859ffe3db0902f0e31db0019b3d4a89c151114bc78cf8337cbcac7905",
+    "mode": "koog-live",
+    "layout": {
+      "width": 128,
+      "height": 105
+    },
+    "board": {
+      "errors": 0,
+      "brokenErrors": 8,
+      "removedTrace": "pcb_trace_0",
+      "layers": [
+        "F_Cu.gbr",
+        "F_SilkScreen.gbr",
+        "F_Mask.gbr",
+        "F_Paste.gbr",
+        "B_Cu.gbr",
+        "B_SilkScreen.gbr",
+        "B_Mask.gbr",
+        "B_Paste.gbr",
+        "Edge_Cuts.gbr",
+        "drill-L1-L2.drl"
+      ]
+    },
+    "native": {
+      "netlistsMatch": true,
+      "schemaPass": true,
+      "drcPass": true,
+      "partsMatch": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "cam": {
+      "F_Cu.gbr": {
+        "match": true,
+        "objects": 715,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Cu.gbr": {
+        "match": true,
+        "objects": 519,
+        "maxDeltaMm": 5e-06
+      },
+      "Edge_Cuts.gbr": {
+        "match": true,
+        "objects": 4,
+        "maxDeltaMm": 0.0
+      },
+      "F_Mask.gbr": {
+        "match": true,
+        "objects": 225,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Mask.gbr": {
+        "match": true,
+        "objects": 75,
+        "maxDeltaMm": 1.5e-06
+      },
+      "F_Paste.gbr": {
+        "match": true,
+        "objects": 150,
+        "maxDeltaMm": 6e-06
+      },
+      "drill-L1-L2.drl": {
+        "match": true,
+        "objects": 322,
+        "maxDeltaMm": 4e-05,
+        "nativeFile": "Drill_PTH_Through.DRL"
+      },
+      "topSilk": {
+        "androidObjects": 5290,
+        "nativeObjects": 3914,
+        "note": "Different stroke fonts and arc tessellation; compare visually."
+      }
+    },
+    "removal": {
+      "hardwareOrPin": 10,
+      "invalidReading": 0,
+      "failedChecks": 75,
+      "changedOnly": 0,
+      "redundant": 0
+    },
+    "invalidAfterRemoval": []
+  },
+  "independent-replay": {
+    "sha256": "f83ba6d149ed43630db2569464e43af5e3880a54d0a2780f739ab1c820d30c52",
+    "revision": "bf87abd7d1ffc79a6f5229b52cccfa26cbf6304bc3d202db7cc26292e4eb41c8",
+    "mode": "offline-replay",
+    "layout": {
+      "width": 128,
+      "height": 105
+    },
+    "board": {
+      "errors": 0,
+      "brokenErrors": 8,
+      "removedTrace": "pcb_trace_0",
+      "layers": [
+        "F_Cu.gbr",
+        "F_SilkScreen.gbr",
+        "F_Mask.gbr",
+        "F_Paste.gbr",
+        "B_Cu.gbr",
+        "B_SilkScreen.gbr",
+        "B_Mask.gbr",
+        "B_Paste.gbr",
+        "Edge_Cuts.gbr",
+        "drill-L1-L2.drl"
+      ]
+    },
+    "native": {
+      "netlistsMatch": true,
+      "schemaPass": true,
+      "drcPass": true,
+      "partsMatch": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true
+    },
+    "cam": {
+      "F_Cu.gbr": {
+        "match": true,
+        "objects": 715,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Cu.gbr": {
+        "match": true,
+        "objects": 519,
+        "maxDeltaMm": 5e-06
+      },
+      "Edge_Cuts.gbr": {
+        "match": true,
+        "objects": 4,
+        "maxDeltaMm": 0.0
+      },
+      "F_Mask.gbr": {
+        "match": true,
+        "objects": 225,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Mask.gbr": {
+        "match": true,
+        "objects": 75,
+        "maxDeltaMm": 1.5e-06
+      },
+      "F_Paste.gbr": {
+        "match": true,
+        "objects": 150,
+        "maxDeltaMm": 6e-06
+      },
+      "drill-L1-L2.drl": {
+        "match": true,
+        "objects": 322,
+        "maxDeltaMm": 4e-05,
+        "nativeFile": "Drill_PTH_Through.DRL"
+      },
+      "topSilk": {
+        "androidObjects": 5290,
+        "nativeObjects": 3914,
+        "note": "Different stroke fonts and arc tessellation; compare visually."
+      }
+    },
+    "removal": {
+      "hardwareOrPin": 10,
+      "invalidReading": 5,
+      "failedChecks": 70,
+      "changedOnly": 0,
+      "redundant": 0
+    },
+    "invalidAfterRemoval": [
+      "R7",
+      "R15",
+      "R23",
+      "R31",
+      "R39"
+    ]
+  }
+}

@@ -80,6 +80,32 @@ export async function instantiateLibrary(bytes, design) {
   return zip.generateAsync({type:"uint8array"})
 }
 
+// For a verified same-footprint swap only the target device identity can change.
+export async function patchNativePart(original, candidate, ref) {
+  const source = await JSZip.loadAsync(original)
+  const next = await JSZip.loadAsync(candidate)
+  for (const [path,type] of [[schematicPath,"SCH_PAGE"],[boardPath,"PCB"]]) {
+    const before = documentRecords(await source.file(path).async("string"),type)
+    const after = documentRecords(await next.file(path).async("string"),type)
+    const id = before.entries.find(r=>r.header.type==="ATTR" && r.body.key==="Designator" && r.body.value===ref).body.parentId
+    for (const {header,body} of before.entries) {
+      if (header.type==="COMPONENT" && header.id===id) {
+        const target = after.entries.find(r=>r.header.id===id).body
+        if (type==="SCH_PAGE") {
+          body.partId = target.partId
+          target.zIndex = body.zIndex
+        } else body.attrs.DeviceName = target.attrs.DeviceName
+      } else if (header.type==="ATTR" && body.parentId===id && ["Symbol","Device"].includes(body.key)) {
+        body.value = after.entries.find(r=>r.header.id===header.id).body.value
+      }
+    }
+    const patched = before.serialize()
+    if (patched!==after.serialize()) throw Error("换料涉及目标器件身份以外的工程改动，已停止导出："+path)
+    source.file(path,patched,{date:source.file(path).date,createFolders:false})
+  }
+  return source.generateAsync({type:"uint8array",compression:"DEFLATE"})
+}
+
 export async function manufacturingLayers(template, design, circuit) {
   const zip = await JSZip.loadAsync(template)
   const {rows, entries} = documentRecords(await zip.file(boardPath).async("string"), "PCB")
