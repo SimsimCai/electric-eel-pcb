@@ -7,6 +7,7 @@ import {activeBench} from "./operating-point.js"
 import {measurementBench, passiveChoices} from "./measurement-bench.js"
 import {substitutions, sourceBoard, replacePart, sweepCorners} from "./substitution.js"
 import {routeChannels} from "./channel-router.js"
+import {reviewLayout} from "./layout-review.js"
 
 let evidence = new JSZip()
 const status = document.querySelector("#status")
@@ -127,7 +128,7 @@ async function route(design, dir, allowExport = true) {
   })
   return checkAndExport(design,dir,allowExport,routed)
 }
-async function checkAndExport(design,dir,allowExport,routed,swap) {
+async function inspectBoard(design,dir,routed) {
   const bytes = await (await fetch(design.catalog ? "catalog-library.zip" : "blank.zip")).arrayBuffer()
   const template = design.catalog ? await instantiateLibrary(bytes,design) : bytes
   const circuit = await manufacturingLayers(template, design, routed)
@@ -136,6 +137,10 @@ async function checkAndExport(design,dir,allowExport,routed,swap) {
   json(dir + "/physical.json", physical)
   json(dir + "/checks.json", checks)
   json(dir + "/broken-trace.json", broken)
+  return {template,circuit,checks,physical,broken,files}
+}
+async function checkAndExport(design,dir,allowExport,routed,swap) {
+  const {template,circuit,checks,physical,broken,files} = await inspectBoard(design,dir,routed)
   if (allowExport && checks.length === 0 && broken.errors.length > 0) {
     const candidate = await nativeProject(template, design, circuit, physical)
     const projectBytes = swap ? await patchNativePart(await swap.project.async("uint8array"),candidate,swap.ref) : candidate
@@ -279,7 +284,7 @@ async function live() {
         result = plan
       } else if (name === "apply_and_simulate" || name === "simulate_design") {
         if (report.simulations.length >= 3 || report.board) throw Error("Design attempts exhausted")
-        report.spice = report.revision = undefined
+        report.spice = report.revision = report.layoutReview = undefined
         design = name==="simulate_design" ? catalogDesign(args.parts,plan,discovered,
           location.search==="?replay" && args.scaleProbe ? 196 : undefined) : snapshot(args)
         if (plan && !design.catalog) {
@@ -289,7 +294,24 @@ async function live() {
         }
         report.revision = await revisionOf(design, engines)
         json(report.revision + "/design.json", design)
-        report.spice = await simulate(design, report.revision, plan?.targetHz)
+        let measured = await simulate(design, report.revision, plan?.targetHz)
+        if (design.layout && measured.pass && !plan.r1Xmm) {
+          const trial = await reviewLayout(design,async candidate=>{
+            const revision = await revisionOf(candidate,engines)
+            json(revision+"/design.json",candidate)
+            return {revision,board:await inspectBoard(candidate,revision,routeChannels(candidate))}
+          })
+          if (trial) {
+            report.layoutReview = trial.review
+            if (!trial.winner) throw Error("没有合格布局，已阻止导出。"+trial.review.rounds.map(r=>r.rejected).join("；"))
+            if (trial.winner!==design) {
+              design = trial.winner
+              report.revision = trial.review.revision
+              measured = await simulate(design,report.revision,plan?.targetHz)
+            }
+          }
+        }
+        report.spice = measured
         result = {revision: report.revision, ...report.spice}
         if (!result.pass && result.type==="measurements") {
           const candidates=searchParts([{kind:"resistor"},{kind:"capacitor"}])
@@ -336,6 +358,7 @@ async function live() {
         result = {status: args.error ? "FAILED" : args.hold ? "HELD" : "EXPORTED"}
         if (location.search === "?chat") {
           Object.assign(result, {plan, revision: report.revision, simulations: report.simulations, board: report.board})
+          if (report.layoutReview) result.layoutReview = report.layoutReview
           if (report.substitution) result.substitution = report.substitution
           if (result.status==="EXPORTED") result.substitutions = substitutions(design)
           const geometry = evidence.file(report.revision + "/circuit.json")

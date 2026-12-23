@@ -286,6 +286,32 @@ internal class ChatScreen(
                 val vias = it.getJSONArray("pads").length()-pins.size
                 val size = "${it.get("width")} × ${it.get("height")} mm"
                 result.addView(label("$size · ${pins.distinct().size} 网 · ${pins.size} 脚 · $vias 过孔",13f,dim))
+                t.optJSONObject("layoutReview")?.takeIf { review -> review.optString("revision")==t.optString("revision") }?.let { review ->
+                    val rounds = review.getJSONArray("rounds").objects()
+                    val selected = rounds.single { r -> r.getString("name")==review.getString("selected") }
+                    val span = if (selected===rounds.first()) "保留原版" else
+                        "最大组内跨度 ${rounds.first().get("maxSpanMm")} → ${selected.get("maxSpanMm")} mm"
+                    result.addView(textButton("布局对比　$span") {
+                        val details = rounds.joinToString("\n\n") { r ->
+                            val title = when (r.getString("name")) {
+                                "original" -> "原版"
+                                "aligned" -> "接口对齐"
+                                else -> "接口朝内"
+                            }
+                            val prefix = if (r===selected) "已选 · " else ""
+                            val measurements = if (r.has("maxSpanMm"))
+                                "\n跨度 ${r.get("maxSpanMm")} mm · 走线 ${r.get("planarTraceMm")} mm · ${r.get("vias")} 过孔" else ""
+                            val longer = r.optJSONArray("longerNets")?.takeIf { it.length()>0 }?.let { nets ->
+                                "\n较原版变长　"+(0 until nets.length()).joinToString("、",transform=nets::getString)
+                            }.orEmpty()
+                            val reason = r.optString("rejected").replace("maxSpanMm","最大组内跨度")
+                                .replace("meanMaxSpanMm","平均组内跨度").replace("planarTraceMm","总线长").replace("vias","过孔数")
+                            "$prefix$title$measurements$longer"+if (reason.isEmpty()) "" else "\n$reason"
+                        }
+                        android.app.AlertDialog.Builder(host).setTitle("优先缩短组内接口距离")
+                            .setMessage(details).setPositiveButton("完成",null).show()
+                    },lp(wrap,48))
+                }
             }
             result.addView(BoardPreview(host,it), lp(fill,if (large) 256 else 166).apply { topMargin=dp(8) })
         }

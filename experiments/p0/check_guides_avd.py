@@ -135,8 +135,18 @@ if args.hundred:
         assert report["plan"]["contract"]["partCount"] == 100
         assert len(report["spice"]["readings"]) == 75
         assert len(json.loads(z.read(rev+"/tolerance.json"))) == 8
+        review = report["layoutReview"]
+        assert review == turn["layoutReview"] and review["revision"] == rev
+        base = review["rounds"][0]
+        chosen = next(r for r in review["rounds"] if r.get("revision") == rev)
+        assert chosen["maxSpanMm"] < base["maxSpanMm"] and chosen["planarTraceMm"] <= base["planarTraceMm"]
         for name in ("RC-P0.eprj3.zip","RC-P0-gerber.zip"):
             (out/name).write_bytes(z.read(rev+"/"+name))
+    tap(find("^布局对比"))
+    find("^优先缩短组内接口距离$")
+    find("已选.*接口对齐")
+    screenshot("02-layout")
+    tap(find("^完成$"))
     guide = find("^接线与调试$")
     screenshot("02-hundred")
     tap(guide)

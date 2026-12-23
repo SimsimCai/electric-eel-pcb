@@ -48,6 +48,62 @@ def native_review(folder, revision, pins, parts):
             "drcIssues": len(drc) if isinstance(drc, list) else None}
 
 
+def layout_review(archive, review, design, revision, engines):
+    require(review["revision"] == revision, "布局与交付版号不符")
+    contract = design["testbench"].get("contract", {})
+    groups = contract.get("portGroups") or [[o["net"] for o in contract.get("loads", design["testbench"].get("outputs", []))]]
+    require(groups == review["groups"], "布局分组不符")
+    headers = {p["ref"] for p in design["parts"] if p["kind"] == "pinheader"}
+    fixed = {p["ref"] for p in design["parts"] if p["ref"] in headers and set(p["pins"]) & set(contract.get("fixedPortNets", []))}
+    eligible = []
+    for row in review["rounds"]:
+        if "revision" not in row:
+            require(row.get("rejected") and fixed.intersection(row["moved"]), "未布线方案缺少锁定冲突")
+            continue
+        prefix = row["revision"] + "/"
+        raw = archive.read(prefix + "design.json")
+        digest = sha256(b'{"design":' + compact(raw) + b',"engines":' + compact(engines) + b'}').hexdigest()
+        require(digest == row["revision"], "布局候选摘要不符")
+        trial = json.loads(raw)
+        require(len(trial["parts"]) == len(design["parts"]), "布局改变器件数量")
+        expected = [dict(p, x=q["x"], y=q["y"]) for p, q in zip(design["parts"], trial["parts"])]
+        require(trial == dict(design, parts=expected), "布局改变了板框、测量条件或器件定义")
+        require(all(p == q for p, q in zip(design["parts"], expected) if p["ref"] in fixed), "锁定接口发生位移")
+        physical = json.loads(archive.read(prefix + "physical.json"))
+        pins = [p for p in physical["pins"] if p["pin"].split(".")[0] in headers]
+        spans = []
+        for group in groups:
+            points = [(p["x"], p["y"]) for p in pins if p["net"] in group]
+            spans.append(max(hypot(x-u, y-v) for x, y in points for u, v in points))
+        circuit = json.loads(archive.read(prefix + "circuit.json"))
+        lengths = Counter()
+        for trace in (e for e in circuit if e["type"] == "pcb_trace"):
+            route = trace["route"]
+            lengths[trace["connection_name"]] += sum(hypot(a["x"]-b["x"], a["y"]-b["y"]) for a, b in zip(route, route[1:]))
+        require(len(spans) == len(row["spans"]) and all(abs(a-b) <= .00501 for a, b in zip(spans, row["spans"]))
+                and max(row["spans"]) == row["maxSpanMm"] and abs(sum(row["spans"])/len(spans)-row["meanMaxSpanMm"]) <= .00501
+                and lengths.keys() == row["lengths"].keys() and all(abs(v-row["lengths"][k]) <= .00501 for k, v in lengths.items())
+                and abs(sum(lengths.values())-row["planarTraceMm"]) <= .00501
+                and sum(e["type"] == "pcb_via" for e in circuit) == row["vias"], "布局测量与铜层不符")
+        errors = json.loads(archive.read(prefix + "checks.json"))
+        cut = json.loads(archive.read(prefix + "broken-trace.json"))
+        require(len(errors) == row["errors"] and len(cut["errors"]) == row["brokenErrors"], "候选板检摘要不符")
+        base = review["rounds"][0]
+        longer = {n for n, mm in row["lengths"].items() if mm > base["lengths"][n]}
+        require(set(row.get("longerNets", [])) == longer or errors or physical["errors"] or not cut["errors"], "变长网络记录不符")
+        if errors or physical["errors"] or not cut["errors"]:
+            continue
+        if not base["errors"] and base["brokenErrors"] and (row["planarTraceMm"] > base["planarTraceMm"] or
+                row["vias"] > base["vias"] or any(a > b for a, b in zip(row["spans"], base["spans"]))):
+            continue
+        eligible.append(row)
+    require(eligible, "没有合格的布局")
+    best = min(eligible, key=lambda r: (r["maxSpanMm"], r["meanMaxSpanMm"], r["planarTraceMm"], r["vias"]))
+    require(best["revision"] == revision and best["name"] == review["selected"], "布局择优结果不符")
+    require(all(n.startswith(revision + "/") for n in archive.namelist() if n.endswith(".zip")), "混入其他候选的交付文件")
+    return review
+
+
 def summarize(archive, native, utility):
     def read(name):
         return json.loads(archive.read(name + ".json"))
@@ -164,6 +220,7 @@ def summarize(archive, native, utility):
                                 "原生工程文件不全")
                 artifacts[filename] = {"bytes": len(content), "sha256": sha256(content).hexdigest()}
 
+    placement = layout_review(archive, report["layoutReview"], design, revision, engines) if artifacts and report.get("layoutReview") else None
     review = native_review(native, revision, pins, parts) if native else None
     audit = None
     if utility:
@@ -208,6 +265,7 @@ def summarize(archive, native, utility):
             "toolSteps": [{k: c[k] for k in ("tool", "responseModel", "elapsedMs") if k in c} for c in calls],
             "repairFrom": agent.get("repairFrom"), "agentError": bool(agent.get("error")),
             "history": history, "readings": readings, "layout": design.get("layout"),
+            **({"layoutReview": placement} if placement else {}),
             "spice": {k: v for k, v in spice.items() if k != "readings" and (k in ("outputs", "ledBias")
                       or isinstance(v, (float, int)))},
             "partCount": len(parts), "interfaces": sum(ports.values()), "hardware": hardware if parts else None,
@@ -228,7 +286,7 @@ def markdown(data):
     if model["provider"]:
         lines += [f"{model['provider']} · 请求模型 {model['model']} · 返回模型 {model['responseModel'] or '未记录'}", ""]
     tools = "、".join(f"{tool} × {count}" for tool, count in data["toolCounts"].items())
-    lines += [f"记录工具调用 {data['toolCalls']} 次　{tools}", ""]
+    lines += [f"记录工具调用 {data['toolCalls']} 次　{tools}".rstrip(), ""]
     if data["agentError"]:
         lines += ["模型或工具执行出错，回合未完成。", ""]
     contract = data["plan"].get("contract")
@@ -267,8 +325,23 @@ def markdown(data):
             bounds = "，".join(sign + str(r[k]) for k, sign in (("min", "≥"), ("max", "≤")) if k in r)
             values = " – ".join(f"{v:.7g}" for v in r.get("cornerValues", []))
             lines.append(f"| {r['net']} | {kind} | {bounds} | {r['value']:.7g} | {values or '未测'} | {mark[r['pass']]} |")
+    elif data["spice"].get("outputs"):
+        lines += ["", "## 末次仿真读数", "", "| 网络 | 满量程 V | 截止频率 Hz | 结果 |", "|---|---:|---:|---|"]
+        for r in data["spice"]["outputs"]:
+            lines.append(f"| {r['net']} | {r['full']:.4f} | {r.get('cutoff') or '—'} | {mark[r['pass']]} |")
     elif data["spice"]:
         lines += ["", "末次仿真　" + json.dumps(data["spice"], ensure_ascii=False)]
+    if data.get("layoutReview"):
+        review = data["layoutReview"]
+        titles = {"original": "原版", "aligned": "接口对齐", "inside": "接口朝内"}
+        lines += ["", "## 布局择优", "", f"本机评价与重布用时 {review['elapsedMs']} ms。优先缩短最大组内跨度。",
+                  "", "| 方案 | 最大跨度 mm | 平均跨度 mm | 平面线长 mm | 过孔 | 结果 |", "|---|---:|---:|---:|---:|---|"]
+        for r in review["rounds"]:
+            reason = r.get("rejected", "入选").replace("maxSpanMm", "最大组内跨度").replace("meanMaxSpanMm", "平均组内跨度")
+            lines.append(f"| {titles[r['name']]} | {r.get('maxSpanMm','—')} | {r.get('meanMaxSpanMm','—')} | "
+                         f"{r.get('planarTraceMm','—')} | {r.get('vias','—')} | {reason} |")
+        chosen = next(r for r in review["rounds"] if r.get("revision") == data["revision"])
+        lines += ["", "入选版较原版变长的网络　" + ("、".join(chosen["longerNets"]) or "无")]
     lines += ["", "## 板检与独立复核", ""]
     if data["layout"]:
         lines += [f"- 板框 {data['layout']['width']} × {data['layout']['height']} mm"]

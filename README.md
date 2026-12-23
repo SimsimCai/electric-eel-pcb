@@ -2,19 +2,21 @@
 
 用一句话描述电路。模型查料、选择拓扑和连线，电鳗在手机上运行 ngspice、布线并核对铜层连接。通过后可导出嘉立创 EDA 专业版可编辑工程和 Gerber＋Excellon 打样包。无需桌面客户端。
 
-**[下载 Android 预览版 APK](https://github.com/SimsimCai/electric-eel-pcb/releases/download/v0.1.0-beta.1/ElectricEel-v0.1.0-beta.1.apk)**　·　[发布说明与校验文件](https://github.com/SimsimCai/electric-eel-pcb/releases/tag/v0.1.0-beta.1)　·　[19 秒离线演示](research/100-avd/demo-offline.mp4)　·　[验收表](research/100-avd/README.md)　·　[产品计划](ROADMAP.md)
+**[下载 Android 预览版 APK](https://github.com/SimsimCai/electric-eel-pcb/releases/download/v0.1.0-beta.2/ElectricEel-v0.1.0-beta.2.apk)**　·　[发布说明与校验文件](https://github.com/SimsimCai/electric-eel-pcb/releases/tag/v0.1.0-beta.2)　·　[19 秒离线演示（首版）](research/100-avd/demo-offline.mp4)　·　[布局复验](research/layout-feedback/README.md)　·　[产品计划](ROADMAP.md)
 
 支持 Android 8.0 及以上。已在 API 37 模拟器验证，实体手机兼容性和实板功能待测。
 
 ## 第一次体验
 
 1. **无需 Key**　打开「挑战 100 位号 → 离线重算样板」，或选择「三路滤波」「五接口监测」。手机从归档输入重新仿真、布线和出板。
-2. **查看结果**　点「接线与调试」查看表笔位置、对照仿真值并保存说明书。用「工程 ZIP」保存可编辑工程，用「打样 ZIP」保存制造文件。
+2. **查看结果**　百位号板可点「布局对比」查看原版、重布后的线长、过孔和取舍。点「接线与调试」查看表笔位置、对照仿真值并保存说明书。用「工程 ZIP」保存可编辑工程，用「打样 ZIP」保存制造文件。
 3. **现场改题**　在「模型设置」中选择服务并输入自己的 Key。在首页输入需求，或点「挑战 100 位号 → 开始设计」。联网调用可能计费，模型方案和结果会变化。
 
 ![预览版在模拟器上的首页、离线百位号板和接线指南](research/100-avd/preview.jpg)
 
-图中是离线样板重算，底栏显示当前模型选择。此次未调用 Agent Plan。
+图中为首版离线样板重算，底栏显示当前模型选择。此次未调用 Agent Plan。
+
+**beta.2 增加自动重排和重布。** 手机用相同器件和网表试排独立支路，保留原版，按组内接口距离、走线和过孔择优。两份百位号输入的最大组内跨度分别从 119.62 和 110.00 mm 降至 19.93 mm，过孔从 247 降至 245。详见[三块板的验收记录与限制](research/layout-feedback/README.md)。已下载首版的用户请重新计算并导出，旧工程不会自动改变。
 
 ## 100 位号板做到了什么
 

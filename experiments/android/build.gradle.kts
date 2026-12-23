@@ -8,8 +8,8 @@ android {
     buildToolsVersion = "36.1.0"
     defaultConfig {
         applicationId = "lab.rcprobe"
-        versionCode = 1
-        versionName = "0.1.0-beta.1"
+        versionCode = 2
+        versionName = "0.1.0-beta.2"
         minSdk = 24
         targetSdk = 35
     }

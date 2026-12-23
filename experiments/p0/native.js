@@ -139,6 +139,7 @@ export async function manufacturingLayers(template, design, circuit) {
     const src = circuit.find(e => e.type === "source_component" && e.name === p.ref)
     const comp = circuit.find(e => e.type === "pcb_component" && e.source_component_id === src.source_component_id)
     const common = {pcb_component_id: comp.pcb_component_id, layer: "top"}
+    const start = result.length
     for (const record of footprints.get(fp.body.value)) {
       if (record.type === "PAD") {
         const pad = result.find(e => ["pcb_smtpad", "pcb_plated_hole"].includes(e.type) &&
@@ -181,8 +182,16 @@ export async function manufacturingLayers(template, design, circuit) {
         result.push({...common, type: "pcb_silkscreen_path", pcb_silkscreen_path_id: "silk_" + result.length, route, stroke_width: record.width*0.0254})
       }
     }
+    const anchor = {x: p.x+(attr.x-native.x)*0.0254, y: p.y+(attr.y-native.y)*0.0254}
+    if (design.layout) {
+      // Gerber text extends down from the anchor. Native designators use a different baseline.
+      const axis = p.kind==="pinheader" ? "y" : "x"
+      const offset = axis==="y" ? attr.fontSize*0.0254 : 0
+      for (const path of result.slice(start)) if (path.type==="pcb_silkscreen_path")
+        for (const v of path.route) anchor[axis] = Math.max(anchor[axis],v[axis]+path.stroke_width/2+0.4+offset)
+    }
     result.push({...common, type: "pcb_silkscreen_text", pcb_silkscreen_text_id: "label_" + p.ref, text: p.ref,
-      anchor_position: {x: p.x+(attr.x-native.x)*0.0254, y: p.y+(attr.y-native.y)*0.0254},
+      anchor_position: anchor,
       anchor_alignment: "top_left", font_size: attr.fontSize*0.0254/0.7, ccw_rotation: 0})
   }
   return result

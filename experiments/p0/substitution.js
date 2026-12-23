@@ -35,6 +35,10 @@ export function replacePart(base, {ref,code}) {
   const queries = Array.from(new Set(base.design.parts.map(p=>p.kind)),kind=>({kind}))
   const groups = searchParts(queries)
   const design = catalogDesign(parts,base.plan,new Set(groups.flatMap(g=>g.candidates.map(c=>c.code))))
+  if (design.layout) design.parts.forEach((p,i)=>{
+    const {x,y} = base.design.parts[i]
+    Object.assign(p,{x,y})
+  })
   if (JSON.stringify(design.testbench)!==JSON.stringify(base.design.testbench) ||
       JSON.stringify(boardElement(design))!==JSON.stringify(boardElement(base.design)))
     throw Error("本次换料无法保留原版测量目标、网络或布局")

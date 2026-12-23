@@ -24,6 +24,7 @@ await packageVendorModels(output)
 // This benchmark supplies only the acceptance criteria. No netlist or proposed BOM.
 const spec = JSON.parse(readFileSync("monitor-100.json"))
 const contract = {source:spec.source,partCount:spec.partCount,loads:[],ports:[],checks:[],requiredParts:[]}
+contract.portGroups = Array.from({length:spec.stations},(_,i)=>Object.keys(spec.outputs).map(name=>name+(i+1)))
 for (const [name, checks] of Object.entries(spec.outputs)) {
   for (let station=1; station<=spec.stations; station++) {
     const net = name+station
@@ -39,6 +40,7 @@ for (const [name, path] of [["triple", "general-avd/triple-live"], ["mixed", "20
   ["hundred", "100-avd/independent-replay"]]) {
   const archive = await JSZip.loadAsync(readFileSync("../../research/" + path + ".zip"))
   const report = JSON.parse(await archive.file("report.json").async("string"))
+  if (name==="hundred") report.plan.contract.portGroups = contract.portGroups
   writeFileSync(output + "/" + name + ".json", JSON.stringify({
     sourceRevision: report.revision, plan: report.plan, design: report.simulations.at(-1).arguments,
     searches: report.searches.map(({queries}) => ({queries}))

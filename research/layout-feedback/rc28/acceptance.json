@@ -1,0 +1,524 @@
+{
+  "status": "PASS",
+  "mode": "offline-replay",
+  "delivery": "UNVERIFIED",
+  "revision": "d99b0fc139449063392efc84c44dddb556c3f4f3f56a83555b1a2da02ca35077",
+  "wish": null,
+  "plan": {
+    "outputs": [
+      {
+        "net": "out1",
+        "volts": 3,
+        "hz": 100
+      },
+      {
+        "net": "out2",
+        "volts": 3,
+        "hz": 80
+      },
+      {
+        "net": "out3",
+        "volts": 3,
+        "hz": 100
+      },
+      {
+        "net": "out4",
+        "volts": 3,
+        "hz": 80
+      },
+      {
+        "net": "out5",
+        "volts": 3,
+        "hz": 100
+      },
+      {
+        "net": "out6",
+        "volts": 3,
+        "hz": 80
+      },
+      {
+        "net": "out7",
+        "volts": 3,
+        "hz": 100
+      }
+    ],
+    "lockedCapNf": 0,
+    "r1Xmm": 0
+  },
+  "frozen": false,
+  "model": {
+    "provider": null,
+    "framework": null,
+    "model": null,
+    "responseModel": null
+  },
+  "toolCounts": {},
+  "toolCalls": 0,
+  "toolSteps": [],
+  "repairFrom": null,
+  "agentError": false,
+  "history": [
+    {
+      "revision": "d99b0fc139449063392efc84c44dddb556c3f4f3f56a83555b1a2da02ca35077",
+      "pass": true,
+      "changes": [],
+      "passed": 0,
+      "total": 0,
+      "failed": [],
+      "corners": 8
+    }
+  ],
+  "readings": [],
+  "layout": {
+    "width": 126,
+    "height": 32
+  },
+  "layoutReview": {
+    "groups": [
+      [
+        "out1",
+        "out2",
+        "out3",
+        "out4",
+        "out5",
+        "out6",
+        "out7"
+      ]
+    ],
+    "fixed": [],
+    "priorities": [
+      "maxSpanMm",
+      "meanMaxSpanMm",
+      "planarTraceMm",
+      "vias"
+    ],
+    "rounds": [
+      {
+        "name": "original",
+        "moved": [],
+        "revision": "1a45d49f7204799e64cb379b05201cc6aec5f8f52faec6b9acb8dcfed0595d27",
+        "spans": [
+          82.97
+        ],
+        "maxSpanMm": 82.97,
+        "meanMaxSpanMm": 82.97,
+        "planarTraceMm": 964.46,
+        "vias": 69,
+        "lengths": {
+          "0": 365,
+          "in": 264.24,
+          "out1": 44.46,
+          "out2": 48.46,
+          "out3": 52.46,
+          "out4": 44.46,
+          "out5": 48.46,
+          "out6": 52.46,
+          "out7": 44.46
+        },
+        "errors": 0,
+        "brokenErrors": 2,
+        "longerNets": [],
+        "rejected": "maxSpanMm 较大"
+      },
+      {
+        "name": "aligned",
+        "moved": [
+          "J1",
+          "R1",
+          "R2",
+          "C1",
+          "J2",
+          "R3",
+          "R4",
+          "C2",
+          "J3",
+          "R5",
+          "R6",
+          "C3",
+          "J4",
+          "R7",
+          "R8",
+          "C4",
+          "J5",
+          "R9",
+          "R10",
+          "C5",
+          "J6",
+          "R11",
+          "R12",
+          "C6",
+          "J7",
+          "R13",
+          "R14",
+          "C7"
+        ],
+        "revision": "d99b0fc139449063392efc84c44dddb556c3f4f3f56a83555b1a2da02ca35077",
+        "spans": [
+          27.02
+        ],
+        "maxSpanMm": 27.02,
+        "meanMaxSpanMm": 27.02,
+        "planarTraceMm": 935.94,
+        "vias": 69,
+        "lengths": {
+          "0": 341,
+          "in": 232.24,
+          "out1": 39.96,
+          "out2": 46.79,
+          "out3": 46.79,
+          "out4": 43.96,
+          "out5": 69.46,
+          "out6": 50.79,
+          "out7": 64.96
+        },
+        "errors": 0,
+        "brokenErrors": 6,
+        "longerNets": [
+          "out5",
+          "out7"
+        ]
+      },
+      {
+        "name": "inside",
+        "moved": [
+          "J1",
+          "R1",
+          "R2",
+          "C1",
+          "J2",
+          "R3",
+          "R4",
+          "C2",
+          "J3",
+          "R5",
+          "R6",
+          "C3",
+          "J4",
+          "R7",
+          "R8",
+          "C4",
+          "J5",
+          "R9",
+          "R10",
+          "C5",
+          "J6",
+          "R11",
+          "R12",
+          "C6",
+          "J7",
+          "R13",
+          "R14",
+          "C7"
+        ],
+        "revision": "ca813d28054f52d50f44dfc9fc03e8688faf4d8473a9dc0a675d9f672f23d59a",
+        "spans": [
+          48.75
+        ],
+        "maxSpanMm": 48.75,
+        "meanMaxSpanMm": 48.75,
+        "planarTraceMm": 920.27,
+        "vias": 69,
+        "lengths": {
+          "0": 342.5,
+          "in": 250.74,
+          "out1": 39.96,
+          "out2": 46.79,
+          "out3": 46.79,
+          "out4": 43.96,
+          "out5": 43.96,
+          "out6": 50.79,
+          "out7": 54.79
+        },
+        "errors": 0,
+        "brokenErrors": 6,
+        "longerNets": [
+          "out7"
+        ],
+        "rejected": "maxSpanMm 较大"
+      }
+    ],
+    "selected": "aligned",
+    "revision": "d99b0fc139449063392efc84c44dddb556c3f4f3f56a83555b1a2da02ca35077",
+    "elapsedMs": 669
+  },
+  "spice": {
+    "zero": 0,
+    "full": 2.940571058899639,
+    "cutoff": 96.66624325532764,
+    "pass": true,
+    "outputs": [
+      {
+        "net": "out1",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 96.66624325532764,
+        "pass": true,
+        "cornerFullV": [
+          2.916891285301136,
+          2.964161526259485
+        ],
+        "cornerCutoffHz": [
+          91.17590301140741,
+          102.75708146449888
+        ]
+      },
+      {
+        "net": "out2",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 79.41480726966162,
+        "pass": true,
+        "cornerFullV": [
+          2.916891285301136,
+          2.964161526259485
+        ],
+        "cornerCutoffHz": [
+          74.90098165152584,
+          84.4154685725831
+        ]
+      },
+      {
+        "net": "out3",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 96.66624325532764,
+        "pass": true,
+        "cornerFullV": [
+          2.916891285301136,
+          2.964161526259485
+        ],
+        "cornerCutoffHz": [
+          91.17590301140741,
+          102.75708146449888
+        ]
+      },
+      {
+        "net": "out4",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 79.41480726966162,
+        "pass": true,
+        "cornerFullV": [
+          2.916891285301136,
+          2.964161526259485
+        ],
+        "cornerCutoffHz": [
+          74.90098165152584,
+          84.4154685725831
+        ]
+      },
+      {
+        "net": "out5",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 96.66624325532764,
+        "pass": true,
+        "cornerFullV": [
+          2.916891285301136,
+          2.964161526259485
+        ],
+        "cornerCutoffHz": [
+          91.17590301140741,
+          102.75708146449888
+        ]
+      },
+      {
+        "net": "out6",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 79.41480726966162,
+        "pass": true,
+        "cornerFullV": [
+          2.916891285301136,
+          2.964161526259485
+        ],
+        "cornerCutoffHz": [
+          74.90098165152584,
+          84.4154685725831
+        ]
+      },
+      {
+        "net": "out7",
+        "zero": 0,
+        "full": 2.940571058899639,
+        "cutoff": 96.66624325532766,
+        "pass": true,
+        "cornerFullV": [
+          2.9168912853011366,
+          2.9641615262594856
+        ],
+        "cornerCutoffHz": [
+          91.1759030114074,
+          102.75708146449892
+        ]
+      }
+    ]
+  },
+  "partCount": 28,
+  "interfaces": 7,
+  "hardware": true,
+  "bom": {
+    "C49257": {
+      "kind": "pinheader",
+      "mpn": "2.54-1*3P针",
+      "footprint": "插件,P=2.54mm",
+      "parameters": "1x3P 间距:2.54mm 方针 直插",
+      "refs": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6",
+        "J7"
+      ],
+      "matched": true
+    },
+    "C25804": {
+      "kind": "resistor",
+      "mpn": "0603WAF1002T5E",
+      "footprint": "0603",
+      "parameters": "厚膜电阻 10kΩ ±1% 100mW",
+      "refs": [
+        "R1",
+        "R3",
+        "R5",
+        "R7",
+        "R9",
+        "R11",
+        "R13"
+      ],
+      "matched": true
+    },
+    "C22809": {
+      "kind": "resistor",
+      "mpn": "0603WAF1502T5E",
+      "footprint": "0603",
+      "parameters": "15kΩ ±1% 100mW 厚膜电阻",
+      "refs": [
+        "R2",
+        "R4",
+        "R6",
+        "R8",
+        "R10",
+        "R12",
+        "R14"
+      ],
+      "matched": true
+    },
+    "C3872443": {
+      "kind": "capacitor",
+      "mpn": "CC0805JRX7R7BB274",
+      "footprint": "0805",
+      "parameters": "270nF ±5% 16V",
+      "refs": [
+        "C1",
+        "C3",
+        "C5",
+        "C7"
+      ],
+      "matched": true
+    },
+    "C599915": {
+      "kind": "capacitor",
+      "mpn": "C0805C334J4RAC7800",
+      "footprint": "0805",
+      "parameters": "330nF ±5% 16V",
+      "refs": [
+        "C2",
+        "C4",
+        "C6"
+      ],
+      "matched": true
+    }
+  },
+  "board": {
+    "errors": 0,
+    "brokenErrors": 6,
+    "removedTrace": "pcb_trace_0",
+    "physicalErrors": 0,
+    "pins": 63,
+    "layers": [
+      "F_Cu.gbr",
+      "F_SilkScreen.gbr",
+      "F_Mask.gbr",
+      "F_Paste.gbr",
+      "B_Cu.gbr",
+      "B_SilkScreen.gbr",
+      "B_Mask.gbr",
+      "B_Paste.gbr",
+      "Edge_Cuts.gbr",
+      "drill-L1-L2.drl"
+    ],
+    "pass": true
+  },
+  "artifacts": {
+    "RC-P0.eprj3.zip": {
+      "bytes": 78704,
+      "sha256": "2e63aaa833cf9fe2be076aa653cba02746788e57cfb0a72fad07ff8330b42004"
+    },
+    "RC-P0-gerber.zip": {
+      "bytes": 106506,
+      "sha256": "48fa77458342c0174fa1bdffcab343c7d85f0201c05cb4443a93c51525747f18"
+    }
+  },
+  "native": {
+    "revision": "d99b0fc139449063392efc84c44dddb556c3f4f3f56a83555b1a2da02ca35077",
+    "checks": {
+      "schemaPass": true,
+      "netlistsMatch": true,
+      "drcPass": true,
+      "schematicEditPersisted": true,
+      "cutDetected": true,
+      "partsMatch": true,
+      "camMatch": true
+    },
+    "pass": true,
+    "cam": {
+      "F_Cu.gbr": {
+        "match": true,
+        "objects": 199,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Cu.gbr": {
+        "match": true,
+        "objects": 146,
+        "maxDeltaMm": 4e-06
+      },
+      "Edge_Cuts.gbr": {
+        "match": true,
+        "objects": 4,
+        "maxDeltaMm": 0.0
+      },
+      "F_Mask.gbr": {
+        "match": true,
+        "objects": 63,
+        "maxDeltaMm": 6.5e-06
+      },
+      "B_Mask.gbr": {
+        "match": true,
+        "objects": 21,
+        "maxDeltaMm": 1.5e-06
+      },
+      "F_Paste.gbr": {
+        "match": true,
+        "objects": 42,
+        "maxDeltaMm": 5e-06
+      },
+      "drill-L1-L2.drl": {
+        "match": true,
+        "objects": 90,
+        "maxDeltaMm": 4e-05
+      }
+    },
+    "drcIssues": 0
+  },
+  "utility": null,
+  "unverified": [
+    "顶层丝印需目检，未核实实板加工、焊接与台架测量。",
+    "DRC 和 CAM 结果按同目录 comparison.json 关联，无单独版号。",
+    "未附逐件移除审计。",
+    "8 组容差角未覆盖各器件独立偏差的全部组合。"
+  ],
+  "archiveSha256": "c8c9e38730f4d76dc84e5655eb655e6c5b688a7a2cdab5b9bbf0d669fed66361"
+}

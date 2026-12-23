@@ -1,4 +1,4 @@
-export function validateContract({source, loads, checks, requiredParts=[], partCount, ports}, validNet, wish="") {
+export function validateContract({source, loads, checks, requiredParts=[], partCount, ports, portGroups, fixedPortNets}, validNet, wish="") {
   const signal = net => validNet(net) && net !== "0"
   const positive = value => Number.isFinite(value) && value > 0
   if (!signal(source.net) || !Number.isFinite(source.dcV) || !Number.isFinite(source.resistanceOhm) || source.resistanceOhm < 0)
@@ -9,6 +9,12 @@ export function validateContract({source, loads, checks, requiredParts=[], partC
     throw Error("实物位号总数必须是正整数")
   if (ports!==undefined && (!Array.isArray(ports) || ports.some(p=>!Array.isArray(p) || !p.length || !p.every(validNet))))
     throw Error("接口约束应按物理脚号列出网络")
+  if (portGroups!==undefined && (!Array.isArray(portGroups) || !portGroups.length ||
+      portGroups.some(g=>!Array.isArray(g) || !g.length || g.some(n=>!loads.some(l=>l.net===n))) ||
+      new Set(portGroups.flat()).size!==portGroups.flat().length))
+    throw Error("每组接口须指定负载网络，同一个输出只能分组一次")
+  if (fixedPortNets!==undefined && (!Array.isArray(fixedPortNets) || fixedPortNets.some(n=>!ports?.some(p=>p.includes(n)))))
+    throw Error("锁定原位的接口须指定已声明的端口网络")
   if (!Array.isArray(checks) || !checks.length || checks.some(c=>
     !signal(c.net) || !["dc_voltage","ac_gain"].includes(c.kind) ||
     (c.kind==="ac_gain" ? !positive(c.hz) : c.hz!==undefined) ||
@@ -31,6 +37,7 @@ export function validateContract({source, loads, checks, requiredParts=[], partC
   }
   return {...(requiredParts.length ? {requiredParts:requiredParts.map(({kind,count,net,value,exact})=>({kind,count,net,value,exact}))} : {}),
     ...(partCount!==undefined ? {partCount} : {}), ...(ports ? {ports} : {}),
+    ...(portGroups ? {portGroups} : {}), ...(fixedPortNets ? {fixedPortNets} : {}),
     source:{net:source.net,dcV:source.dcV,resistanceOhm:source.resistanceOhm},
     loads:loads.map(({net,ohms})=>({net,ohms})),checks:limits}
 }
