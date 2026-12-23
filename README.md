@@ -2,9 +2,9 @@
 
 用一句话描述电路。模型查料、选择拓扑和连线，电鳗在手机上运行 ngspice、布线并核对铜层连接。通过后可导出嘉立创 EDA 专业版可编辑工程和 Gerber＋Excellon 打样包。无需桌面客户端。
 
-**[下载 Android 预览版 APK](https://github.com/SimsimCai/electric-eel-pcb/releases/download/v0.1.0-beta.2/ElectricEel-v0.1.0-beta.2.apk)**　·　[发布说明与校验文件](https://github.com/SimsimCai/electric-eel-pcb/releases/tag/v0.1.0-beta.2)　·　[19 秒离线演示（首版）](research/100-avd/demo-offline.mp4)　·　[布局复验](research/layout-feedback/README.md)　·　[产品计划](ROADMAP.md)
+**[下载 Android 通用版 · 8.73 MB](https://github.com/SimsimCai/electric-eel-pcb/releases/download/v0.1.0-beta.3/ElectricEel-v0.1.0-beta.3-universal.apk)**　·　[发布说明与 SHA-256](https://github.com/SimsimCai/electric-eel-pcb/releases/tag/v0.1.0-beta.3)　·　[19 秒离线演示（首版）](research/100-avd/demo-offline.mp4)　·　[布局复验](research/layout-feedback/README.md)　·　[产品计划](ROADMAP.md)
 
-支持 Android 8.0 及以上。已在 API 37 模拟器验证，实体手机兼容性和实板功能待测。
+支持 Android 8.0 及以上。beta.3 保留离线仿真和布线，安装包比 beta.2 小 51.23%。只需下载一个通用 APK。已在 API 37 ARM64 模拟器验证覆盖升级，实体手机、ARMv7 和实板功能待测。
 
 ## 第一次体验
 
@@ -66,7 +66,14 @@ adb -s emulator-5554 install -r experiments/android/build/outputs/apk/debug/RcOf
 adb -s emulator-5554 shell am start -n lab.rcprobe.online/lab.rcprobe.LiveActivity
 ~~~
 
-以上命令生成供测试脚本使用的调试包。执行 `gradle -p experiments/android -PeelPreview=true assembleOnline` 生成关闭调试的未签名预览包，分发前需自行签名。预览版应用 ID 为 `lab.rcprobe.preview`，可与调试版并存。
+以上命令生成供测试脚本使用的调试包。构建精简版时，先执行上面的资源打包，再运行以下命令。R8 在本次构建中需要提高 Gradle 堆上限。预览版关闭调试，应用 ID 为 `lab.rcprobe.preview`，可与调试版并存。分发前需要签名，覆盖升级需要与原安装包使用相同的签名证书。
+
+```sh
+gradle -p experiments/android -Dorg.gradle.jvmargs=-Xmx3g --max-workers=3 -PeelPreview=true assembleOnline
+python3 -B experiments/p0/verify_universal.py experiments/android/build/outputs/apk/online/RcOfflineProbe-online-unsigned.apk
+```
+
+校验脚本检查资源摘要和 ABI 文件，并从包内资源还原完整的 EEcircuit 和 tscircuit Worker 与锁定版本比对。已发布 APK 的签名、实测范围和包体对比见[更新日志](CHANGELOG.md)。
 
 测试脚本分别读取 `DASHSCOPE_API_KEY`、`OPENAI_API_KEY`、`DEEPSEEK_API_KEY` 或 `ANTHROPIC_API_KEY`。选填立创商城 Key 可查询元件和比较两版 BOM 成本。元件估价不含 PCB 加工、贴片或运费。
 

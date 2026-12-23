@@ -8,8 +8,8 @@ android {
     buildToolsVersion = "36.1.0"
     defaultConfig {
         applicationId = "lab.rcprobe"
-        versionCode = 2
-        versionName = "0.1.0-beta.2"
+        versionCode = 3
+        versionName = "0.1.0-beta.3"
         minSdk = 24
         targetSdk = 35
     }
@@ -20,11 +20,15 @@ android {
             if (preview) {
                 isDebuggable = false
                 signingConfig = null
+                isMinifyEnabled = true
+                isShrinkResources = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "preview-rules.pro")
             }
             matchingFallbacks += "debug"
         }
     }
     sourceSets["main"].assets.srcDirs("../p0/page", "build/eda-assets")
+    if (preview) packaging.resources.excludes += "org/fusesource/jansi/internal/native/**"
 }
 
 androidComponents.beforeVariants(androidComponents.selector().withBuildType("online")) {

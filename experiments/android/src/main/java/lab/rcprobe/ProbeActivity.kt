@@ -39,6 +39,7 @@ open class ProbeActivity : Activity() {
                     return WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", emptyMap(), null)
                 }
                 if (request.url.path?.endsWith(".mjs") == true) response.mimeType = "application/javascript"
+                if (request.url.path?.endsWith(".wasm") == true) response.mimeType = "application/wasm"
                 return response
             }
         }
